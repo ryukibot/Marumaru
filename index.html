@@ -1230,6 +1230,9 @@ function paintCtl(){
       '<div class="btnrow"><button class="btn inf" data-act="test">'+(S.test?'通信テストを止める':'通信テストを始める')+'</button>'+
       '<button class="btn '+(canStart()?'inf':'line')+'" data-act="start"'+(canStart()?'':' disabled')+'>ゲーム開始</button>'+
       '<button class="btn line" data-act="leave">部屋を閉じる</button></div>'+
+      '<span class="eyebrow">DEBUG · 1人用</span><div class="btnrow"><button class="btn line" data-act="dbgsurv">'+(document.getElementById('dbgwrap')?'生存者の画面を閉じる':'この画面に生存者も出す')+'</button>'+
+      '<button class="btn line" data-act="dummy">ダミー生存者1人で開始</button></div>'+
+      '<p class="note">「この画面に生存者も出す」: 同じ端末の右半分に生存者の画面が自動で参加します(1人で感染者と生存者を両方動かせます)。「ダミー生存者」: 生存者の端末なしで、ランダムに歩くダミーを相手に感染者側だけ試せます。</p>'+
       '<p class="note">生存者は1〜3人で始められます。参加している全員が「準備OK」を押すと、開始できます。参加 '+joinedCount()+'人 / 準備OK '+readyCount()+'人。</p>';
   }else if(S.slot>=0){
     var s=S.slot;
@@ -1338,7 +1341,7 @@ function hostIncoming(conn){
 function dropSlot(i,me,why){
   if(S.sl[i]!==me)return;
   var was=me.up;S.sl[i]=null;
-  if(was&&G&&G.sim&&G.sim.ps[i]&&G.sim.ps[i].st!=='dead'){var q0=G.sim.ps[i];dropBat(q0);q0.st='dead'}
+  if(was&&G&&G.sim&&G.sim.ps[i]&&G.sim.ps[i].st!=='dead'){var q0=G.sim.ps[i];dropBat(q0);q0.st='dead';dropAll(q0)}
   safe(function(){me.ctl.close()});if(me.str)safe(function(){me.str.close()});
   pushRoster();
   if(was){var m=(i+1)+'P'+why;notify(m,'bad');broadcast({t:'ev',m:m})}
@@ -1379,6 +1382,19 @@ function makeHost(tries){
 }
 
 /* ---------- 生存者 ---------- */
+function dbgSurv(){
+  var w=document.getElementById('dbgwrap');
+  if(w){w.parentNode.removeChild(w);paintCtl();return}
+  if(!S.host||!S.code)return;
+  w=document.createElement('div');w.id='dbgwrap';
+  w.style.cssText='position:fixed;top:0;right:0;bottom:0;width:50%;z-index:60;background:#000;border-left:2px solid #e8c27a;display:flex;flex-direction:column';
+  var bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;padding:4px;background:#14181a;color:#e8c27a;font:12px sans-serif;align-items:center';
+  bar.innerHTML='<b style="flex:1">生存者(デバッグ)</b><button data-w="half">半分</button><button data-w="full">全画面</button><button data-w="off">閉じる</button>';
+  bar.onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-w');if(!k)return;if(k==='off'){w.parentNode.removeChild(w);paintCtl()}else w.style.width=k==='full'?'100%':'50%'};
+  var f=document.createElement('iframe');f.style.cssText='flex:1;border:0;width:100%;background:#000';
+  f.src=location.href.split('#')[0].split('?')[0]+'?join='+S.code;
+  w.appendChild(bar);w.appendChild(f);document.body.appendChild(w);paintCtl();
+}
 function clientStart(code){
   S.busy=true;S.err='';paintJoin();
   var p=makePeer();S.peer=p;
@@ -1410,6 +1426,7 @@ function clientStart(code){
         S.busy=false;S.host=false;S.code=code;S.slot=d.slot;S.link='open';S.ready=false;S.test=false;
         S.rtt=null;S.ema=null;resetMeters();S.ro=[{on:0},{on:0},{on:0}];
         L('生存者: 入室OK 席'+(d.slot+1));
+        if(/[?&]join=/.test(location.search)){setTimeout(function(){S.ready=true;send(S.ctl,{t:'rd',v:true});paintCtl()},400)}
         S.hostLast=performance.now();S.hostDown=false;
         if(tB)clearInterval(tB);tB=setInterval(function(){send(S.ctl,{t:'hb'})},2000);
         S.str=p.connect(PFX+code,{reliable:false,metadata:{k:'str'}});watch(S.str,'生存者str');
@@ -1491,6 +1508,11 @@ document.addEventListener('click',function(e){
   }
   else if(a==='ready'){S.ready=!S.ready;send(S.ctl,{t:'rd',v:S.ready});paintCtl()}
   else if(a==='test')toggleTest();
+  else if(a==='dbgsurv')dbgSurv();
+  else if(a==='dummy'){
+    if(joinedIdx().length===0){var n0=performance.now();S.sl[0]={dummy:true,up:true,rd:true,ctl:null,str:null,rtt:0,id:'dummy',t0:n0,last:n0+1e12}}
+    startGame();
+  }
   else if(a==='relay'){S.relay=!S.relay;paint()}
   else if(a==='leave')leave();
   else gameClick(a,b,e);
@@ -1515,12 +1537,12 @@ setInterval(function(){
 setInterval(function(){if(S.view==='room'){paintRoster();paintNet()}paintLog();paintNotice()},500);
 window.addEventListener('pagehide',function(){if(S.host)broadcast({t:'bye'});else send(S.ctl,{t:'bye'});stopAll(false)});
 
-window.__shin={itemIcon:function(a,b){return itemIcon(a,b)},openBag:function(o){return openBag(o)},paintBag:function(){return paintBag()},V:function(){return V},S:S,startGame:startGame,clientMsg:clientMsg,hostMsg:hostMsg,mapClick:mapClick,nextRound:nextRound,endPrep:endPrep,hostInput:function(i,d){return hostInput(i,d)},get CT(){return CT},simSpawn:function(u){return simSpawn(u)},clientState:function(d){return clientState(d)},simStep:function(){return simStep()},bfsFrom:function(x,y){return bfsFrom(x,y)},get MV(){return MV},get G(){return G},get V(){return V}};
+window.__shin={dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){return crateHit(c,d,p)},itemIcon:function(a,b){return itemIcon(a,b)},openBag:function(o){return openBag(o)},paintBag:function(){return paintBag()},V:function(){return V},S:S,startGame:startGame,clientMsg:clientMsg,hostMsg:hostMsg,mapClick:mapClick,nextRound:nextRound,endPrep:endPrep,hostInput:function(i,d){return hostInput(i,d)},get CT(){return CT},simSpawn:function(u){return simSpawn(u)},clientState:function(d){return clientState(d)},simStep:function(){return simStep()},bfsFrom:function(x,y){return bfsFrom(x,y)},get MV(){return MV},get G(){return G},get V(){return V}};
 /* ================= ゲーム本編(研究施設) =================
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.14 · 2026-11-30 01:10';
+var BUILD='v0.16 · 2026-11-30 14:00';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1892,12 +1914,58 @@ function bfsFrom(sx,sy){
   }
   return d;
 }
+/* 箱: 壊すと中身が出る。多くは次のラウンドのお金、たまに銃・弾・医療品 */
+var CRATE_GUN=[['sparrow',5],['hornet',3],['jackal',3],['hunter',2],['breacher',2],['bronco',2],['bison',1.5]];
+var CRATE_AMMO=[['ammo9',[12,24]],['ammo556',[15,30]],['ammo357',[6,12]],['ammo12',[5,10]]];
+var CRATE_MED=[['bandage',[1,3],6],['medkit',[1,1],3],['stim',[1,1],1.5],['bandage2',[1,2],2]];
+function wpick(a,wi){var t=0;a.forEach(function(x){t+=x[wi]});var r=Math.random()*t;for(var i=0;i<a.length;i++){r-=a[i][wi];if(r<=0)return a[i]}return a[a.length-1]}
+function genCrates(sim,all,sp,gl,bc){
+  var cells=all.filter(function(c){return c[3]>=5&&Math.hypot(c[0]-bc[0],c[1]-bc[1])>=3&&c[6]>=3}),n=Math.min(cells.length,9+Math.floor(Math.random()*3)),placed=[];
+  for(var g=0;g<300&&placed.length<n&&cells.length;g++){
+    var c=cells[Math.floor(Math.random()*cells.length)];
+    if(placed.some(function(q){return Math.hypot(q[0]-c[0],q[1]-c[1])<2.6}))continue;
+    placed.push(c);
+    var r=Math.random(),k,id=null,cnt=0,cash=0;
+    if(r<.68){k='cash';cash=Math.round((60+Math.random()*140)*(1+.18*(G.round-1))/10)*10}
+    else if(r<.80){k='ammo';var a=CRATE_AMMO[Math.floor(Math.random()*4)];id=a[0];cnt=a[1][0]+Math.floor(Math.random()*(a[1][1]-a[1][0]+1))}
+    else if(r<.92){k='med';var m=wpick(CRATE_MED,2);id=m[0];cnt=m[1][0]+Math.floor(Math.random()*(m[1][1]-m[1][0]+1))}
+    else{k='gun';id=wpick(CRATE_GUN,1)[0];cnt=1}
+    sim.crates.push({uid:uidN++,x:c[0]+.5,y:c[1]+.5,hp:34,k:k,id:id,n:cnt,cash:cash});
+  }
+}
+function crateHit(c,dmg,p){
+  c.hp-=dmg;if(c.hp>0)return;
+  var s=G.sim,i=s.crates.indexOf(c);if(i>=0)s.crates.splice(i,1);
+  s.fx.push(['c',r2(c.x),r2(c.y)]);
+  if(c.k==='cash'){var pl=G.players[p.i];pl.money+=c.cash;sendMe(p.i);notifyAll((p.i+1)+'Pが箱から '+c.cash+' を見つけた(次のラウンドの資金)','good')}
+  else{s.loot.push({uid:uidN++,id:c.id,n:c.n,x:c.x,y:c.y});say(p,'箱が壊れた: '+BYID[c.id].name)}
+}
+function crateRay(p,dx,dy,end,dmg){
+  var s=G.sim,best=null,bt=1e9;
+  s.crates.forEach(function(c){var t=rayCircle(p.x,p.y,dx,dy,c.x,c.y,.38);if(t>=0&&t<end&&t<bt){bt=t;best=c}});
+  if(best)crateHit(best,dmg,p);
+}
+/* 死亡した生存者の持ち物と装備は、その場に落とす */
+function dropAll(p){
+  var pl=G.players[p.i],s=G.sim;if(!pl||!s||p.dropped)return;p.dropped=true;
+  var list=[];
+  pl.pack.items.forEach(function(it){list.push([it.id,it.n])});
+  ['main','sub','melee','head','body','bag'].forEach(function(k){if(pl.eq[k]){list.push([pl.eq[k],1]);pl.eq[k]=null}});
+  pl.pack.items=[];pl.eq.g1=null;pl.eq.g2=null;syncInv(pl);
+  list.forEach(function(q,qi){
+    var ang=qi*2.399+Math.random()*.5,rr=.25+Math.random()*.45,lx=p.x+Math.cos(ang)*rr,ly=p.y+Math.sin(ang)*rr;
+    if(blk(Math.floor(lx),Math.floor(ly))){lx=p.x;ly=p.y}
+    s.loot.push({uid:uidN++,id:q[0],n:q[1],x:lx,y:ly});
+  });
+  if(list.length)notifyAll((p.i+1)+'Pの持ち物がその場に落ちた','warn');
+  sendMe(p.i);
+}
 function simStart(){
   var lv=G.lv,W=lv.W,H=lv.H;
   var map=lv.map.map(function(r){return r.slice()});
   Object.keys(G.inf.locks).forEach(function(k){map[Math.floor(k/W)][k%W]=4});
   MV={W:W,H:H,map:map};
-  var sim={t:0,seq:0,dhp:{},dst:{},zs:[],ps:[null,null,null],fx:[],fd:new Int16Array(W*H).fill(32767),fdT:0,nid:1,nades:[],clouds:[],flares:[],boxes:[],loot:[],res:null,resT:0,bat:{x:0,y:0,by:-1,cd:0}};
+  var sim={t:0,seq:0,dhp:{},dst:{},zs:[],ps:[null,null,null],fx:[],fd:new Int16Array(W*H).fill(32767),fdT:0,nid:1,nades:[],clouds:[],flares:[],boxes:[],crates:[],loot:[],res:null,resT:0,bat:{x:0,y:0,by:-1,cd:0}};
   G.sim=sim;G.win=null;G.why='';
   /* 出発点の近くの床に3人を並べる */
   var sp=G.info.spawn,stx=Math.floor(sp.x),sty=Math.floor(sp.y);
@@ -1931,6 +1999,7 @@ function simStart(){
   var topc=cand.slice(0,Math.max(1,Math.ceil(cand.length*.5)));
   var bc=topc[Math.floor(Math.random()*topc.length)]||[stx+1,sty];
   sim.bat.x=bc[0]+.5;sim.bat.y=bc[1]+.5;
+  genCrates(sim,all,sp,gl,bc);
   G.rem=CFG.roundSec[Math.min(CFG.roundSec.length-1,G.round-1)];
   G.ents=[];
   /* 生存者へ、ドアの鍵の状態と昇降機の場所を送る */
@@ -2072,6 +2141,7 @@ function shootRay(p,w,a){
   var dmg=w.dmg*(.9+Math.random()*.2);
   if(hit){hit.hp-=dmg;hit.hurtT=.15;end=bt}
   else if(wall.tx>=0)damageDoor(wall.tx,wall.ty,dmg);
+  crateRay(p,dx,dy,end,dmg);
   s.fx.push(['t',r2(p.x+Math.cos(p.aim)*.55),r2(p.y+Math.sin(p.aim)*.55),r2(p.x+dx*end),r2(p.y+dy*end),w.pellets?1:0,w.pellets?.14:.24,0]);
 }
 function swState(p){return p.swT>0}
@@ -2092,6 +2162,11 @@ function meleeStrike(p,w){
     var d=Math.hypot(z.x-p.x,z.y-p.y);if(d>w.range+z.r)return;
     var ta=Math.atan2(z.y-p.y,z.x-p.x),da=Math.abs(Math.atan2(Math.sin(ta-a),Math.cos(ta-a)));
     if(da<=arc/2){z.hp-=dmg;z.hurtT=.15;hitAny=true;if(wd.stun)z.stun=Math.max(z.stun||0,wd.stun)}
+  });
+  s.crates.slice().forEach(function(cr){
+    var d=Math.hypot(cr.x-p.x,cr.y-p.y);if(d>w.range+.4)return;
+    var ta=Math.atan2(cr.y-p.y,cr.x-p.x),da=Math.abs(Math.atan2(Math.sin(ta-a),Math.cos(ta-a)));
+    if(da<=arc/2+.3||d<.7){hitAny=true;crateHit(cr,dmg,p)}
   });
   if(!hitAny){
     for(var tq=.3,hd=false;tq<=w.range+.4&&!hd;tq+=.2){
@@ -2144,7 +2219,7 @@ function pUpdate(p,dt){
     var near=false;s.ps.forEach(function(q){if(q&&q!==p&&q.st==='ok'&&Math.hypot(q.x-p.x,q.y-p.y)<1.3)near=true});
     if(near){p.rev+=dt/PL.revT;if(p.rev>=1){p.st='ok';p.hp=PL.hp*.4;p.rev=0;p.me=Math.max(p.me,p.meMax*.4);p.calm=0;p.sta=p.stMax*.5;notifyAll((p.i+1)+'Pが助け起こされました','good')}}
     else p.rev=Math.max(0,p.rev-dt*.5);
-    if(p.downT<=0){p.st='dead';notifyAll((p.i+1)+'Pは力尽きました(観戦になります)','bad')}
+    if(p.downT<=0){p.st='dead';dropBat(p);notifyAll((p.i+1)+'Pは力尽きました(観戦になります)','bad');dropAll(p)}
     return;
   }
   /* メンタル: 変異種が近いと減り、離れて落ち着くと戻る。低いと銃がぶれる */
@@ -2370,6 +2445,7 @@ function finishRound(){
 }
 function simStep(){
   if(!S.host||!G||!G.sim||(G.phase!=='play'&&G.phase!=='result'))return;
+  if(S.sl[0]&&S.sl[0].dummy){var dp=G.sim.ps[0];if(dp&&dp.st==='ok'){dp.dm=(dp.dm||0)-.05;if(dp.dm<=0){dp.dm=2+Math.random()*3;var an=Math.random()*6.28,mv=Math.random()<.35?0:1;dp.inp.mx=Math.cos(an)*mv*.6;dp.inp.my=Math.sin(an)*mv*.6}}}
   var nowT=performance.now(),dt=Math.min(.1,Math.max(.01,(nowT-(simLast||nowT))/1000));simLast=nowT;
   var s=G.sim;
   s.t+=dt;
@@ -2437,6 +2513,7 @@ function packetFor(i){
   if(bt.by>=0||seeOK(vw,bt.x,bt.y,R))pk.b=[r2(bt.x),r2(bt.y)];
   s.fx.forEach(function(f){pk.f.push(f)});
   pk.lt=[];s.loot.forEach(function(l){if(seeOK(vw,l.x,l.y,R+1))pk.lt.push([l.uid,l.id,l.n,r2(l.x),r2(l.y)])});
+  pk.cr=[];s.crates.forEach(function(b){if(seeOK(vw,b.x,b.y,R+1))pk.cr.push([r2(b.x),r2(b.y),Math.round(b.hp/34*100),b.k==='cash'?0:b.k==='ammo'?1:b.k==='med'?2:3,b.id||''])});
   pk.bx=[];s.boxes.forEach(function(b){if(seeOK(vw,b.x,b.y,R+1))pk.bx.push([r2(b.x),r2(b.y),b.n])});
   pk.nd=[];s.nades.forEach(function(n){if(seeOK(vw,n.x,n.y,R+2))pk.nd.push([r2(n.x),r2(n.y),THR[n.id].k,r2(n.t),n.hop>0?1:0])});
   pk.cl=[];s.clouds.forEach(function(c){if(Math.hypot(c.x-vw.x,c.y-vw.y)<R+c.r+1)pk.cl.push([r2(c.x),r2(c.y),r2(c.r),r2(c.t)])});
@@ -2778,6 +2855,17 @@ function drawPlay(now){
     c.strokeStyle='rgba(240,200,80,'+(.35+pl*.35)+')';c.lineWidth=2;c.beginPath();c.arc(lx,ly,Math.max(pw,ph)*.62+pl*3,0,6.2832);c.stroke();
     c.drawImage(im,lx-pw/2,ly-ph/2,pw,ph);
   });
+  (st.cr||[]).forEach(function(b){
+    var X0=X(b[0]),Y0=Y(b[1]),k=b[3],u=ts;
+    c.save();c.translate(X0,Y0);c.lineWidth=2;c.strokeStyle='#14181a';
+    c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,u*.26,u*.36,u*.1,0,0,6.2832);c.fill();
+    if(k===1){c.fillStyle='#4e5b34';c.fillRect(-u*.36,-u*.27,u*.72,u*.54);c.strokeRect(-u*.36,-u*.27,u*.72,u*.54);c.fillStyle='#5f6e40';c.fillRect(-u*.34,-u*.25,u*.68,u*.1);c.fillStyle='#b9b07a';c.fillRect(-u*.06,-u*.3,u*.12,u*.07);c.fillStyle='#d9c25a';for(var q=0;q<3;q++)c.fillRect(-u*.2+q*u*.14,u*.06,u*.08,u*.15)}
+    else if(k===2){c.fillStyle='#e8ecee';c.fillRect(-u*.34,-u*.27,u*.68,u*.54);c.strokeRect(-u*.34,-u*.27,u*.68,u*.54);c.fillStyle='#c9d1d4';c.fillRect(-u*.32,-u*.25,u*.64,u*.08);c.fillStyle='#d8453a';c.fillRect(-u*.06,-u*.16,u*.12,u*.34);c.fillRect(-u*.17,-u*.05,u*.34,u*.12)}
+    else if(k===3){c.fillStyle='#2f3438';c.fillRect(-u*.4,-u*.24,u*.8,u*.48);c.strokeRect(-u*.4,-u*.24,u*.8,u*.48);c.fillStyle='#4a5258';c.fillRect(-u*.38,-u*.22,u*.76,u*.1);c.fillStyle='#b8bcc0';c.fillRect(-u*.06,-u*.3,u*.12,u*.07);c.fillRect(-u*.3,-u*.05,u*.06,u*.1);c.fillRect(u*.24,-u*.05,u*.06,u*.1);c.strokeStyle='#8a9096';c.lineWidth=1.5;c.strokeRect(-u*.2,-u*.05,u*.4,u*.17)}
+    else{c.fillStyle='#a67a45';c.fillRect(-u*.34,-u*.3,u*.68,u*.6);c.strokeRect(-u*.34,-u*.3,u*.68,u*.6);c.strokeStyle='#6b4a26';c.lineWidth=2;c.beginPath();c.moveTo(-u*.34,-u*.1);c.lineTo(u*.34,-u*.1);c.moveTo(-u*.34,u*.1);c.lineTo(u*.34,u*.1);c.stroke();c.fillStyle='#f0d56a';c.font='900 '+Math.round(u*.3)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('\u00a5',0,0)}
+    if(b[2]<100){c.fillStyle='rgba(0,0,0,.5)';c.fillRect(-u*.3,-u*.42,u*.6,u*.07);c.fillStyle='#e8c27a';c.fillRect(-u*.3,-u*.42,u*.6*b[2]/100,u*.07);c.strokeStyle='rgba(20,10,0,.7)';c.lineWidth=2;c.beginPath();c.moveTo(-u*.15,-u*.25);c.lineTo(-u*.02,0);c.lineTo(-u*.12,u*.2);c.stroke()}
+    c.restore();
+  });
   (st.bx||[]).forEach(function(b){
     var bx0=X(b[0]),by0=Y(b[1]);c.fillStyle='#5a6b3a';c.strokeStyle='#14181a';c.lineWidth=2;c.fillRect(bx0-ts*.3,by0-ts*.22,ts*.6,ts*.44);c.strokeRect(bx0-ts*.3,by0-ts*.22,ts*.6,ts*.44);
     c.fillStyle='#e7e2d3';c.font='700 '+Math.round(ts*.28)+'px '+FONTC;c.textAlign='center';c.textBaseline='middle';c.fillText('\u00d7'+b[2],bx0,by0);
@@ -2868,6 +2956,13 @@ function drawPlay(now){
     if(q[6]){c.fillStyle='#f5c828';c.fillRect(p[0]-.1,p[1]-.8,.2,.16)}
     if(q[16]){var hb=1.2;c.fillStyle='rgba(0,0,0,.65)';c.fillRect(p[0]-hb/2,p[1]-.95,hb,.16);c.fillStyle='#7fd18a';c.fillRect(p[0]-hb/2,p[1]-.95,hb*q[16]/100,.16);c.fillStyle='#d7f5c8';c.font='900 .34px '+FONTC;c.textAlign='center';c.textBaseline='bottom';c.fillText('回復中…',p[0],p[1]-1.0)}
     if(down&&q[7]){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(p[0]-.3,p[1]+.45,.6,.1);c.fillStyle='#8cc152';c.fillRect(p[0]-.3,p[1]+.45,.6*q[7]/100,.1)}
+    c.restore();
+  });
+  /* 箱が壊れた破片 */
+  V.fx.forEach(function(f){
+    var a=f.a;if(a[0]!=='c')return;var k=1-Math.exp(-5*f.t);
+    c.save();c.globalAlpha=Math.max(0,1-f.t/.6);
+    for(var q=0;q<7;q++){var an=q*.9+1,dd=(.3+(q%3)*.18)*k;c.save();c.translate(X(a[1]+Math.cos(an)*dd),Y(a[2]+Math.sin(an)*dd));c.rotate(q+f.t*9);c.fillStyle=q%2?'#a67a45':'#6b4a26';c.fillRect(-ts*.06,-ts*.03,ts*.12,ts*.06);c.restore()}
     c.restore();
   });
   /* 薬莢 */
@@ -3808,6 +3903,7 @@ function canvasClick(e){
 }
 
 go('title');
+(function(){var m=/[?&]join=(\d{4})/.exec(location.search);if(m)setTimeout(function(){S.err='';clientStart(m[1])},500)})();
 })();
 </script>
 </body>
