@@ -1184,7 +1184,11 @@ function go(v){
       '<article class="panel role sv"><span class="eyebrow">SURVIVOR</span><h2>生存者</h2>'+
       '<p>3人で施設の最深部から地上を目指します。感染者の画面に出る4桁の番号で、その部屋に入ります。</p>'+
       '<button class="btn sv" data-act="join">部屋に入る</button></article>'+
-    '</section><p class="note" id="hint"></p><div><button class="btn line small" id="relaybtn" data-act="relay"></button></div>';
+    '</section><section class="panel" style="--pc:var(--line)"><span class="eyebrow">DEBUG · 1人で出撃</span>'+
+      '<p class="note">1台だけで動作確認するための入口です。部屋をつくり、そのまま出撃します。</p>'+
+      '<div class="btnrow"><button class="btn line" data-act="dbgInfStart">感染者として出撃(ダミー生存者)</button>'+
+      '<button class="btn line" data-act="dbgSurvStart">生存者として出撃(感染者は待機)</button></div></section>'+
+    '<p class="note" id="hint"></p><div><button class="btn line small" id="relaybtn" data-act="relay"></button></div>';
   }else if(v==='join'){
     m.innerHTML=
     '<div class="col"><div class="backrow"><button class="btn line small" data-act="back">戻る</button><h2>部屋に入る</h2></div>'+
@@ -1334,7 +1338,7 @@ function hostIncoming(conn){
     me.last=performance.now();
     if(d.t==='hb')return;
     if(d.t==='bye'){dropSlot(slot,me,'が退出しました');return}
-    if(d.t==='rd'){me.rd=!!d.v;pushRoster()}
+    if(d.t==='rd'){me.rd=!!d.v;pushRoster();if(S.dbgAuto==='surv'&&me.rd&&(!G||(G.phase!=='prep'&&G.phase!=='play'))&&canStart()){S.dbgAuto=null;setTimeout(startGame,400)}}
     else if(d.t==='r'&&typeof d.v==='number'){me.rtt=Math.round(d.v);pushRoster()}
     else hostMsg(slot,d);
   });
@@ -1373,6 +1377,8 @@ function makeHost(tries){
     done=true;S.host=true;S.code=code;S.link='open';S.busy=false;S.err='';
     S.sl=[null,null,null];S.ro=[{on:0},{on:0},{on:0}];S.test=false;
     go('room');
+    if(S.dbgAuto==='inf')setTimeout(function(){var n0=performance.now();S.sl[0]={dummy:true,up:true,rd:true,ctl:null,str:null,rtt:0,id:'dummy',t0:n0,last:n0+1e12};startGame()},300);
+    else if(S.dbgAuto==='surv')setTimeout(function(){dbgSurv()},300);
   });
   p.on('connection',hostIncoming);
   p.on('disconnected',function(){S.link='down';schedule();if(!p.destroyed)safe(function(){p.reconnect()})});
@@ -1500,7 +1506,8 @@ document.addEventListener('click',function(e){
   if(e.target&&e.target.id==='cv'){canvasClick(e);return}
   var b=e.target.closest&&e.target.closest('[data-act]');if(!b||b.disabled)return;
   var a=b.getAttribute('data-act');
-  if(a==='host'){if(S.busy)return;S.busy=true;S.err='';paint();makeHost(6)}
+  if(a==='host'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=null;paint();makeHost(6)}
+  else if(a==='dbgInfStart'||a==='dbgSurvStart'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=a==='dbgInfStart'?'inf':'surv';goFull();paint();makeHost(6)}
   else if(a==='join'){S.err='';go('join')}
   else if(a==='back')go('title');
   else if(a==='entercode'){
@@ -1545,7 +1552,7 @@ window.__shin={dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){r
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.18 · 2026-11-30 22:50';
+var BUILD='v0.19 · 2026-12-01 15:30';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
