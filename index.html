@@ -1392,17 +1392,26 @@ function makeHost(tries){
 
 /* ---------- 生存者 ---------- */
 function dbgSurv(){
-  var w=document.getElementById('dbgwrap');
-  if(w){w.parentNode.removeChild(w);paintCtl();return}
+  var w=document.getElementById('dbgwrap'),tg=document.getElementById('dbgtab');
+  if(w){w.parentNode.removeChild(w);if(tg&&tg.parentNode)tg.parentNode.removeChild(tg);paintCtl();return}
   if(!S.host||!S.code)return;
+  var full=S.dbgAuto==='surv';
   w=document.createElement('div');w.id='dbgwrap';
-  w.style.cssText='position:fixed;top:0;right:0;bottom:0;width:50%;z-index:60;background:#000;border-left:2px solid #e8c27a;display:flex;flex-direction:column';
-  var bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;padding:4px;background:#14181a;color:#e8c27a;font:12px sans-serif;align-items:center';
-  bar.innerHTML='<b style="flex:1">生存者(デバッグ)</b><button data-w="half">半分</button><button data-w="full">全画面</button><button data-w="off">閉じる</button>';
-  bar.onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-w');if(!k)return;if(k==='off'){w.parentNode.removeChild(w);paintCtl()}else w.style.width=k==='full'?'100%':'50%'};
-  var f=document.createElement('iframe');f.setAttribute('allowfullscreen','');f.style.cssText='flex:1;border:0;width:100%;background:#000';
+  w.style.cssText='position:fixed;top:0;right:0;bottom:0;width:'+(full?'100%':'50%')+';z-index:60;background:#000;border-left:2px solid #e8c27a';
+  var f=document.createElement('iframe');f.setAttribute('allowfullscreen','');f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#000';
   f.src=location.href.split('#')[0].split('?')[0]+'?join='+S.code;
-  w.appendChild(bar);w.appendChild(f);document.body.appendChild(w);paintCtl();
+  var bar=document.createElement('div');
+  bar.style.cssText='position:absolute;left:4px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:2;opacity:.8';
+  var bs='padding:8px 6px;font:700 12px sans-serif;background:#14181a;color:#e8c27a;border:1px solid #e8c27a;border-radius:6px';
+  bar.innerHTML='<button style="'+bs+'" data-w="inf">感染者<br>画面</button><button style="'+bs+'" data-w="size">半分/<br>全体</button><button style="'+bs+'" data-w="off">閉じる</button>';
+  bar.onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-w');if(!k)return;
+    if(k==='off'){w.parentNode.removeChild(w);var t0=document.getElementById('dbgtab');if(t0)t0.parentNode.removeChild(t0);paintCtl()}
+    else if(k==='size')w.style.width=w.style.width==='100%'?'50%':'100%';
+    else if(k==='inf'){w.style.display='none';var t=document.createElement('button');t.id='dbgtab';t.textContent='生存者の画面へ戻る';
+      t.style.cssText='position:fixed;right:8px;top:50%;z-index:61;padding:10px 8px;font:700 13px sans-serif;background:#14181a;color:#e8c27a;border:1px solid #e8c27a;border-radius:6px;writing-mode:vertical-rl';
+      t.onclick=function(){w.style.display='';t.parentNode.removeChild(t)};document.body.appendChild(t)}
+  };
+  w.appendChild(f);w.appendChild(bar);document.body.appendChild(w);paintCtl();
 }
 function clientStart(code){
   S.busy=true;S.err='';paintJoin();
@@ -1552,7 +1561,7 @@ window.__shin={dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){r
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.19 · 2026-12-01 15:30';
+var BUILD='v0.21 · 2026-12-01 16:40';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1773,7 +1782,7 @@ function hostMsg(idx,d){
     sendMe(idx);
   }else if(d.t==='ppick'&&G.phase==='play'&&G.sim&&G.sim.ps[idx]&&G.sim.ps[idx].st==='ok'){
     var sp1=G.sim.ps[idx],lt=G.sim.loot,li1=-1;lt.forEach(function(x,q){if(x.uid===d.uid)li1=q});
-    if(li1>=0&&Math.hypot(lt[li1].x-sp1.x,lt[li1].y-sp1.y)<=1.9){
+    if(li1>=0&&Math.hypot(lt[li1].x-sp1.x,lt[li1].y-sp1.y)<=2.3){
       var lo=lt[li1],cl2=p.pack.items.map(function(x){return Object.assign({},x)}),prw2=prows(p.eq.bag),left2;
       if(d.x!=null&&poverlaps(cl2,prw2,null,lo.id,d.x|0,d.y|0,(d.r|0)&1)&&!poverlaps(cl2,prw2,null,lo.id,d.x|0,d.y|0,(d.r|0)&1).length){
         var k0=Math.min(lo.n,BYID[lo.id].stack||1);cl2.push({uid:uidN++,id:lo.id,x:d.x|0,y:d.y|0,r:(d.r|0)&1,n:k0});left2=padd(cl2,prw2,lo.id,lo.n-k0);
@@ -2717,7 +2726,7 @@ function lay(w,h){
   var fire={x:w-m-rR-4,y:h-bm-rR-4,r:rF};
   var swap={x:fire.x-rR*.62,y:fire.y-rR-rF*.55,r:rF*.52};
   return {stick:{x:m+rS*1.2,y:h-bm-rS*1.2,r:rS},fire:fire,ring:{r:rR},swap:swap,
-    rel:{x:swap.x-rF*1.25,y:swap.y,r:swap.r},drop:{x:swap.x-rF*2.5,y:swap.y,r:swap.r},bag:{x:w-m-rF*.62,y:m+rF*.62+4,r:rF*.62}};
+    rel:{x:swap.x-rF*1.25,y:swap.y,r:swap.r},drop:{x:swap.x-rF*2.5,y:swap.y,r:swap.r},bag:{x:w-m-rF*.62,y:m+rF*.62+4,r:rF*.62},pick:{x:w-m-rF*.62-rF*2.1,y:m+rF*.62+4,r:rF*.78}};
 }
 function pvInit(){
   var pv=$('#pv');if(!pv||pv.__init)return;pv.__init=1;
@@ -2734,6 +2743,7 @@ function pvInit(){
     if(!V||V.phase!=='play'||!V.lay)return;e.preventDefault();
     var L=V.lay,p=loc(e),x=p.x,y=p.y,m=V.st&&V.st.m;
     if(m&&m[2]===1&&m[23]>0){if(Math.hypot(x-L.fire.x,y-L.fire.y)<=L.fire.r*1.3)cnt.sr++;return}
+    if(m&&m[2]===0&&L.pick){var nl=nearestLoot();if(nl&&Math.hypot(x-L.pick.x,y-L.pick.y)<=L.pick.r*1.2){send(S.ctl,{t:'ppick',uid:nl[0]});return}}
     if(m&&m[2]===0&&L.bag&&Math.hypot(x-L.bag.x,y-L.bag.y)<=L.bag.r*1.35){openBag(true);return}
     if(m&&m[2]!==0)return;
     var ds=Math.hypot(x-L.stick.x,y-L.stick.y),df=Math.hypot(x-L.fire.x,y-L.fire.y),dw=Math.hypot(x-L.swap.x,y-L.swap.y);
@@ -2776,6 +2786,7 @@ function pvInit(){
 }
 window.addEventListener('keydown',function(e){
   if(S.host||S.view!=='game')return;var k=e.key.toLowerCase();KEYS[k]=1;
+  if((k==='e'||k==='f')&&V&&V.phase==='play'){var nl3=nearestLoot();if(nl3)send(S.ctl,{t:'ppick',uid:nl3[0]})}
   if(k==='r')cnt.r++;else if(k==='q'||k==='tab'){cnt.s++;e.preventDefault()}
   else if(k==='1'){cnt.cv=0;cnt.ch++}else if(k==='3'){cnt.cv=1;cnt.ch++}else if(k==='2'){cnt.cv=2;cnt.ch++}
   else if(k==='g')cnt.d++;
@@ -2895,6 +2906,7 @@ function drawPlay(now){
     var d0=pdims(l[1],0),lx=X(l[3]),ly=Y(l[4]),pw=d0[0]*ts*.62,ph=d0[1]*ts*.62,pl=Math.sin(now/260)*.5+.5;
     c.strokeStyle='rgba(240,200,80,'+(.35+pl*.35)+')';c.lineWidth=2;c.beginPath();c.arc(lx,ly,Math.max(pw,ph)*.62+pl*3,0,6.2832);c.stroke();
     c.drawImage(im,lx-pw/2,ly-ph/2,pw,ph);
+    var pp=st.v;if(pp&&Math.hypot(l[3]-pp[0],l[4]-pp[1])<=2.2&&BYID[l[1]]){c.fillStyle='rgba(8,10,11,.7)';c.font='700 '+Math.max(10,Math.round(ts*.34))+'px '+FONTC;c.textAlign='center';c.textBaseline='bottom';var tx=BYID[l[1]].name+(l[2]>1?' ×'+l[2]:''),tw0=c.measureText(tx).width;c.fillRect(lx-tw0/2-4,ly-ph/2-Math.round(ts*.44),tw0+8,Math.round(ts*.4));c.fillStyle='#f6dc8a';c.fillText(tx,lx,ly-ph/2-4)}
   });
   (st.cr||[]).forEach(function(b){
     var X0=X(b[0]),Y0=Y(b[1]),k=b[3],u=ts;
@@ -3100,12 +3112,22 @@ function drawControls(c,L,m,now){
   }
   c.restore();
   if(L.bag&&m&&m[2]===0){
-    var B=L.bag,near=false,ps0=V.st&&V.st.v;((V.st&&V.st.lt)||[]).forEach(function(l){if(ps0&&Math.hypot(l[3]-ps0[0],l[4]-ps0[1])<=1.9)near=true});
+    var B=L.bag,near=false,ps0=V.st&&V.st.v;((V.st&&V.st.lt)||[]).forEach(function(l){if(ps0&&Math.hypot(l[3]-ps0[0],l[4]-ps0[1])<=2.2)near=true});
     c.fillStyle='rgba(8,10,11,.6)';c.beginPath();c.arc(B.x,B.y,B.r,0,6.2832);c.fill();c.strokeStyle=near?'#f0b63a':'rgba(231,226,211,.6)';c.lineWidth=2;c.stroke();
     c.fillStyle='#c9b98a';c.strokeStyle='#14181a';c.lineWidth=1.5;
     var bw=B.r*.7,bh=B.r*.78;c.beginPath();c.moveTo(B.x-bw/2,B.y-bh*.3);c.quadraticCurveTo(B.x-bw/2,B.y-bh*.62,B.x,B.y-bh*.62);c.quadraticCurveTo(B.x+bw/2,B.y-bh*.62,B.x+bw/2,B.y-bh*.3);c.lineTo(B.x+bw/2,B.y+bh*.4);c.lineTo(B.x-bw/2,B.y+bh*.4);c.closePath();c.fill();c.stroke();
     c.fillStyle='#8f7e52';c.fillRect(B.x-bw*.38,B.y-bh*.1,bw*.76,bh*.22);c.strokeRect(B.x-bw*.38,B.y-bh*.1,bw*.76,bh*.22);
     if(near){c.fillStyle='#f0b63a';c.beginPath();c.arc(B.x+B.r*.7,B.y-B.r*.7,B.r*.2,0,6.2832);c.fill()}
+  }
+  if(L.pick&&m&&m[2]===0){
+    var nl2=nearestLoot();
+    if(nl2){
+      var Pk=L.pick,nm=BYID[nl2[1]]?BYID[nl2[1]].name:nl2[1];
+      c.fillStyle='rgba(60,44,8,.88)';c.beginPath();c.arc(Pk.x,Pk.y,Pk.r,0,6.2832);c.fill();c.strokeStyle='#f0b63a';c.lineWidth=3;c.stroke();
+      var im2=lootImg(nl2[1]);if(im2.complete&&im2.naturalWidth){var d2=pdims(nl2[1],0),sc2=Math.min(Pk.r*1.1/d2[0],Pk.r*.8/d2[1]);c.drawImage(im2,Pk.x-d2[0]*sc2/2,Pk.y-Pk.r*.72,d2[0]*sc2,d2[1]*sc2)}
+      c.fillStyle='#f6dc8a';c.textAlign='center';c.textBaseline='middle';c.font='900 '+Math.round(Pk.r*.34)+'px '+FONTC;c.fillText('拾う',Pk.x,Pk.y+Pk.r*.42);
+      c.font='700 '+Math.round(Pk.r*.2)+'px '+FONTC;c.fillStyle='#e7e2d3';c.fillText(nm+(nl2[2]>1?' ×'+nl2[2]:''),Pk.x,Pk.y+Pk.r+Pk.r*.28);
+    }
   }
   if(down&&m[2]===1&&m[23]>0){
     c.fillStyle='rgba(24,64,28,.88)';c.beginPath();c.arc(F.x,F.y,F.r,0,Math.PI*2);c.fill();c.strokeStyle='#9be37a';c.lineWidth=3;c.stroke();
@@ -3541,7 +3563,7 @@ function paintBag(){
   var bo=document.getElementById('bagov');if(!bo||!PKS.open||!V||!V.me)return;
   if(PKS.drag&&PKS.drag.on)return;
   var st=V.st,pos=st&&st.v,PH=packHtml(V.me,true),near=[];
-  ((st&&st.lt)||[]).forEach(function(l){if(pos&&Math.hypot(l[3]-pos[0],l[4]-pos[1])<=1.9)near.push(l)});
+  ((st&&st.lt)||[]).forEach(function(l){if(pos&&Math.hypot(l[3]-pos[0],l[4]-pos[1])<=2.2)near.push(l)});
   var worn='<span class="eyebrow">WORN · 装備中</span><div class="own">';
   ['main','sub','melee','head','body','bag'].forEach(function(k){var id=V.me.eq[k];if(!id)return;worn+='<div class="orow"><span class="nic" style="background-image:url('+itemIcon(id,0)+')"></span><span>'+esc(BYID[id].name)+'</span><span class="obt"><button class="btn line small" data-act="unequip" data-slot="'+k+'">外す</button></span></div>'});
   worn+='</div>';
@@ -3550,6 +3572,11 @@ function paintBag(){
   if(!near.length)h+='<div class="empty">近くに落ちている物はありません</div>';
   h+='</div></div></div>';
   setKeep(bo,h);
+}
+function nearestLoot(){
+  var st=V&&V.st,pos=st&&st.v,best=null,bd=1e9;
+  ((st&&st.lt)||[]).forEach(function(l){if(!pos)return;var d=Math.hypot(l[3]-pos[0],l[4]-pos[1]);if(d<=2.2&&d<bd){bd=d;best=l}});
+  return best;
 }
 var LIMG={};
 function lootImg(id){if(!LIMG[id]){var im=new Image();im.src=itemIcon(id,0);LIMG[id]=im}return LIMG[id]}
