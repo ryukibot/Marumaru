@@ -371,7 +371,7 @@ const GEN={
   }
 };
 GEN.lab={...GEN.base,
-  rooms:[0,7,8,9,10,11],minRoom:4,lootPerRoom:1.2,
+  rooms:[0,6,6,7,7,8],minRoom:4,lootPerRoom:1.2,
   enemyPerRoom:.95,enemyPerDiff:.24,
   mix:[['mutant',1],['mutrunner',.35,1]],mixPerDiff:[0,0,.1,.2,.3,.4],
   bruteType:'mutbrute',bruteP:[0,.15,.25,.4,.55,.7],
@@ -572,10 +572,10 @@ function genTry(cfg,diff,seed){
    for(let i=0;i<qq.length;i++){const c=qq[i],x=c%W,y=(c/W)|0;for(const [ax,ay] of DIRS4){const nx=x+ax,ny=y+ay;if(nx<0||ny<0||nx>=W||ny>=H||g[ny][nx]!==0||dist[ny*W+nx]>=0)continue;dist[ny*W+nx]=dist[c]+1;qq.push(ny*W+nx)}}}
   const order=sdoors.map((_,i)=>i);
   for(let i=order.length-1;i>0;i--){const j=ri(0,i);[order[i],order[j]]=[order[j],order[i]]}
-  const nLock=Math.min(Math.max(0,sdoors.length-1),cfg.locks?cfg.locks[diff]:0);
+  const nLock=Math.min(Math.max(0,sdoors.length-1),cfg.locks?cfg.locks[diff]:0,Math.max(1,Math.floor(sdoors.length*.4)));
   const locked=new Set(order.slice(0,nLock)),lockInfo=[];
   /* 壊せる鍵つき扉(カードキーではない): 銃や近接で壊せる。研究施設ではこの隣に敵が待ち伏せる */
-  const nBreak=cfg.breakLocks?Math.min(Math.max(0,sdoors.length-nLock),cfg.breakLocks[diff]):0;
+  const nBreak=cfg.breakLocks?Math.min(Math.max(0,sdoors.length-nLock-1),cfg.breakLocks[diff],Math.ceil(sdoors.length*.3)):0;
   const breakSet=new Set(order.slice(nLock,nLock+nBreak)),breakInfo=[];
   /* カードキー式: 鍵つき扉にキーレベル(1〜)を割り当てる */
   const maxLv=cfg.keyMax?cfg.keyMax[diff]:0,lockLv={},lvOf={};
@@ -1038,6 +1038,18 @@ function genMission(fac,diff,seed){
     }
     return {out,dist};
   };
+  const comps=lv=>{
+    const {W,H,map}=lv,id=new Int16Array(W*H).fill(-1);let n=0;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      if(id[y*W+x]>=0||(map[y][x]!==0&&map[y][x]!==2))continue;
+      const q=[y*W+x];id[y*W+x]=n;
+      for(let h=0;h<q.length;h++){const c=q[h],cx=c%W,cy=(c/W)|0;
+        for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+ax,ny=cy+ay;
+          if(nx<0||ny<0||nx>=W||ny>=H||id[ny*W+nx]>=0)continue;const v=map[ny][nx];if(v!==0&&v!==2)continue;id[ny*W+nx]=n;q.push(ny*W+nx)}}
+      n++;
+    }
+    return id;
+  };
   const place=(lv,i)=>{
     lv.stairs=[];const {out:cs}=cand(lv);
     if(!cs.length)return -1;
@@ -1048,6 +1060,8 @@ function genMission(fac,diff,seed){
       if(prev){
         const d2=bfsDistMap(lv.map,lv.W,lv.H,prev[0],prev[1]);
         pool=cs.map(c=>[c[0],c[1],d2[c[1]*lv.W+c[0]]]).filter(c=>c[2]>0).sort((a,b)=>b[2]-a[2]);
+        const cid=comps(lv),pr=cid[prev[1]*lv.W+prev[0]],diffRoom=pool.filter(c=>cid[c[1]*lv.W+c[0]]!==pr);
+        if(diffRoom.length)pool=diffRoom;
       }else pool=cs.slice().sort((a,b)=>b[2]-a[2]);
       const minD=Math.min(28,(pool[0]?pool[0][2]:0)*.85);
       let top=pool.slice(0,Math.max(1,Math.ceil(pool.length*.3))).filter(c=>c[2]>=minD);
@@ -1575,7 +1589,7 @@ window.__shin={dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){r
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.22 · 2026-12-01 17:20';
+var BUILD='v0.23 · 2026-12-01 22:25';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1705,7 +1719,28 @@ function joinedIdx(){var a=[];for(var i=0;i<3;i++)if(S.sl[i]&&S.sl[i].up)a.push(
 function canStart(){var a=joinedIdx();if(!a.length)return false;for(var i=0;i<a.length;i++)if(!S.sl[a[i]].rd)return false;return true}
 function setupRound(){
   G.lv=G.lvs[fiOf(G.round)];G.info=levelInfo(G.lv);
-  var rr=calcRooms(G.lv);G.rooms=rr.list;G.rid=rr.id;G.cam=null;
+  var rr=calcRooms(G.lv);G.rooms=rr.list;G.rid=rr.id;
+  /* 昇降機とスタートが同じ部屋にならないよう、別の部屋の遠い床へ移す */
+  (function(){
+    var lv=G.lv,W=lv.W,i=G.info;if(i.down)return;
+    var gx=Math.floor(i.goal.x),gy=Math.floor(i.goal.y),rg=G.rid[gy*W+gx];
+    if(rg<0||G.rid[Math.floor(i.spawn.y)*W+Math.floor(i.spawn.x)]!==rg)return;
+    var d=LG.bfs(lv.map,W,lv.H,gx,gy),best=-1,bx=-1,by=-1;
+    for(var y=lv.bld.y;y<lv.bld.y+lv.bld.h;y++)for(var x=lv.bld.x;x<lv.bld.x+lv.bld.w;x++){
+      var r=G.rid[y*W+x];if(lv.map[y][x]!==0||r<0||r===rg)continue;
+      if(d[y*W+x]>best){best=d[y*W+x];bx=x;by=y}
+    }
+    if(bx<0){/* 鍵つき扉の向こうしか別の部屋が無いときは、壊せる扉を越えた先を許す */
+      var dd=new Int16Array(W*lv.H).fill(-1),qq=[gy*W+gx];dd[qq[0]]=0;
+      for(var h=0;h<qq.length;h++){var c0=qq[h],cx=c0%W,cy=(c0-cx)/W;
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(a2){var nx=cx+a2[0],ny=cy+a2[1];if(nx<0||ny<0||nx>=W||ny>=lv.H||dd[ny*W+nx]>=0)return;var v=lv.map[ny][nx];if(v===1)return;dd[ny*W+nx]=dd[c0]+1;qq.push(ny*W+nx)})}
+      for(var y2=lv.bld.y;y2<lv.bld.y+lv.bld.h;y2++)for(var x2=lv.bld.x;x2<lv.bld.x+lv.bld.w;x2++){
+        var r2=G.rid[y2*W+x2];if(lv.map[y2][x2]!==0||r2<0||r2===rg)continue;
+        if(dd[y2*W+x2]>best){best=dd[y2*W+x2];bx=x2;by=y2}
+      }
+    }
+    if(bx>=0)i.spawn={x:bx+.5,y:by+.5};
+  })();G.cam=null;
   G.inf={max:CFG.costMax+(G.round-1)*CFG.costR,cost:0,units:[],locks:{},nid:1};
   G.inf.cost=G.inf.max;
   G.phase='prep';G.rem=CFG.prep;G.tool='mut';G.sim=null;G.ents=[];G.win=null;G.why='';MV=null;dirty=true;
