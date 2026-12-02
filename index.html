@@ -1590,7 +1590,7 @@ window.__shin={dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){r
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.25 · 2026-12-02 10:50';
+var BUILD='v0.26 · 2026-12-02 11:30';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1603,6 +1603,10 @@ var PRICE={bulldog:300,sparrow:200,jackal:450,hornet:500,hunter:700,bronco:800,b
   ammo357:60,ammo556:80,ammo12:70,ammo9:40,
   bandage:40,bandage2:80,medkit:150,stim:120,tranq:100,ration:30,revive:400,frag:150,flare:80,flash:120,gasg:140,ammobox:250,
   flashlight:60,toolbox:180};
+/* ラウンドごとに店に並ぶ品が増える(数字はそのラウンドから) */
+var MINR={jackal:2,hornet:2,breacher:2,bronco:2,sledge:2,helmet2:2,nvg2:2,vest2:2,hazmat:2,bag3:2,frag:2,flash:2,gasg:2,
+  bison:3,helmet3:3,nvg3:3,vest3:3,bag4:3,revive:3,ammobox:3};
+function minRound(id){return MINR[id]||1}
 var BUNDLE={ammo357:6,ammo556:30,ammo12:8,ammo9:30};   /* 弾は1回の購入でこの数が増える */
 var TABS=[['main','メイン'],['sub','サブ'],['melee','近接'],['head','頭'],['body','胴'],['bag','バッグ'],['gadget','支給品'],['ammo','弾'],['tool','道具']];
 var SLOTS=[['main','メイン武器'],['sub','サブ武器'],['melee','近接武器'],['head','ヘルメット'],['body','ボディアーマー'],['bag','バッグ'],['g1','支給品1'],['g2','支給品2']];
@@ -1810,7 +1814,7 @@ function nextRound(){
 function hostMsg(idx,d){
   if(!G||!d)return;var p=G.players[idx];if(!p)return;
   if(d.t==='buy'&&G.phase==='prep'){
-    var i=BYID[d.id];if(!i||!(PRICE[d.id]>0))return;
+    var i=BYID[d.id];if(!i||!(PRICE[d.id]>0)||G.round<minRound(d.id))return;
     var n=BUNDLE[d.id]||1,owned=p.inv[d.id]||0;
     if(owned>=capOf(i)||p.money<PRICE[d.id])return;
     var s=slotFor(i);
@@ -1830,6 +1834,18 @@ function hostMsg(idx,d){
     if(s){}
     else if(i.cat==='gadget'&&!i.noSlot&&p.eq.g1!==i.id&&p.eq.g2!==i.id){if(!p.eq.g1)p.eq.g1=i.id;else if(!p.eq.g2)p.eq.g2=i.id}
     sendMe(idx);dirty=true;
+  }else if(d.t==='sell'&&G.phase==='prep'){
+    var si=BYID[d.id];if(!si||!(PRICE[d.id]>0))return;
+    var sn=BUNDLE[d.id]||1,sown=p.inv[d.id]||0;if(sown<1)return;
+    var cnt=Math.min(sn,sown),gain=Math.floor(PRICE[d.id]*cnt/sn),inPack=pcount(p.pack.items,d.id),ss=slotFor(si);
+    if(inPack>0){premove(p.pack.items,d.id,Math.min(cnt,inPack));cnt-=Math.min(cnt,inPack)}
+    if(cnt>0){
+      if(ss&&p.eq[ss]===d.id){if(ss==='bag'){p.msg='装備中のバッグは売れません。先に外してください';sendMe(idx);return}p.eq[ss]=null}
+      else if(!ss&&p.inv[d.id]>0){/* 持ち物に無い非パック品 */p.inv[d.id]=Math.max(0,p.inv[d.id]-cnt)}
+    }
+    if(p.eq.g1===d.id&&pcount(p.pack.items,d.id)<1)p.eq.g1=null;
+    if(p.eq.g2===d.id&&pcount(p.pack.items,d.id)<1)p.eq.g2=null;
+    p.money+=gain;syncInv(p);sendMe(idx);dirty=true;
   }else if(d.t==='pmv'&&(G.phase==='prep'||(G.phase==='play'&&G.sim&&G.sim.ps[idx]&&G.sim.ps[idx].st==='ok'))){
     var prw=prows(p.eq.bag),pit=null;p.pack.items.forEach(function(x){if(x.uid===d.uid)pit=x});
     if(pit){
@@ -3943,11 +3959,11 @@ function paintSurvivor(){
   shop.style.display='';stl.style.display='';mine.style.display='';
   if(!$('#tabs')){stl.innerHTML='<div class="tabs" id="tabs"></div><div class="ilist" id="ilist"></div>';stl.__h=null}
   setKeep($('#tabs'),TABS.map(function(t){return '<button class="tabb'+(tab===t[0]?' on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join(''));
-  var rows=CAT.filter(function(i){return i.cat===tab&&shoppable(i)}).map(function(i){
-    var owned=m.inv[i.id]||0,cap=capOf(i),price=PRICE[i.id],can=m.money>=price&&owned<cap;
+  var rows=CAT.filter(function(i){return i.cat===tab&&shoppable(i)}).sort(function(a,b){return (V.round<minRound(a.id)?1:0)-(V.round<minRound(b.id)?1:0)}).map(function(i){
+    var owned=m.inv[i.id]||0,cap=capOf(i),price=PRICE[i.id],lock=V.round<minRound(i.id),can=!lock&&m.money>=price&&owned<cap;
     var b=BUNDLE[i.id]?(' ×'+BUNDLE[i.id]):'';
     return '<div class="irow"><div class="im"><b>'+esc(i.name)+esc(b)+'</b><small>'+esc(i.kind||'')+' / '+i.w+'kg</small><div class="stats">'+statChips(i)+'</div>'+(i.note?'<p class="note">'+esc(i.note)+'</p>':'')+'</div>'+
-      '<div class="ib"><span class="num price">'+price+'</span><button class="btn sv small" data-act="buy" data-id="'+i.id+'"'+(can?'':' disabled')+'>買う</button><small>所持 '+owned+(cap>1?' / '+cap:'')+'</small></div></div>';
+      '<div class="ib"><span class="num price">'+price+'</span>'+(lock?'<small class="lockn">ROUND '+minRound(i.id)+' で入荷</small>':'<button class="btn sv small" data-act="buy" data-id="'+i.id+'"'+(can?'':' disabled')+'>買う</button>')+(owned>0?'<button class="btn line small" data-act="sell" data-id="'+i.id+'">売る +'+Math.floor(price*Math.min(BUNDLE[i.id]||1,owned)/(BUNDLE[i.id]||1))+'</button>':'')+'<small>所持 '+owned+(cap>1?' / '+cap:'')+'</small></div></div>';
   }).join('');
   setKeep($('#ilist'),rows||'<div class="empty">この種類の品はありません。</div>');
   /* 右: 装備と持ち物 */
@@ -4283,6 +4299,7 @@ function gameClick(a,b,e){
   if(a==='start'){goFull();startGame()}
   else if(a==='tab'){tab=b.getAttribute('data-v');dirty=true;paintGame()}
   else if(a==='buy')send(S.ctl,{t:'buy',id:b.getAttribute('data-id')});
+  else if(a==='sell')send(S.ctl,{t:'sell',id:b.getAttribute('data-id')});
   else if(a==='equip')send(S.ctl,{t:'eq',slot:b.getAttribute('data-slot'),id:b.getAttribute('data-id')});
   else if(a==='bagclose')openBag(false);
   else if(a==='ppick')send(S.ctl,{t:'ppick',uid:+b.getAttribute('data-uid')});
