@@ -216,6 +216,51 @@ button[disabled]{cursor:default}
 .kvrow{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border:1px solid var(--line);background:var(--panel-2);font-size:14px}
 .kvrow span{color:var(--dim)}
 .empty{padding:14px;border:1px dashed var(--line);color:var(--dim);font-size:14px}
+
+.gonly{display:none}
+body.ig .gonly{display:inline-flex;cursor:pointer}
+#lvb.bad{border-color:var(--bad);color:var(--bad)}
+body.ig{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:max(4px,env(safe-area-inset-bottom,0px))}
+body.ig #app{height:100%;min-height:0;padding-block:0;gap:6px;max-width:none}
+body.ig .top{padding-bottom:4px;gap:8px;flex-wrap:nowrap}
+body.ig .brand b{font-size:17px;letter-spacing:.08em}
+body.ig .brand span{font-size:9px;letter-spacing:.08em}
+body.ig .brand span{display:block;white-space:nowrap}
+body.ig #notice{position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:40;max-width:92vw}
+body.ig #main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body.ig .gm{flex:1;min-height:0;gap:6px}
+body.ig .panel{padding:8px 10px;gap:6px}
+body.ig .hrow{gap:8px;align-items:center}
+body.ig .hrow h2{font-size:17px}
+body.ig .hbox{min-width:60px}body.ig .hbox b{font-size:17px}
+body.ig .gauge{height:5px}
+body.ig .surv{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.ig .sv{padding:3px 8px;gap:6px}
+body.ig .btn{min-height:36px;padding:0 14px;font-size:13px}
+body.ig .btnrow{gap:6px}
+body.ig #imap{flex:1;min-height:0;gap:4px}
+body.ig .cams{flex-wrap:nowrap;overflow-x:auto}
+body.ig .cb{min-height:34px;padding:0 10px;flex:0 0 auto}
+body.ig .cvwrap{flex:1;min-height:0}
+body.ig .note{font-size:11px;margin:0;line-height:1.3}
+body.ig .hand{padding:8px 2px 2px;gap:8px}
+body.ig .cw{width:92px}
+body.ig .cd{width:92px;height:126px}
+body.ig .cd .art{font-size:34px}
+body.ig .cd .nm{font-size:11px}
+body.ig .cd .tx{font-size:9px;min-height:36px;padding:3px 4px}
+body.ig .cd .cst{width:25px;height:25px;font-size:13px}
+body.ig .cd.on{transform:translateY(-6px)}
+body.ig .dis{font-size:10px;padding:2px 6px;margin-top:3px}
+body.ig .shop{flex:1;min-height:0;align-items:stretch}
+body.ig .shop>.panel{min-height:0;overflow:auto}
+body.ig .ilist{max-height:none;flex:1;min-height:0}
+body.ig.pvon #shead{display:none}
+body.ig .pv{flex:1;min-height:0}
+body.ig .pvw{height:100%;min-height:0}
+body.ig #dbg{display:none;position:fixed;right:8px;top:44px;z-index:60;width:min(92vw,520px);background:var(--panel);border:1px solid var(--line);padding:8px}
+body.ig.logon #dbg{display:block}
+body.ig #log{max-height:40vh}
 </style>
 </head>
 <body>
@@ -224,6 +269,7 @@ button[disabled]{cursor:default}
     <div class="brand"><b>深層脱出</b><span>研究施設 最深部から地上へ · <em id="ver" style="font-style:normal"></em></span></div>
     <span class="sp"></span>
     <span id="stat" class="chip"><i></i>通信 未接続</span>
+    <button class="chip gonly" data-act="logt">ログ</button><button class="chip gonly" id="lvb" data-act="leave2">抜ける</button>
   </header>
   <div id="notice"></div>
   <main id="main"></main>
@@ -1211,11 +1257,8 @@ function gapMs(k){var m=meters[k];return m?Math.round(m.maxGap):0}
 function resetMeters(){for(var k in meters)delete meters[k]}
 
 /* ---------- 画面 ---------- */
-function goFull(){try{var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){var r=f.call(d);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
-function exitFull(){try{if(document.fullscreenElement||document.webkitFullscreenElement){var f=document.exitFullscreen||document.webkitExitFullscreen;var r=f.call(document);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
-document.addEventListener('pointerdown',function(){if(S.view==='game')goFull()},{passive:true});
 function go(v){
-  S.view=v;if(v==='game')goFull();else exitFull();var m=$('#main');m.__h=null;
+  S.view=v;document.body.classList.toggle('ig',v==='game');if(v!=='game'){document.body.classList.remove('logon','pvon')}var m=$('#main');m.__h=null;
   if(v==='title'){
     m.innerHTML=
     '<section class="roles">'+
@@ -1557,7 +1600,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-act]');if(!b||b.disabled)return;
   var a=b.getAttribute('data-act');
   if(a==='host'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=null;paint();makeHost(6)}
-  else if(a==='dbgInfStart'||a==='dbgSurvStart'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=a==='dbgInfStart'?'inf':'surv';goFull();paint();makeHost(6)}
+  else if(a==='dbgInfStart'||a==='dbgSurvStart'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=a==='dbgInfStart'?'inf':'surv';paint();makeHost(6)}
   else if(a==='join'){S.err='';go('join')}
   else if(a==='back')go('title');
   else if(a==='entercode'){
@@ -1566,7 +1609,7 @@ document.addEventListener('click',function(e){
     if(!/^\d{4}$/.test(v)){S.err='4桁の番号を入れてください。';paintJoin();return}
     clientStart(v);
   }
-  else if(a==='ready'){goFull();S.ready=!S.ready;send(S.ctl,{t:'rd',v:S.ready});paintCtl()}
+  else if(a==='ready'){S.ready=!S.ready;send(S.ctl,{t:'rd',v:S.ready});paintCtl()}
   else if(a==='test')toggleTest();
   else if(a==='dbgsurv')dbgSurv();
   else if(a==='dummy'){
@@ -1575,6 +1618,11 @@ document.addEventListener('click',function(e){
   }
   else if(a==='relay'){S.relay=!S.relay;paint()}
   else if(a==='leave')leave();
+  else if(a==='logt'){document.body.classList.toggle('logon')}
+  else if(a==='leave2'){
+    if(S.leaveArm){clearTimeout(S.leaveArm);S.leaveArm=0;leave()}
+    else{b.textContent='本当に抜ける?';b.classList.add('bad');S.leaveArm=setTimeout(function(){S.leaveArm=0;b.textContent='抜ける';b.classList.remove('bad')},3000)}
+  }
   else gameClick(a,b,e);
 });
 document.addEventListener('input',function(e){
@@ -1602,7 +1650,7 @@ window.__shin={dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){r
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.28 · 2026-12-02 15:10';
+var BUILD='v0.29 · 2026-12-02 16:00';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1634,7 +1682,7 @@ var CARDS={
   run:{name:'疾駆',cost:35,col:'#c3dc3a',ch:'走',w:2,d:'走る変異種を1体置く',tool:'run'},
   brute:{name:'巨躯',cost:110,col:'#4f9e78',ch:'大',w:1,d:'変異大男を1体置く(タックルする)',tool:'brute'},
   dark:{name:'暗転',cost:60,col:'#6b7fd6',ch:'暗',w:1.6,d:'停電させる。発電機を直すか30秒で復旧',inst:1},
-  fog:{name:'紅の霧',cost:45,col:'#d9473a',ch:'霧',w:1.6,d:'選択中のCAMの部屋にいる感染者を強化(使った時点の敵のみ・戦闘前も可)',inst:1},
+  fog:{name:'紅の霧',cost:45,col:'#d9473a',ch:'霧',w:1.6,d:'選んだCAMの部屋の感染者を強化(使用時のみ)',inst:1},
   lock:{name:'閉ざす',cost:LOCKCOST,col:'#e5533d',ch:'鍵',w:2.6,d:'ドアを施錠する(解除は準備中のみ)',tool:'lock'},
   party:{name:'パーティタイム',cost:PARTYCOST,col:'#e58fd0',ch:'祭',w:1.5,d:'タップした付近に変異種を3体置く',tool:'party'}
 };
@@ -3950,7 +3998,6 @@ function paintSurvivor(){
   if(!V||!$('#shead'))return;
   var m=V.me,slot=S.slot;
   var head='<div class="hrow"><div><span class="eyebrow">ROUND '+V.round+' / '+CFG.rounds+'</span><h2>'+esc(V.fn)+' から脱出</h2></div>'+
-    '<button class="btn line small" data-act="leave">部屋を出る</button>'+
     '<div class="hbox"><small>所持金</small><b class="num">'+m.money+'</b></div>'+
     '<div class="hbox"><small>'+(V.phase==='prep'?'準備時間':V.phase==='play'?'本編':V.phase==='result'?'結果':'終了')+'</small><b class="num">'+(V.phase==='prep'||V.phase==='play'?mmss(V.rem):'—')+'</b></div></div>';
   if(S.link==='down')head+='<div class="verdict bad">親機(感染者)との通信が切れています。「部屋を出る」を押して、入り直してください。</div>';
@@ -3959,14 +4006,14 @@ function paintSurvivor(){
   var pvEl=$('#pv');
   if(V.phase!=='prep'){
     if(V.phase==='end'){
-      pvEl.style.display='none';shop.style.display='block';stl.style.display='';
+      pvEl.style.display='none';document.body.classList.remove('pvon');shop.style.display='block';stl.style.display='';
       var wl=V.win==='surv'?'生存者の勝利! 3つの階を登り切り、脱出しました。':'感染者の勝利。'+(V.why?'('+V.why+')':'');
       setKeep(stl,'<span class="eyebrow">GAME OVER</span><h2>試合終了</h2><p>'+esc(wl)+'</p><div class="btnrow"><button class="btn line" data-act="leave">部屋を出る</button></div>');
       mine.style.display='none';return;
     }
-    shop.style.display='none';pvEl.style.display='';pvInit();return;
+    shop.style.display='none';pvEl.style.display='';document.body.classList.add('pvon');pvInit();return;
   }
-  pvEl.style.display='none';
+  pvEl.style.display='none';document.body.classList.remove('pvon');
   shop.style.display='';stl.style.display='';mine.style.display='';
   if(!$('#tabs')){stl.innerHTML='<div class="tabs" id="tabs"></div><div class="ilist" id="ilist"></div>';stl.__h=null}
   setKeep($('#tabs'),TABS.map(function(t){return '<button class="tabb'+(tab===t[0]?' on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join(''));
@@ -4111,7 +4158,7 @@ function paintInfected(){
   if(pr)h+='<button class="btn inf" data-act="prepok">準備完了(すぐ始める)</button>';
   else if(G.phase==='play'||G.phase==='result')h+='<span class="chip">'+esc(batNote())+'</span>';
   else h+='<span class="chip good">'+(G.win==='surv'?'生存者の勝ち':'あなたの勝ち')+'</span>';
-  h+='<button class="btn line" data-act="leave">部屋を閉じる</button></div>';
+  h+='</div>';
   setKeep($('#ihead'),h);
   var tools='';
   inf.hand.forEach(function(ck,i){
@@ -4168,10 +4215,10 @@ function unitsIn(r){var n=0;if(G.sim){G.sim.zs.forEach(function(z){if(inRoom(r,z
 function survIn(r){var n=0;(G.ents||[]).forEach(function(e){if(inRoom(r,e.x,e.y))n++});return n}
 function drawMap(){
   var cv=$('#cv');if(!cv||!G)return;var lv=G.lv,wrap=$('#cvw');
-  var avail=Math.max(300,(wrap.clientWidth||600));
+  var avail=Math.max(300,(wrap.clientWidth||600)),availH=document.body.classList.contains('ig')?Math.max(160,wrap.clientHeight-4):9999;
   var cam=G.cam!=null?G.rooms[G.cam]:null,ox=0,oy=0,vw=lv.W,vh=lv.H,ts;
-  if(cam){ox=cam.x0-1;oy=cam.y0-1;vw=cam.x1-cam.x0+3;vh=cam.y1-cam.y0+3;ts=Math.max(14,Math.min(46,Math.floor(avail/vw),Math.floor(540/vh)))}
-  else ts=Math.max(8,Math.min(24,Math.floor(avail/lv.W)));
+  if(cam){ox=cam.x0-1;oy=cam.y0-1;vw=cam.x1-cam.x0+3;vh=cam.y1-cam.y0+3;ts=Math.max(10,Math.min(46,Math.floor(avail/vw),Math.floor(Math.min(540,availH)/vh)))}
+  else ts=Math.max(6,Math.min(24,Math.floor(avail/lv.W),Math.floor(availH/lv.H)));
   var w=vw*ts,h=vh*ts,dpr=2;
   G.vw={ox:ox,oy:oy,ts:ts,w:vw,h:vh};
   if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px'}
@@ -4310,7 +4357,7 @@ function drawCam(c,ts,cam,ox,oy,vw,vh){
 
 /* ---------- 操作の受け口 ---------- */
 function gameClick(a,b,e){
-  if(a==='start'){goFull();startGame()}
+  if(a==='start'){startGame()}
   else if(a==='tab'){tab=b.getAttribute('data-v');dirty=true;paintGame()}
   else if(a==='buy')send(S.ctl,{t:'buy',id:b.getAttribute('data-id')});
   else if(a==='sell')send(S.ctl,{t:'sell',id:b.getAttribute('data-id')});
