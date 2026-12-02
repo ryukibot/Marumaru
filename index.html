@@ -132,6 +132,18 @@ button[disabled]{cursor:default}
 .tl small{grid-area:c;font-size:12px;color:var(--dim)}
 .tl.on{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
 .tl[disabled]{opacity:.45}
+.hand{flex-wrap:nowrap;overflow-x:auto;padding:16px 4px 8px;gap:10px;align-items:flex-end}
+.cw{position:relative;flex:0 0 auto;width:124px}
+.cd{position:relative;width:124px;height:176px;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:center;border:3px solid var(--tc);border-radius:11px;background:linear-gradient(165deg,#222a2f,#0d1114 72%);box-shadow:inset 0 0 0 2px #0d1114,inset 0 0 0 3px var(--tc);transition:transform .12s,box-shadow .12s;color:var(--fg)}
+.cd .cst{position:absolute;top:0;left:0;z-index:2;width:34px;height:34px;display:grid;place-items:center;background:var(--tc);color:#101417;font:900 16px var(--f-body);border-radius:0 0 13px 0}
+.cd .art{flex:1;display:grid;place-items:center;font:900 52px var(--f-body);color:var(--tc);text-shadow:0 0 18px var(--tc);background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.1),transparent 68%)}
+.cd .nm{background:var(--tc);color:#101417;font-weight:800;font-size:13px;padding:3px 2px;letter-spacing:.04em}
+.cd .tx{font-size:10.5px;line-height:1.3;padding:6px 7px 8px;color:#c4ccd0;min-height:56px;display:block}
+.cd.on{transform:translateY(-12px);box-shadow:0 0 0 2px var(--fg),0 12px 22px rgba(0,0,0,.55),inset 0 0 0 2px #0d1114,inset 0 0 0 3px var(--tc)}
+.cd.low{filter:saturate(.3) brightness(.7)}
+.cd[disabled]{opacity:.5}
+.dis{display:block;margin:5px auto 0;font-size:11px;padding:3px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel-2);color:var(--dim)}
+.dis[disabled]{opacity:.4}
 .tl.card{max-width:260px;text-align:left;grid-template-columns:auto 1fr}.tl.card small{white-space:normal;line-height:1.3}.tl.low{opacity:.55}
 .cvwrap{overflow:auto;border:1px solid var(--line);background:#0d1213;max-width:100%}
 .cvwrap canvas{display:block;margin:0 auto;touch-action:manipulation}
@@ -1590,7 +1602,7 @@ window.__shin={dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){r
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.26 · 2026-12-02 11:30';
+var BUILD='v0.28 · 2026-12-02 15:10';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1622,7 +1634,7 @@ var CARDS={
   run:{name:'疾駆',cost:35,col:'#c3dc3a',ch:'走',w:2,d:'走る変異種を1体置く',tool:'run'},
   brute:{name:'巨躯',cost:110,col:'#4f9e78',ch:'大',w:1,d:'変異大男を1体置く(タックルする)',tool:'brute'},
   dark:{name:'暗転',cost:60,col:'#6b7fd6',ch:'暗',w:1.6,d:'停電させる。発電機を直すか30秒で復旧',inst:1},
-  fog:{name:'紅の霧',cost:45,col:'#d9473a',ch:'霧',w:1.6,d:'選択中のCAMの部屋の敵を強化(45秒)',inst:1},
+  fog:{name:'紅の霧',cost:45,col:'#d9473a',ch:'霧',w:1.6,d:'選択中のCAMの部屋にいる感染者を強化(使った時点の敵のみ・戦闘前も可)',inst:1},
   lock:{name:'閉ざす',cost:LOCKCOST,col:'#e5533d',ch:'鍵',w:2.6,d:'ドアを施錠する(解除は準備中のみ)',tool:'lock'},
   party:{name:'パーティタイム',cost:PARTYCOST,col:'#e58fd0',ch:'祭',w:1.5,d:'タップした付近に変異種を3体置く',tool:'party'}
 };
@@ -1634,9 +1646,10 @@ function drawCard(inf){
 }
 function consumeCard(){
   var inf=G.inf;if(G.hsel!=null&&G.hsel>=0&&G.hsel<inf.hand.length)inf.hand.splice(G.hsel,1);
-  G.hsel=-1;G.tool=null;dirty=true;
+  G.hsel=-1;G.tool=null;refillHand();dirty=true;
 }
-var HANDMAX=4;
+var HANDMAX=5,DISCOST=5;
+function refillHand(){var inf=G.inf;while(inf.hand.length<HANDMAX)inf.hand.push(drawCard(inf))}
 var G=null;      /* 親機だけが持つ試合の状態 */
 var V=null;      /* 生存者の画面用(親機から届いた内容) */
 var tGame=null,lastT=0,secAcc=0,dirty=true,tab='main';
@@ -1790,7 +1803,6 @@ function startLoop(){
     var n=performance.now(),dt=Math.min(.5,(n-lastT)/1000);lastT=n;
     if(S.host&&G){
       if(G.sim&&G.phase!=='prep')dirty=true;
-      if(G.inf&&(G.phase==='prep'||G.phase==='play')){if(G.inf.hand.length<HANDMAX){G.inf.drawT+=dt;if(G.inf.drawT>=6){G.inf.drawT=0;G.inf.hand.push(drawCard(G.inf));dirty=true}}else G.inf.drawT=0}
       if(G.phase==='prep'){
         G.rem-=dt;dirty=true;
         if(G.rem<=0)endPrep();
@@ -2128,10 +2140,17 @@ function tileDiff(){
   for(var y=0;y<lv.H;y++)for(var x=0;x<lv.W;x++)if(MV.map[y][x]!==lv.map[y][x])d.push([y*lv.W+x,MV.map[y][x]]);
   return d;
 }
+/* ラウンドが浅いほど敵は弱い(体力・攻撃力・怯みやすさ・速さ) */
+var RSCALE=[{hp:.55,dm:.55,sm:1.7,sp:.9},{hp:.78,dm:.8,sm:1.3,sp:.95},{hp:1,dm:1,sm:1,sp:1}];
+function zdm(z){return (z.dm||1)*(z.fog?1.25:1)}
 function simSpawn(u){
   var def=UNITS[u.k]||UNITS.mut,et=ET[def.type]||ET.mutant;
-  G.sim.zs.push({id:G.sim.nid++,kc:et.kc,et:et,hp:et.hp*(1+.14*(CFG.diff-1)),max:et.hp*(1+.14*(CFG.diff-1)),stunImm:0,x:u.x,y:u.y,r:et.r,cdT:0,wT:Math.random()*2,wA:Math.random()*6.28,wm:0,hurtT:0,face:Math.random()*6.28});
+  var rs=RSCALE[Math.min(2,Math.max(0,G.round-1))],hpm=(1+.14*(CFG.diff-1))*rs.hp;
+  var nz={id:G.sim.nid++,kc:et.kc,et:et,hp:et.hp*hpm,max:et.hp*hpm,dm:rs.dm,sm:rs.sm,spM:rs.sp,spR:rs.sp,stunImm:0,x:u.x,y:u.y,r:et.r,cdT:0,wT:Math.random()*2,wA:Math.random()*6.28,wm:0,hurtT:0,face:Math.random()*6.28};
+  if(u.fog)fogApply(nz);
+  G.sim.zs.push(nz);
 }
+function fogApply(z){if(z.fogB)return;z.fogB=1;z.fog=1;z.hp*=1.25;z.max*=1.25;z.spM=(z.spR||1)*1.2}
 function seenBySurv(x,y){
   if(!G||!G.sim)return false;
   return G.sim.ps.some(function(p){return p&&p.st==='ok'&&Math.hypot(p.x-x,p.y-y)<=p.R&&los(p.x,p.y,x,y)});
@@ -2235,15 +2254,6 @@ function litByOthers(vw,x,y){
 function updDark(dt){
   var s=G.sim;
   if(s.blackout&&s.blackEnd>0&&s.t>=s.blackEnd){s.blackout=false;s.blackEnd=0;s.brP=0;notifyAll('停電が終わった','good')}
-  if(s.fogs&&s.fogs.length){
-    var nf=s.fogs.length;s.fogs.forEach(function(f){f.t-=dt});s.fogs=s.fogs.filter(function(f){return f.t>0});
-    if(s.fogs.length!==nf){sendFog();notifyAll('赤い霧が晴れた','good')}
-  }
-  s.zs.forEach(function(z){
-    var inF=false;if(s.fogs)for(var i=0;i<s.fogs.length;i++){var r=G.rooms[s.fogs[i].r];if(r&&inRoom(r,z.x,z.y)){inF=true;break}}
-    if(inF&&!z.fogHP){z.fogHP=1;z.hp*=1.25;z.max*=1.25}
-    z.fog=inF?1:0;z.spM=inF?1.2:1;
-  });
   var best=0;
   s.ps.forEach(function(p){
     if(!p)return;
@@ -2340,7 +2350,7 @@ function stagger(z,mul,base){
   if(et.big){if(Math.random()>(et.tough?.1:.25))return;mul*=et.tough?.3:.4}
   else if(et.armor){if(Math.random()>.3)return;mul*=.5}
   if(z.fog)mul*=.5;
-  if(z.fog)mul*=.5;
+  mul*=(z.sm||1);
   z.stun=base*mul;z.stunImm=et.tough?3:et.big?2.2:et.armor?1.6:.7;
 }
 var MWIND={knife:{wind:.16,rec:.3,stun:0},bat:{wind:.27,rec:.42,stun:.25},stunbaton:{wind:.3,rec:.5,stun:1.5},handaxe:{wind:.46,rec:.7,stun:.4},sledge:{wind:.95,rec:1.25,stun:.85}};
@@ -2422,7 +2432,7 @@ function pUpdate(p,dt){
       if(g.prog>=g.need){endGrab(p,true)}
       else{
         g.bite-=dt;
-        if(g.bite<=0){g.bite=g.z.et.name==='mutant'||g.z.et.name==='mutrunner'?.8:1.1;hurtP(p,g.z.et.dmg*.3*1.3*(g.z.fog?1.25:1));p.me=Math.max(0,p.me-3);if(p.st!=='ok'){endGrab(p,false);return}}
+        if(g.bite<=0){g.bite=g.z.et.name==='mutant'||g.z.et.name==='mutrunner'?.8:1.1;hurtP(p,g.z.et.dmg*.3*1.3*zdm(g.z));p.me=Math.max(0,p.me-3);if(p.st!=='ok'){endGrab(p,false);return}}
         g.z.x=p.x+Math.cos(g.ang)*.7;g.z.y=p.y+Math.sin(g.ang)*.7;
         p.cool=Math.max(0,p.cool-dt);
         return;
@@ -2610,7 +2620,7 @@ function grabNeed(p,z){
   return Math.round(10*mf*(z.et.big?2.4*1.4:1.9));
 }
 function startGrab(z,p){
-  hurtP(p,z.et.dmg*.8*(z.fog?1.25:1));
+  hurtP(p,z.et.dmg*.8*zdm(z));
   if(p.st!=='ok')return;
   p.me=Math.max(0,p.me-28);p.meMax=Math.max(p.meBase*.3,p.meMax-p.meBase*.12);p.me=Math.min(p.me,p.meMax);p.calm=0;
   p.heal=null;p.hold=null;p.rel=0;p.mw=0;p.dash=0;
@@ -2681,7 +2691,7 @@ function zUpdate(z,dt){
       }
     }
     if(bd<et.reach){
-      if(z.cdT<=0){hurtP(tgt,et.dmg*(z.fog?1.25:1));z.cdT=et.cd}
+      if(z.cdT<=0){hurtP(tgt,et.dmg*zdm(z));z.cdT=et.cd}
       return;
     }
     if(seen){gx=tgt.x;gy=tgt.y}
@@ -2789,7 +2799,7 @@ function packetFor(i){
     if(vis||q.i===i)pk.p.push([q.i,r2(q.x),r2(q.y),Math.round(q.hp),q.st==='ok'?0:q.st==='down'?1:2,r2(q.raise>0?q.aim:q.face),q.carry,Math.round(q.rev*100),q.ws[q.wi].id,q.raise>0?1:0,q.moving?1:0,q.rel>0?1:0,q.hurtT>0?1:0,q.swT>0?1:0,q.hold?THR[q.hold].k+1:0,q.rel>0?Math.max(1,Math.round(100*(1-q.rel/q.relMax))):0,q.heal?Math.max(1,Math.round(q.heal.p*100)):0,q.mw>0?Math.max(1,Math.round(100*(1-q.mw/q.mwMax))):0,q.swg>0?Math.max(1,Math.round(100*(1-q.swg/.3))):0,(q.swgDir||-1)>0?1:0]);
   });
   s.zs.forEach(function(z){
-    if(seeOK(vw,z.x,z.y,R))pk.z.push([z.id,z.kc,r2(z.x),r2(z.y),Math.max(1,Math.round(100*z.hp/z.max)),r2(z.face||0),z.burnT>0?1:0,z.holding?3:z.lunge>0?2:z.wind>0?1:0]);
+    if(seeOK(vw,z.x,z.y,R))pk.z.push([z.id,z.kc,r2(z.x),r2(z.y),Math.max(1,Math.round(100*z.hp/z.max)),r2(z.face||0),z.burnT>0?1:0,z.holding?3:z.lunge>0?2:z.wind>0?1:0,z.fog?1:0]);
   });
   if(s.blackout)pk.dk=[vw.nb||BLK_R,vw.light?1:0,r2(vw.aim||0),R,vw.two?1:0];
   pk.tl=[];if(s.blackout)s.ps.forEach(function(o){if(o&&o!==vw&&o.st==='ok'&&o.light)pk.tl.push([r2(o.x),r2(o.y),r2(o.aim||0),o.R])});
@@ -3267,6 +3277,7 @@ function drawPlay(now){
     var p=D.z[q[0]],kc=q[1],r=ZR[kc]*ts/ts;
     c.save();c.translate(-ox,-oy);c.scale(ts,ts);
     drawMutant(c,{x:p[0],y:p[1],face:D.fa['z'+q[0]]=lerpA(D.fa['z'+q[0]],q[5]||0,k),r:ZR[kc],col:ZC[kc],spd:[1.45,3,1.15][kc],big:kc===2,t:now/1000,sd:q[0]*3.7,hurt:false});
+    if(q[8]){c.fillStyle='rgba(225,45,35,.38)';c.beginPath();c.arc(p[0],p[1],ZR[kc]+.1,0,6.2832);c.fill()}
     if(q[7]===1||q[7]===2){c.fillStyle=q[7]===2?'#ff5a3c':'#ffd24a';c.font='900 .6px '+FONTC;c.textAlign='center';c.textBaseline='alphabetic';c.fillText('!',p[0],p[1]-ZR[kc]-.35)}
     if(q[4]<100){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(p[0]-.4,p[1]-ZR[kc]-.22,.8,.09);c.fillStyle='#e5533d';c.fillRect(p[0]-.4,p[1]-ZR[kc]-.22,.8*q[4]/100,.09)}
     c.restore();
@@ -3915,7 +3926,7 @@ function gameShell(){
   var m=$('#main');m.__h=null;
   if(S.host){
     m.innerHTML='<div class="gm"><section class="panel" id="ihead" style="--pc:var(--inf)"></section>'+
-      '<section class="panel" id="imap" style="--pc:var(--line)"><div class="tools" id="tools"></div><div class="cams" id="cams"></div><div class="cvwrap" id="cvw"><canvas id="cv"></canvas></div><p class="note" id="ihint"></p></section></div>';
+      '<section class="panel" id="imap" style="--pc:var(--line)"><div class="tools hand" id="tools"></div><div class="cams" id="cams"></div><div class="cvwrap" id="cvw"><canvas id="cv"></canvas></div><p class="note" id="ihint"></p></section></div>';
   }else{
     m.innerHTML='<div class="gm"><section class="panel" id="shead" style="--pc:var(--haz)"></section>'+
       '<div class="shop"><section class="panel" id="shopp" style="--pc:var(--line)"><div class="tabs" id="tabs"></div><div class="ilist" id="ilist"></div></section>'+
@@ -4013,8 +4024,9 @@ function ejectFromDoors(list){
 }
 function playInstant(card){
   var inf=G.inf,def=CARDS[card];
-  if(!G||G.cam==null&&card==='fog'){notify('紅の霧は、CAMを選んでから使います','warn');return false}
-  if(G.phase!=='play'||!G.sim){notify('このカードは本編中だけ使えます','warn');return false}
+  if(card==='fog'&&G.cam==null){notify('紅の霧は、CAMを選んでから使います','warn');return false}
+  if(card==='dark'&&(G.phase!=='play'||!G.sim)){notify('暗転は本編中だけ使えます','warn');return false}
+  if(card==='fog'&&G.phase!=='play'&&G.phase!=='prep')return false;
   if(inf.cost<def.cost)return false;
   var s=G.sim;
   if(card==='dark'){
@@ -4023,9 +4035,10 @@ function playInstant(card){
     notifyAll('停電発生!発電機を直せ','bad');s.ps.forEach(function(p){if(p&&p.st==='ok')say(p,'停電だ!')});
   }else if(card==='fog'){
     var r=G.rooms[G.cam];if(!r)return false;
-    s.fogs=(s.fogs||[]).filter(function(f){return f.r!==G.cam});s.fogs.push({r:G.cam,t:45});
-    sendFog();
-    notifyAll('どこかの部屋に赤い霧が立ちこめた','bad');
+    var n=0;
+    if(G.phase==='play'&&s){s.zs.forEach(function(z){if(z.hp>0&&inRoom(r,z.x,z.y)&&!z.fogB){fogApply(z);n++}})}
+    else G.inf.units.forEach(function(u){if(inRoom(r,u.x,u.y)&&!u.fog){u.fog=1;n++}});
+    if(!n){notify('その部屋に強化できる感染者がいません','warn');return false}
   }
   inf.cost-=def.cost;return true;
 }
@@ -4103,9 +4116,9 @@ function paintInfected(){
   var tools='';
   inf.hand.forEach(function(ck,i){
     var c=CARDS[ck],low=inf.cost<c.cost;
-    tools+='<button class="tl card'+(G.hsel===i?' on':'')+(low?' low':'')+'" data-act="card" data-v="'+i+'" style="--tc:'+c.col+'"'+(G.phase==='end'?' disabled':'')+'><b>'+c.ch+'</b><span>'+c.name+'</span><small class="num">コスト '+c.cost+' ・ '+c.d+'</small></button>';
+    tools+='<div class="cw"><button class="cd'+(G.hsel===i?' on':'')+(low?' low':'')+'" data-act="card" data-v="'+i+'" style="--tc:'+c.col+'"'+(G.phase==='end'?' disabled':'')+'><span class="cst num">'+c.cost+'</span><span class="art">'+c.ch+'</span><span class="nm">'+c.name+'</span><span class="tx">'+c.d+'</span></button>'+
+      '<button class="dis" data-act="dis" data-v="'+i+'"'+(inf.cost<DISCOST||G.phase==='end'?' disabled':'')+'>捨てる -'+DISCOST+'</button></div>';
   });
-  if(inf.hand.length<HANDMAX)tools+='<span class="chip">次のカード '+Math.max(0,Math.ceil(6-inf.drawT))+'秒</span>';
   setKeep($('#tools'),tools);
   var cams='<button class="cb'+(G.cam==null?' on':'')+'" data-act="cam" data-v="">俯瞰</button>';
   G.rooms.forEach(function(r,i){
@@ -4272,6 +4285,7 @@ function drawCam(c,ts,cam,ox,oy,vw,vh){
       c.save();c.translate(-ox*ts,-oy*ts);c.scale(ts,ts);
       drawMutant(c,{x:z.x,y:z.y,face:z.face||0,r:z.r,col:z.et.col,spd:z.et.spd,big:z.kc===2,t:performance.now()/1000,sd:z.id*3.7,hurt:z.hurtT>0});
       c.restore();
+      if(z.fog){c.fillStyle='rgba(225,45,35,.38)';c.beginPath();c.arc(q[0],q[1],zr+3,0,6.2832);c.fill()}
       if(z.hp<z.max){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(q[0]-zr,q[1]-zr-7,zr*2,4);c.fillStyle='#e5533d';c.fillRect(q[0]-zr,q[1]-zr-7,zr*2*z.hp/z.max,4)}
     });
     G.sim.clouds.forEach(function(cl){if(!inRoom(cam,cl.x,cl.y))return;var qc=P(cl.x,cl.y);c.fillStyle='rgba(143,174,106,.35)';c.beginPath();c.arc(qc[0],qc[1],cl.r*ts,0,6.2832);c.fill()});
@@ -4308,8 +4322,9 @@ function gameClick(a,b,e){
   else if(a==='pdis'){send(S.ctl,{t:'pdis',uid:+b.getAttribute('data-uid')});PKS.sel=null}
   else if(a==='unequip')send(S.ctl,{t:'eq',slot:b.getAttribute('data-slot'),id:null});
   else if(a==='tool'){if(G){G.tool=b.getAttribute('data-v');dirty=true;paintGame()}}
+  else if(a==='dis'){if(G&&G.inf&&G.inf.cost>=DISCOST){var di=+b.getAttribute('data-v');if(G.inf.hand[di]){G.inf.cost-=DISCOST;G.inf.hand.splice(di,1);G.hsel=-1;G.tool=null;refillHand();dirty=true;paintGame()}}}
   else if(a==='card'){if(G&&G.inf){var ci=+b.getAttribute('data-v'),ck=G.inf.hand[ci],cd=CARDS[ck];
-    if(cd){if(cd.inst){if(playInstant(ck)){G.inf.hand.splice(ci,1);G.hsel=-1;G.tool=null}}else if(G.hsel===ci){G.hsel=-1;G.tool=null}else{G.hsel=ci;G.tool=cd.tool}dirty=true;paintGame()}}}
+    if(cd){if(cd.inst){if(playInstant(ck)){G.inf.hand.splice(ci,1);G.hsel=-1;G.tool=null;refillHand()}}else if(G.hsel===ci){G.hsel=-1;G.tool=null}else{G.hsel=ci;G.tool=cd.tool}dirty=true;paintGame()}}}
   else if(a==='cam'){if(G){var v=b.getAttribute('data-v');G.cam=(v===''||v==null)?null:+v;dirty=true;paintGame()}}
   else if(a==='prepok')endPrep();
   else if(a==='nextround')nextRound();
