@@ -261,6 +261,20 @@ body.ig .pvw{height:100%;min-height:0}
 body.ig #dbg{display:none;position:fixed;right:8px;top:44px;z-index:60;width:min(92vw,520px);background:var(--panel);border:1px solid var(--line);padding:8px}
 body.ig.logon #dbg{display:block}
 body.ig #log{max-height:40vh}
+
+.ibar,.ibr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ibr .rt{font:900 16px var(--f-display);letter-spacing:.06em;white-space:nowrap}
+.svc{display:inline-flex;gap:5px}
+.sc{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid var(--line);border-left:3px solid var(--pc);background:var(--panel-2);font:800 12px var(--f-mono)}
+.sc i{font-style:normal}.sc.ok i{color:var(--ok)}.sc.down i{color:var(--warn)}.sc.dead i{color:var(--bad)}.sc.off{opacity:.45}
+.gsp{margin-left:auto}
+.cs{font-size:12px;color:var(--dim);white-space:nowrap}.cs b{font-size:18px;color:var(--fg)}
+.ibr .btn{min-height:32px;padding:0 12px;font-size:12px}
+.mapbox{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.mapbox .cvwrap{flex:1;min-height:0}
+.mapbox .hand{position:absolute;left:0;right:0;bottom:2px;justify-content:center;overflow:visible;pointer-events:none;padding:0 4px}
+.mapbox .hand .cw{pointer-events:auto}
+body.ig #imap{padding:6px 8px}
 </style>
 </head>
 <body>
@@ -1650,7 +1664,7 @@ window.__shin={dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){r
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.29 · 2026-12-02 16:00';
+var BUILD='v0.30 · 2026-12-02 16:40';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -3973,8 +3987,8 @@ function nm(id){return id&&BYID[id]?BYID[id].name:'—'}
 function gameShell(){
   var m=$('#main');m.__h=null;
   if(S.host){
-    m.innerHTML='<div class="gm"><section class="panel" id="ihead" style="--pc:var(--inf)"></section>'+
-      '<section class="panel" id="imap" style="--pc:var(--line)"><div class="tools hand" id="tools"></div><div class="cams" id="cams"></div><div class="cvwrap" id="cvw"><canvas id="cv"></canvas></div><p class="note" id="ihint"></p></section></div>';
+    m.innerHTML='<div class="gm"><section class="panel" id="imap" style="--pc:var(--inf)"><div class="ibar" id="ihead"></div><div class="cams" id="cams"></div>'+
+      '<div class="mapbox"><div class="cvwrap" id="cvw"><canvas id="cv"></canvas></div><div class="tools hand" id="tools"></div></div><p class="note" id="ihint"></p></section></div>';
   }else{
     m.innerHTML='<div class="gm"><section class="panel" id="shead" style="--pc:var(--haz)"></section>'+
       '<div class="shop"><section class="panel" id="shopp" style="--pc:var(--line)"><div class="tabs" id="tabs"></div><div class="ilist" id="ilist"></div></section>'+
@@ -4146,19 +4160,18 @@ function paintInfected(){
   if(!G||!$('#ihead'))return;
   var inf=G.inf,pr=G.phase==='prep';
   var label=pr?'準備時間':G.phase==='play'?'本編':G.phase==='result'?'結果':'終了';
-  var h='<div class="hrow"><div><span class="eyebrow">ROUND '+G.round+' / '+CFG.rounds+'</span><h2>'+FN[fiOf(G.round)]+' の守りを固める</h2></div>'+
-    '<div class="hbox"><small>コスト</small><b class="num">'+Math.floor(inf.cost)+' / '+inf.max+'</b></div>'+
-    '<div class="hbox"><small>'+label+'</small><b class="num">'+(pr||G.phase==='play'?mmss(G.rem):'—')+'</b></div></div>'+
-    '<div class="gauge"><i style="width:'+Math.round(100*inf.cost/inf.max)+'%"></i></div><div class="surv">';
+  var h='<div class="ibr"><b class="rt">R'+G.round+'/'+CFG.rounds+' '+FN[fiOf(G.round)]+'</b><span class="svc">';
   for(var i=0;i<3;i++){
-    var p=G.players[i],on=S.sl[i]&&S.sl[i].up;
-    h+='<div class="sv'+(on?'':' off')+'" style="--pc:'+COL[i]+'"><span class="tag">'+(i+1)+'P</span>'+(on?'<span><b>'+esc(nm(p.eq.main!=null?p.eq.main:p.eq.sub))+'</b><small>'+svNote(i,p)+'</small></span>':'<span><small>不在</small></span>')+'</div>';
+    var on=S.sl[i]&&S.sl[i].up,sp=G.sim&&G.sim.ps[i],sym,cl;
+    if(!on&&!sp){sym='−';cl='off'}else if(sp&&sp.st==='dead'){sym='✕';cl='dead'}else if(sp&&sp.st==='down'){sym='!';cl='down'}else{sym='●';cl='ok'}
+    h+='<span class="sc '+cl+'" style="--pc:'+COL[i]+'">'+(i+1)+'P<i>'+sym+'</i></span>';
   }
-  h+='</div><div class="btnrow">';
-  if(pr)h+='<button class="btn inf" data-act="prepok">準備完了(すぐ始める)</button>';
-  else if(G.phase==='play'||G.phase==='result')h+='<span class="chip">'+esc(batNote())+'</span>';
-  else h+='<span class="chip good">'+(G.win==='surv'?'生存者の勝ち':'あなたの勝ち')+'</span>';
-  h+='</div>';
+  h+='</span><span class="gsp"></span>';
+  if(G.phase==='play'||G.phase==='result')h+='<span class="chip">'+esc(batNote())+'</span>';
+  else if(G.phase==='end')h+='<span class="chip good">'+(G.win==='surv'?'生存者の勝ち':'あなたの勝ち')+'</span>';
+  h+='<span class="cs num">コスト <b>'+Math.floor(inf.cost)+'</b>/'+inf.max+'</span><span class="cs num">'+label+' <b>'+(pr||G.phase==='play'?mmss(G.rem):'—')+'</b></span>';
+  if(pr)h+='<button class="btn inf" data-act="prepok">準備完了</button>';
+  h+='</div><div class="gauge"><i style="width:'+Math.round(100*inf.cost/inf.max)+'%"></i></div>';
   setKeep($('#ihead'),h);
   var tools='';
   inf.hand.forEach(function(ck,i){
@@ -4218,7 +4231,7 @@ function drawMap(){
   var avail=Math.max(300,(wrap.clientWidth||600)),availH=document.body.classList.contains('ig')?Math.max(160,wrap.clientHeight-4):9999;
   var cam=G.cam!=null?G.rooms[G.cam]:null,ox=0,oy=0,vw=lv.W,vh=lv.H,ts;
   if(cam){ox=cam.x0-1;oy=cam.y0-1;vw=cam.x1-cam.x0+3;vh=cam.y1-cam.y0+3;ts=Math.max(10,Math.min(46,Math.floor(avail/vw),Math.floor(Math.min(540,availH)/vh)))}
-  else ts=Math.max(6,Math.min(24,Math.floor(avail/lv.W),Math.floor(availH/lv.H)));
+  else ts=Math.max(6,Math.min(document.body.classList.contains('ig')?40:24,Math.floor(avail/lv.W),Math.floor(availH/lv.H)));
   var w=vw*ts,h=vh*ts,dpr=2;
   G.vw={ox:ox,oy:oy,ts:ts,w:vw,h:vh};
   if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px'}
@@ -4380,6 +4393,7 @@ function canvasClick(e){
   if(!G||!G.vw)return;var cv=$('#cv'),r=cv.getBoundingClientRect(),v=G.vw;
   var tx=v.ox+Math.floor((e.clientX-r.left)/(r.width/v.w)),ty=v.oy+Math.floor((e.clientY-r.top)/(r.height/v.h));
   if(G.cam==null){var ri=roomAt(tx,ty);if(ri>=0){G.cam=ri;dirty=true;paintGame()}return}
+  if(!G.tool&&!(G.phase==='prep'&&unitAt(tx,ty)>=0)){G.cam=null;dirty=true;paintGame();return}
   mapClick(tx,ty);paintGame();
 }
 
