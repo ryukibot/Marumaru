@@ -275,6 +275,20 @@ body.ig #log{max-height:40vh}
 .mapbox .hand{position:absolute;left:0;right:0;bottom:2px;justify-content:center;overflow:visible;pointer-events:none;padding:0 4px}
 .mapbox .hand .cw{pointer-events:auto}
 body.ig #imap{padding:6px 8px}
+
+.cd .art{padding:4px 8px 0}
+.cd .art svg{width:100%;height:100%;max-height:78px;display:block;filter:drop-shadow(0 0 6px var(--tc))}
+body.ig .cd{width:96px;height:142px}
+body.ig .cw{width:96px}
+body.ig .cd .tx{font-size:9px;min-height:0;padding:3px 4px 4px;line-height:1.25}
+body.ig .cd .art{padding:2px 6px 0}
+.hand.shut .cw{margin-left:-62px;transform-origin:50% 130%;transform:translateY(54px) rotate(calc((var(--i) - (var(--n) - 1)/2)*5deg));transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+.hand.shut .cw:first-child{margin-left:0}
+.hand.shut .dis{display:none}
+.hand.shut .cd.on{transform:translateY(-34px)}
+.hand.shut .cd{box-shadow:0 -2px 8px rgba(0,0,0,.5),inset 0 0 0 2px #0d1114,inset 0 0 0 3px var(--tc)}
+.fxring{position:fixed;z-index:310;pointer-events:none;border-radius:50%}
+.fxtxt{position:fixed;z-index:320;pointer-events:none;font:900 18px var(--f-body);text-shadow:0 2px 4px #000}
 </style>
 </head>
 <body>
@@ -1664,7 +1678,7 @@ window.__shin={dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){r
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.30 · 2026-12-02 16:40';
+var BUILD='v0.31 · 2026-12-02 20:10';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1691,15 +1705,17 @@ var UNITS={
 };
 var LOCKCOST=15,PARTYCOST=70;
 /* 感染者のカード。引いた札をコストを払って場に出す */
+var CARTS={"mut": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 30c0-14 9-22 18-22s18 8 18 22c0 7-3 11-5 14v8H19v-8c-2-3-5-7-5-14z\" fill=\"currentColor\" fill-opacity=\".18\"/><ellipse cx=\"24\" cy=\"28\" rx=\"5\" ry=\"6\" fill=\"currentColor\"/><ellipse cx=\"40\" cy=\"30\" rx=\"4\" ry=\"5\" fill=\"currentColor\"/><path d=\"M22 44l4 4 4-4 4 4 4-4 4 4\"/><path d=\"M10 58l6-6M54 58l-6-6\"/></svg>", "run": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"42\" cy=\"13\" r=\"7\" fill=\"currentColor\"/><path d=\"M38 22l-8 15 10 6-5 15M31 37l-14-4M38 24l11 9 8-3M40 43l11 6\"/><path d=\"M3 20h14M1 33h11M6 46h14\" opacity=\".6\"/></svg>", "brute": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"14\" r=\"8\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M10 58V36c0-8 8-14 22-14s22 6 22 14v22z\" fill=\"currentColor\" fill-opacity=\".18\"/><rect x=\"2\" y=\"38\" width=\"15\" height=\"15\" rx=\"4\" fill=\"currentColor\"/><rect x=\"47\" y=\"38\" width=\"15\" height=\"15\" rx=\"4\" fill=\"currentColor\"/><path d=\"M26 34l6 6 6-6\"/></svg>", "dark": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 6a16 16 0 0 0-9 29c2 2 3 4 3 7h12c0-3 1-5 3-7A16 16 0 0 0 32 6z\" fill=\"currentColor\" fill-opacity=\".15\"/><path d=\"M26 49h12M28 55h8\"/><path d=\"M10 10l44 44\" stroke-width=\"5\"/></svg>", "fog": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 44a10 10 0 0 1 0-20 14 14 0 0 1 27-3 11 11 0 0 1 2 23z\" fill=\"currentColor\" fill-opacity=\".25\"/><path d=\"M10 54h28M22 60h30\" opacity=\".8\"/><path d=\"M26 32c4-4 8 4 12 0\" /></svg>", "lock": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"6\" width=\"40\" height=\"52\" rx=\"3\" fill=\"currentColor\" fill-opacity=\".15\"/><rect x=\"22\" y=\"31\" width=\"20\" height=\"16\" rx=\"3\" fill=\"currentColor\"/><path d=\"M26 31v-5a6 6 0 0 1 12 0v5\"/><circle cx=\"45\" cy=\"34\" r=\"1.5\" fill=\"currentColor\"/></svg>", "party": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 10L14 56h36z\" fill=\"currentColor\" fill-opacity=\".2\"/><path d=\"M22 36h20M18 46h28\"/><circle cx=\"32\" cy=\"9\" r=\"4\" fill=\"currentColor\"/><circle cx=\"8\" cy=\"22\" r=\"3\" fill=\"currentColor\"/><rect x=\"50\" y=\"14\" width=\"6\" height=\"6\" fill=\"currentColor\"/><path d=\"M52 34l5 4M5 42l6-3\"/></svg>"};
 var CARDS={
   mut:{name:'這い寄る者',cost:25,col:'#7ac24a',ch:'変',w:3,d:'変異種を1体置く',tool:'mut'},
   run:{name:'疾駆',cost:35,col:'#c3dc3a',ch:'走',w:2,d:'走る変異種を1体置く',tool:'run'},
   brute:{name:'巨躯',cost:110,col:'#4f9e78',ch:'大',w:1,d:'変異大男を1体置く(タックルする)',tool:'brute'},
   dark:{name:'暗転',cost:60,col:'#6b7fd6',ch:'暗',w:1.6,d:'停電させる。発電機を直すか30秒で復旧',inst:1},
-  fog:{name:'紅の霧',cost:45,col:'#d9473a',ch:'霧',w:1.6,d:'選んだCAMの部屋の感染者を強化(使用時のみ)',inst:1},
+  fog:{name:'紅の霧',cost:45,col:'#d9473a',ch:'霧',w:1.6,d:'CAMの部屋をタップ。そこから霧が満ち、中の感染者を強化',tool:'fog'},
   lock:{name:'閉ざす',cost:LOCKCOST,col:'#e5533d',ch:'鍵',w:2.6,d:'ドアを施錠する(解除は準備中のみ)',tool:'lock'},
   party:{name:'パーティタイム',cost:PARTYCOST,col:'#e58fd0',ch:'祭',w:1.5,d:'タップした付近に変異種を3体置く',tool:'party'}
 };
+(function(){for(var k in CARTS)CARDS[k].art=CARTS[k]})();
 function drawCard(inf){
   var ks=Object.keys(CARDS),tot=0,cnt={};inf.hand.forEach(function(c){cnt[c]=(cnt[c]||0)+1});
   var ws=ks.map(function(k){var w=CARDS[k].w*(cnt[k]>=2?.15:1);tot+=w;return w}),r=Math.random()*tot;
@@ -1707,11 +1723,103 @@ function drawCard(inf){
   return ks[0];
 }
 function consumeCard(){
-  var inf=G.inf;if(G.hsel!=null&&G.hsel>=0&&G.hsel<inf.hand.length)inf.hand.splice(G.hsel,1);
-  G.hsel=-1;G.tool=null;refillHand();dirty=true;
+  var inf=G.inf;if(G.hsel!=null&&G.hsel>=0&&G.hsel<inf.hand.length){if(G.tgt)eatCard(G.hsel,G.tgt);inf.hand.splice(G.hsel,1)}
+  G.tgt=null;G.hsel=-1;G.tool=null;G.handOpen=false;refillHand();dirty=true;
 }
 var HANDMAX=5,DISCOST=5;
-function refillHand(){var inf=G.inf;while(inf.hand.length<HANDMAX)inf.hand.push(drawCard(inf))}
+function refillHand(){var inf=G.inf;while(inf.hand.length<HANDMAX){inf.hand.push(drawCard(inf));inf.fresh=(inf.fresh|0)+1}}
+/* ---- 演出 ---- */
+function cdNode(i){return document.querySelector('#tools .cw[data-i="'+i+'"] .cd')}
+function mkClone(n){
+  var r=n.getBoundingClientRect(),cl=n.cloneNode(true);cl.removeAttribute('data-act');cl.classList.remove('on','low');
+  cl.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:300;pointer-events:none;transform-origin:50% 50%;--tc:'+n.style.getPropertyValue('--tc');
+  document.body.appendChild(cl);return {cl:cl,r:r};
+}
+function fxFloat(x,y,txt,col){
+  var e=document.createElement('div');e.className='fxtxt';e.textContent=txt;e.style.cssText='left:'+x+'px;top:'+y+'px;color:'+col;document.body.appendChild(e);
+  if(e.animate){e.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-46px)',opacity:0}],{duration:800,easing:'ease-out',fill:'forwards'})}
+  setTimeout(function(){e.remove()},900);
+}
+function fxVortex(x,y,col){
+  if(!document.body.animate)return;
+  var e=document.createElement('div');e.className='fxring';e.style.cssText='left:'+(x-34)+'px;top:'+(y-34)+'px;width:68px;height:68px;background:radial-gradient(circle,#000 0 28%,'+col+' 32% 52%,transparent 72%)';
+  document.body.appendChild(e);
+  e.animate([{transform:'scale(0) rotate(0)',opacity:0},{transform:'scale(1.15) rotate(200deg)',opacity:1,offset:.45},{transform:'scale(0) rotate(520deg)',opacity:0}],{duration:760,easing:'ease-in-out'});
+  var g=document.createElement('div');g.className='fxring';g.style.cssText='left:'+(x-34)+'px;top:'+(y-34)+'px;width:68px;height:68px;border:3px solid '+col;document.body.appendChild(g);
+  g.animate([{transform:'scale(.3)',opacity:.9},{transform:'scale(2.4)',opacity:0}],{duration:620,delay:380,easing:'ease-out',fill:'backwards'});
+  setTimeout(function(){e.remove();g.remove()},1200);
+}
+/* 使ったカードが、使った場所に飲み込まれる */
+function eatCard(i,pt){
+  var n=cdNode(i);if(!n||!n.animate||!pt)return;var m=mkClone(n),cl=m.cl,r=m.r;
+  var col=n.style.getPropertyValue('--tc'),dx=pt.x-(r.left+r.width/2),dy=pt.y-(r.top+r.height/2);
+  fxVortex(pt.x,pt.y,col);
+  var a=cl.animate([{transform:'none',opacity:1,filter:'none'},{transform:'translate(0,-22px) scale(1.15)',opacity:1,offset:.2},
+    {transform:'translate('+dx*.85+'px,'+dy*.85+'px) scale(.35) rotate(300deg)',opacity:1,offset:.75,filter:'brightness(1.6)'},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(.02) rotate(520deg)',opacity:0,filter:'brightness(3) blur(2px)'}],{duration:760,easing:'cubic-bezier(.45,0,.7,.5)',fill:'forwards'});
+  a.onfinish=function(){cl.remove()};setTimeout(function(){cl.remove()},1100);
+}
+/* 捨てたカードが、砕けるように落ちる */
+function dropCard(i){
+  var n=cdNode(i);if(!n||!n.animate)return;var m=mkClone(n),cl=m.cl,r=m.r;
+  fxFloat(r.left+r.width/2,r.top,'−'+DISCOST,'#ff9a8a');
+  var a=cl.animate([{transform:'none',opacity:1,filter:'none'},{transform:'translate(-8px,-14px) rotate(-8deg)',offset:.2,filter:'none'},
+    {transform:'translate(-30px,'+(innerHeight-r.top+30)+'px) rotate(-42deg) scale(.7)',opacity:0,filter:'grayscale(1) brightness(.35)'}],{duration:560,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'});
+  a.onfinish=function(){cl.remove()};setTimeout(function(){cl.remove()},900);
+}
+function canvasPt(){var cv=$('#cv');if(!cv)return null;var r=cv.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}}
+/* 手札: 束ねて下に置き、タップで広げる */
+function paintHand(){
+  var inf=G.inf,el=$('#tools');if(!el)return;
+  var open=!!G.handOpen&&G.phase!=='end',sig=G.phase+'|'+inf.hand.join(',')+'|'+G.hsel+'|'+(open?1:0);
+  if(el.__sg!==sig){
+    var h='';
+    inf.hand.forEach(function(ck,i){var c=CARDS[ck];
+      h+='<div class="cw" data-i="'+i+'" style="--i:'+i+';--n:'+inf.hand.length+'"><button class="cd'+(G.hsel===i?' on':'')+'" data-act="card" data-v="'+i+'" style="--tc:'+c.col+'"><span class="cst num">'+c.cost+'</span><span class="art">'+c.art+'</span><span class="nm">'+c.name+'</span><span class="tx">'+c.d+'</span></button>'+
+        '<button class="dis" data-act="dis" data-v="'+i+'">捨てる -'+DISCOST+'</button></div>'});
+    el.innerHTML=h;el.__sg=sig;el.className='tools hand'+(open?'':' shut');
+    var fr=inf.fresh|0;inf.fresh=0;
+    if(fr&&G.phase!=='end'){
+      var cws=el.querySelectorAll('.cw');
+      for(var j=Math.max(0,cws.length-fr);j<cws.length;j++){(function(w,k){
+        if(!w.animate)return;
+        w.animate([{transform:'translate(260px,-140px) rotate(35deg) scale(.35)',opacity:0},{opacity:1,offset:.3}, {}],{duration:520,delay:k*130,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'});
+        var cd=w.querySelector('.cd');if(cd&&cd.animate)cd.animate([{boxShadow:'0 0 0 3px #fff,0 0 26px 6px '+cd.style.getPropertyValue('--tc')},{}],{duration:520,delay:k*130+380,fill:'backwards'});
+      })(cws[j],j-Math.max(0,cws.length-fr))}
+    }
+  }
+  var cds=el.querySelectorAll('.cd'),dss=el.querySelectorAll('.dis');
+  for(var q=0;q<cds.length;q++){var cc=CARDS[inf.hand[q]];cds[q].classList.toggle('low',inf.cost<cc.cost);cds[q].disabled=G.phase==='end';dss[q].disabled=inf.cost<DISCOST||G.phase==='end'}
+}
+var fxOn=false;
+function fogAge(f){return Math.min(1,(performance.now()-f.t0)/1500)}
+function fogLoop(){
+  if(fxOn)return;fxOn=true;
+  (function f(){var live=!!(G&&G.inf&&G.inf.fogFx&&G.inf.fogFx.some(function(x){return performance.now()-x.t0<1600}));
+    try{drawMap()}catch(e){}
+    if(live)requestAnimationFrame(f);else fxOn=false})();
+}
+function drawMist(c,ts,cam,ox,oy){
+  var fx=(G.inf&&G.inf.fogFx)||[],W=G.lv.W,now=performance.now();
+  fx.forEach(function(f){
+    if(f.room!==cam.i)return;
+    var a=fogAge(f),e=1-Math.pow(1-a,2),R=e*(Math.hypot(cam.x1-cam.x0+1,cam.y1-cam.y0+1)+3);
+    for(var y=cam.y0;y<=cam.y1;y++)for(var x=cam.x0;x<=cam.x1;x++){
+      if(G.rid[y*W+x]!==cam.n)continue;
+      var d=Math.hypot(x+.5-f.x,y+.5-f.y),k=Math.max(0,Math.min(1,(R-d)/2.5));if(k<=0)continue;
+      var wob=.5+.5*Math.sin(now/700+x*1.7+y*2.3);
+      c.fillStyle='rgba(205,35,30,'+(k*(.3+.08*wob)).toFixed(3)+')';c.fillRect((x-ox)*ts,(y-oy)*ts,ts+.5,ts+.5);
+    }
+    c.save();c.beginPath();c.rect((cam.x0-ox)*ts,(cam.y0-oy)*ts,(cam.x1-cam.x0+1)*ts,(cam.y1-cam.y0+1)*ts);c.clip();
+    for(var w=0;w<7;w++){
+      var an=w*2.4+now/2600*(w%2?1:-1),rr=Math.min(R,3+w*.9)*.8,px=(f.x+Math.cos(an)*rr*e-ox)*ts,py=(f.y+Math.sin(an)*rr*e-oy)*ts,pr=ts*(1.6+.3*Math.sin(now/900+w));
+      var gr=c.createRadialGradient(px,py,0,px,py,pr);gr.addColorStop(0,'rgba(230,60,45,'+(.34*Math.min(1,e*1.5)).toFixed(3)+')');gr.addColorStop(1,'rgba(230,60,45,0)');
+      c.fillStyle=gr;c.beginPath();c.arc(px,py,pr,0,6.2832);c.fill();
+    }
+    if(a<1){c.strokeStyle='rgba(255,130,110,'+((1-a)*.85).toFixed(2)+')';c.lineWidth=4;c.beginPath();c.arc((f.x-ox)*ts,(f.y-oy)*ts,R*ts,0,6.2832);c.stroke()}
+    c.restore();
+  });
+}
 var G=null;      /* 親機だけが持つ試合の状態 */
 var V=null;      /* 生存者の画面用(親機から届いた内容) */
 var tGame=null,lastT=0,secAcc=0,dirty=true,tab='main';
@@ -1842,8 +1950,8 @@ function setupRound(){
     }
     if(bx>=0)i.spawn={x:bx+.5,y:by+.5};
   })();G.cam=null;
-  G.inf={max:CFG.costMax+(G.round-1)*CFG.costR,cost:0,units:[],locks:{},nid:1,hand:[],drawT:0};G.hsel=-1;
-  G.inf.hand.push(['mut','run','lock'][Math.floor(Math.random()*3)]);while(G.inf.hand.length<HANDMAX)G.inf.hand.push(drawCard(G.inf));
+  G.inf={max:CFG.costMax+(G.round-1)*CFG.costR,cost:0,units:[],locks:{},nid:1,hand:[],drawT:0,fogFx:[],fresh:0};G.hsel=-1;G.handOpen=false;
+  G.inf.hand.push(['mut','run','lock'][Math.floor(Math.random()*3)]);while(G.inf.hand.length<HANDMAX)G.inf.hand.push(drawCard(G.inf));G.inf.fresh=G.inf.hand.length;
   G.inf.cost=G.inf.max;
   G.phase='prep';G.rem=CFG.prep;G.tool=null;G.hsel=-1;G.sim=null;G.ents=[];G.win=null;G.why='';MV=null;dirty=true;
 }
@@ -1877,7 +1985,7 @@ function startLoop(){
   },100);
 }
 function stopLoop(){if(tGame){clearInterval(tGame);tGame=null}if(tSimI){clearInterval(tSimI);tSimI=null}if(tIn){clearInterval(tIn);tIn=null}}
-function endPrep(){if(!G||G.phase!=='prep')return;G.phase='play';simStart();dirty=true;sendPhase();L('準備終了 → 本編 '+Math.round(G.rem)+'秒')}
+function endPrep(){if(!G||G.phase!=='prep')return;G.phase='play';simStart();if(G.sim&&G.sim.fogs.length)sendFog();dirty=true;sendPhase();L('準備終了 → 本編 '+Math.round(G.rem)+'秒')}
 function nextRound(){
   if(!G||G.phase==='prep')return;
   if(G.round>=CFG.rounds){G.phase='end';dirty=true;sendPhase();return}
@@ -2187,7 +2295,7 @@ function simStart(){
     var topc=cand.slice(0,Math.max(1,Math.ceil(cand.length*.35)));
     var bc=topc[Math.floor(Math.random()*topc.length)]||[stx+1,sty];
     sim.bat.x=bc[0]+.5;sim.bat.y=bc[1]+.5;
-  sim.blackout=!!(lv.blackout&&lv.breaker);sim.br=lv.breaker||null;sim.blackEnd=0;sim.brP=0;sim.fogs=[];G.fogSet={};
+  sim.blackout=!!(lv.blackout&&lv.breaker);sim.br=lv.breaker||null;sim.blackEnd=0;sim.brP=0;sim.fogs=[];G.fogSet={};(G.inf.fogFx||[]).forEach(function(f){if(!sim.fogs.some(function(q){return q.r===f.room}))sim.fogs.push({r:f.room})});
   genCrates(sim,all,sp,gl,bc);
   G.rem=CFG.roundSec[Math.min(CFG.roundSec.length-1,G.round-1)];
   G.ents=[];
@@ -4133,6 +4241,16 @@ function mapClick(tx,ty){
     }
     return;
   }
+  if(G.tool==='fog'){
+    var fr=G.rooms[G.cam];if(!fr||roomAt(tx,ty)!==G.cam){notify('この部屋の中をタップしてください','warn');return}
+    var fd=CARDS.fog;if(inf.cost<fd.cost)return;var fn=0;
+    if(pl){G.sim.zs.forEach(function(z){if(z.hp>0&&inRoom(fr,z.x,z.y)&&!z.fogB){fogApply(z);fn++}})}
+    else inf.units.forEach(function(u){if(inRoom(fr,u.x,u.y)&&!u.fog){u.fog=1;fn++}});
+    if(!fn){notify('その部屋に強化できる感染者がいません','warn');return}
+    inf.cost-=fd.cost;inf.fogFx.push({room:G.cam,x:tx+.5,y:ty+.5,t0:performance.now()});
+    if(pl){G.sim.fogs.push({r:G.cam});sendFog()}
+    consumeCard();fogLoop();dirty=true;return;
+  }
   var ui=pl?-1:unitAt(tx,ty);
   if(ui>=0){if(G.phase!=='prep')return;var u0=inf.units[ui];inf.cost=Math.min(inf.max,inf.cost+UNITS[u0.k].cost);inf.units.splice(ui,1);dirty=true;return}
   if(G.tool==='party'){
@@ -4173,13 +4291,7 @@ function paintInfected(){
   if(pr)h+='<button class="btn inf" data-act="prepok">準備完了</button>';
   h+='</div><div class="gauge"><i style="width:'+Math.round(100*inf.cost/inf.max)+'%"></i></div>';
   setKeep($('#ihead'),h);
-  var tools='';
-  inf.hand.forEach(function(ck,i){
-    var c=CARDS[ck],low=inf.cost<c.cost;
-    tools+='<div class="cw"><button class="cd'+(G.hsel===i?' on':'')+(low?' low':'')+'" data-act="card" data-v="'+i+'" style="--tc:'+c.col+'"'+(G.phase==='end'?' disabled':'')+'><span class="cst num">'+c.cost+'</span><span class="art">'+c.ch+'</span><span class="nm">'+c.name+'</span><span class="tx">'+c.d+'</span></button>'+
-      '<button class="dis" data-act="dis" data-v="'+i+'"'+(inf.cost<DISCOST||G.phase==='end'?' disabled':'')+'>捨てる -'+DISCOST+'</button></div>';
-  });
-  setKeep($('#tools'),tools);
+  paintHand();
   var cams='<button class="cb'+(G.cam==null?' on':'')+'" data-act="cam" data-v="">俯瞰</button>';
   G.rooms.forEach(function(r,i){
     var n=unitsIn(r);
@@ -4189,7 +4301,8 @@ function paintInfected(){
   setKeep($('#cams'),cams);
   var hint;
   if(G.cam==null&&!G.tool)hint='マップ全体は、部屋の位置が分かる程度にしか見えません。部屋のカメラ(CAM)を選ぶと、その部屋の中を詳しく見られます。';
-  else if(!G.tool)hint='手札のカードを選ぶと使えます。置くカードは、選んでから床(ドアは扉)をタップします。';
+  else if(!G.tool)hint='カードの束をタップして広げ、使うカードを選びます。置くカードは、選んでから床(ドアは扉)をタップします。';
+  else if(G.tool==='fog')hint='霧を広げたい場所をタップします。そこから部屋いっぱいに霧が満ち、いま部屋にいる感染者が強化されます。';
   else if(G.phase==='prep')hint=(G.tool==='lock'?'ドアをタップして施錠します。もう一度タップすると解除します。':'部屋の床をタップして置きます。置いた物をもう一度タップすると取り除いて、コストが戻ります。オレンジの円の中は置けません。');
   else hint=G.phase==='play'?'本編中の配置は、生存者から見えない場所・6マス以上離れた床だけです。置いた物は取り除けません。コストは時間で回復します。':'配置は固定されました。';
   var hp=$('#ihint');if(hp&&hp.textContent!==hint)hp.textContent=hint;
@@ -4276,6 +4389,11 @@ function drawOverview(c,ts){
       if(here.length){c.strokeStyle='#e8c27a';c.lineWidth=2;c.strokeRect(x+4,y+4,w-8,h-8)}
     }
   });
+  (G.inf.fogFx||[]).forEach(function(f){
+    var r=G.rooms[f.room];if(!r)return;var a=fogAge(f),e=1-Math.pow(1-a,2),R=e*(Math.hypot(r.x1-r.x0+1,r.y1-r.y0+1)+3);
+    c.save();c.beginPath();c.rect(r.x0*ts,r.y0*ts,(r.x1-r.x0+1)*ts,(r.y1-r.y0+1)*ts);c.clip();
+    c.fillStyle='rgba(215,40,35,.4)';c.beginPath();c.arc(f.x*ts,f.y*ts,R*ts,0,6.2832);c.fill();c.restore();
+  });
   /* 通路にいる生存者 */
   if(G.sim)G.sim.ps.forEach(function(p){
     if(!p||p.st==='dead')return;
@@ -4290,6 +4408,10 @@ function drawOverview(c,ts){
     var v=(G.sim&&MV?MV.map:lv.map)[yy][xx],k=yy*lv.W+xx;if(!G.sim&&G.inf.locks[k])v=4;
     if(v===3||v===4){c.fillStyle=v===4?'#e5533d':'#c9962b';c.fillRect(xx*ts+ts*.2,yy*ts+ts*.2,ts*.6,ts*.6)}
   }
+  if(G.sim&&G.sim.bat){var bt=G.sim.bat,bx=bt.x*ts,by=bt.y*ts,br=Math.max(8,ts*.55);
+    c.strokeStyle='#f5c828';c.lineWidth=2;c.beginPath();c.arc(bx,by,br+4,0,6.2832);c.stroke();
+    pmark(c,ts,bx,by,'電','#f5c828',br);
+    if(bt.by>=0){c.fillStyle='#f5c828';c.font='bold '+Math.max(10,Math.round(ts*.5))+'px sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText((bt.by+1)+'P所持',bx+br+6,by)}}
   var sp=G.info.spawn,gl=G.info.goal;
   pmark(c,ts,sp.x*ts,sp.y*ts,'始','#f0902e',ts*.7);
   pmark(c,ts,gl.x*ts,gl.y*ts,gl.k==='exit'?'出':'上','#8cc152',ts*.7);
@@ -4303,7 +4425,6 @@ function drawCam(c,ts,cam,ox,oy,vw,vh){
     var px=(x-ox)*ts,py=(y-oy)*ts;
     c.fillStyle=TCOL[(v===5||v===6)?0:v];c.fillRect(px,py,ts,ts);
     if(v===0){c.strokeStyle='rgba(255,255,255,.045)';c.lineWidth=1;c.strokeRect(px+.5,py+.5,ts-1,ts-1)}
-    if(G.fogSet&&G.fogSet[k]){c.fillStyle='rgba(205,40,35,.3)';c.fillRect(px,py,ts,ts)}
     if(v===2){c.fillStyle='rgba(0,0,0,.25)';c.fillRect(px+3,py+3,ts-6,ts-6)}
     if(v===3||v===4||v===5||v===6){
       var MT=(G.sim&&MV?MV.map:lv.map),vt2=(x>0&&MT[y][x-1]===1)||(x<lv.W-1&&MT[y][x+1]===1),rt2=(G.sim&&G.sim.dhp[k]!=null&&(v===4||v===3))?Math.max(0,G.sim.dhp[k]/doorMax(v)):1;
@@ -4362,6 +4483,7 @@ function drawCam(c,ts,cam,ox,oy,vw,vh){
     c.restore();
     c.fillStyle=e.col;c.font='bold '+Math.floor(ts*.34)+'px sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillText(((e.i||0)+1)+'P',q[0],q[1]-ts*.5);
   });
+  drawMist(c,ts,cam,ox,oy);
   /* カメラ映像の飾り */
   c.fillStyle='#e5533d';c.beginPath();c.arc(14,14,5,0,6.2832);c.fill();
   c.fillStyle='#e7e2d3';c.font='bold 13px sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('CAM '+(cam.i+1)+'  REC',26,14);
@@ -4382,9 +4504,9 @@ function gameClick(a,b,e){
   else if(a==='pdis'){send(S.ctl,{t:'pdis',uid:+b.getAttribute('data-uid')});PKS.sel=null}
   else if(a==='unequip')send(S.ctl,{t:'eq',slot:b.getAttribute('data-slot'),id:null});
   else if(a==='tool'){if(G){G.tool=b.getAttribute('data-v');dirty=true;paintGame()}}
-  else if(a==='dis'){if(G&&G.inf&&G.inf.cost>=DISCOST){var di=+b.getAttribute('data-v');if(G.inf.hand[di]){G.inf.cost-=DISCOST;G.inf.hand.splice(di,1);G.hsel=-1;G.tool=null;refillHand();dirty=true;paintGame()}}}
-  else if(a==='card'){if(G&&G.inf){var ci=+b.getAttribute('data-v'),ck=G.inf.hand[ci],cd=CARDS[ck];
-    if(cd){if(cd.inst){if(playInstant(ck)){G.inf.hand.splice(ci,1);G.hsel=-1;G.tool=null;refillHand()}}else if(G.hsel===ci){G.hsel=-1;G.tool=null}else{G.hsel=ci;G.tool=cd.tool}dirty=true;paintGame()}}}
+  else if(a==='dis'){if(G&&G.inf&&G.inf.cost>=DISCOST){var di=+b.getAttribute('data-v');if(G.inf.hand[di]){dropCard(di);G.inf.cost-=DISCOST;G.inf.hand.splice(di,1);G.hsel=-1;G.tool=null;refillHand();dirty=true;paintGame()}}}
+  else if(a==='card'){if(G&&G.inf){if(!G.handOpen&&G.phase!=='end'){G.handOpen=true;dirty=true;paintGame();return}var ci=+b.getAttribute('data-v'),ck=G.inf.hand[ci],cd=CARDS[ck];
+    if(cd){if(cd.inst){if(playInstant(ck)){eatCard(ci,canvasPt());G.inf.hand.splice(ci,1);G.hsel=-1;G.tool=null;G.handOpen=false;refillHand()}}else if(G.hsel===ci){G.hsel=-1;G.tool=null}else{G.hsel=ci;G.tool=cd.tool;G.handOpen=false}dirty=true;paintGame()}}}
   else if(a==='cam'){if(G){var v=b.getAttribute('data-v');G.cam=(v===''||v==null)?null:+v;dirty=true;paintGame()}}
   else if(a==='prepok')endPrep();
   else if(a==='nextround')nextRound();
@@ -4392,9 +4514,11 @@ function gameClick(a,b,e){
 function canvasClick(e){
   if(!G||!G.vw)return;var cv=$('#cv'),r=cv.getBoundingClientRect(),v=G.vw;
   var tx=v.ox+Math.floor((e.clientX-r.left)/(r.width/v.w)),ty=v.oy+Math.floor((e.clientY-r.top)/(r.height/v.h));
+  if(G.handOpen){G.handOpen=false;paintGame();return}
   if(G.cam==null){var ri=roomAt(tx,ty);if(ri>=0){G.cam=ri;dirty=true;paintGame()}return}
   if(!G.tool&&!(G.phase==='prep'&&unitAt(tx,ty)>=0)){G.cam=null;dirty=true;paintGame();return}
-  mapClick(tx,ty);paintGame();
+  G.tgt={x:r.left+(tx-v.ox+.5)*r.width/v.w,y:r.top+(ty-v.oy+.5)*r.height/v.h};
+  mapClick(tx,ty);G.tgt=null;paintGame();
 }
 
 go('title');
