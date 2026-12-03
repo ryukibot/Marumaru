@@ -1700,7 +1700,7 @@ window.__shin={endPick:function(){return endPick()},zHear:function(p,w){return z
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.41 · 2026-12-03 16:50';
+var BUILD='v0.42 · 2026-12-03 19:00';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1985,7 +1985,7 @@ function pcount(items,id){return items.reduce(function(a,i){return a+(i.id===id?
 function premove(items,id,n){for(var i=items.length-1;i>=0&&n>0;i--){var it=items[i];if(it.id!==id)continue;var k=Math.min(n,it.n);it.n-=k;n-=k;if(it.n<=0)items.splice(i,1)}}
 function loadInfo(inv,eq){
   var w=0;for(var k in inv){var d=BYID[k];if(d&&inv[k]>0)w+=d.w*inv[k]}
-  var b=BYID[eq&&eq.bag],cap=18+(b&&b.cap||0),r=w/cap;
+  var b=BYID[eq&&eq.bag],cap=21+(b&&b.cap||0),r=w/cap;
   var spd=r<=.8?1:r<=1?1-(r-.8)*.3:Math.max(.5,.94-(r-1));
   var stMul=r<=.5?.85:r<=.8?1:r<=1?1.3:Math.min(2.4,1.3+(r-1)*2);
   var regMul=r<=.5?1.1:r<=.8?1:r<=1?.85:.6;
@@ -2275,7 +2275,7 @@ function clientMsg(d){
 }
 /* ================= 本編(移動・戦闘・視界・バッテリー運び) =================
    親機が全部を計算し、生存者へは「その人に見えているもの」だけを送る。 */
-CFG.roundSec=[100,100,100];   /* 各ラウンドの制限時間(秒)。1ラウンド目は100秒 */
+CFG.roundSec=[120,120,120];   /* 各ラウンドの制限時間(秒)。1ラウンド目は120秒 */
 var MV=null,simLast=0;                  /* いまの階の地図(ドアの破壊を反映した書き換え用のコピー) */
 var PCOLORS=['#f0902e','#4eb2c9','#b69cf0'];
 var ET={
@@ -2292,7 +2292,7 @@ var CMB={
 };
 var DOOR_HP=55,LOCK_HP=170,CUT_T=1.4;
 function doorMax(v){return v===4?LOCK_HP:DOOR_HP}
-var PL={hp:100,spd:3.5,r:.3,vis:8,bleed:30,revT:4,carry:.8,doorHp:300};
+var PL={hp:100,spd:3.9,r:.3,vis:8,bleed:30,revT:4,carry:.8,doorHp:300};
 var HEAL={bandage:25,bandage2:40,medkit:60,stim:45};
 function r2(v){return Math.round(v*100)/100}
 
@@ -2432,7 +2432,7 @@ function simStart(){
     sim.bat.x=bc[0]+.5;sim.bat.y=bc[1]+.5;
   sim.blackout=!!(lv.blackout&&lv.breaker);sim.br=lv.breaker||null;sim.blackEnd=0;sim.brP=0;sim.fogs=[];G.fogSet={};(G.inf.fogFx||[]).forEach(function(f){if(!sim.fogs.some(function(q){return q.r===f.room}))sim.fogs.push({r:f.room})});
   genCrates(sim,all,sp,gl,bc);
-  G.rem=G.round>1?Math.max(0,G.carryRem||0)+60:CFG.roundSec[0];sim.remCap=G.rem+60;
+  G.rem=G.round>1?Math.max(0,G.carryRem||0)+80:CFG.roundSec[0];sim.remCap=G.rem+60;
   G.ents=[];
   /* 生存者へ、ドアの鍵の状態と昇降機の場所を送る */
   var diff=tileDiff();
@@ -2905,8 +2905,12 @@ function updateNades(dt){
     var n=s.nades[i];n.t-=dt;
     var steps=Math.max(1,Math.ceil(Math.hypot(n.vx,n.vy)*dt/.2)),h=dt/steps;
     for(var q=0;q<steps;q++){
-      var nx=n.x+n.vx*h;if(blk(Math.floor(nx),Math.floor(n.y))){n.vx*=-.55;n.hop=.25}else n.x=nx;
-      var ny=n.y+n.vy*h;if(blk(Math.floor(n.x),Math.floor(ny))){n.vy*=-.55;n.hop=.25}else n.y=ny;
+      var nx=n.x+n.vx*h,tx=Math.floor(nx),ty0=Math.floor(n.y),tv=tileAt(tx,ty0);
+      if(tv===3||tv===4){if(n.dk!==tx+','+ty0){n.dk=tx+','+ty0;n.vx*=.5;n.vy*=.5;n.hop=.3}n.x=nx}
+      else if(blk(tx,ty0)){n.vx*=-.55;n.hop=.25}else n.x=nx;
+      var ny=n.y+n.vy*h,tx2=Math.floor(n.x),ty=Math.floor(ny),tv2=tileAt(tx2,ty);
+      if(tv2===3||tv2===4){if(n.dk!==tx2+','+ty){n.dk=tx2+','+ty;n.vx*=.5;n.vy*=.5;n.hop=.3}n.y=ny}
+      else if(blk(tx2,ty)){n.vy*=-.55;n.hop=.25}else n.y=ny;
     }
     n.hop=Math.max(0,n.hop-dt);var dd=Math.max(0,1-NADE_K*dt);n.vx*=dd;n.vy*=dd;
     if(n.t<=0){s.nades.splice(i,1);explodeNade(n)}
@@ -4287,7 +4291,8 @@ function packHtml(m,play){
   var dragging=PKS.drag&&PKS.drag.on;
   if(!dragging){PKS.items=pits;PKS.rows=prw}
   if(PKS.sel!=null&&!pits.some(function(q){return q.uid===PKS.sel}))PKS.sel=null;
-  var load='<span class="eyebrow">LOAD</span><div class="ldrow"><span>所持重量 <b class="num">'+li.w.toFixed(1)+' / '+li.cap.toFixed(1)+' kg</b></span><span class="ldl '+li.cls+'">'+li.label+'</span></div><div class="lbar '+li.cls+'"><i style="width:'+Math.min(100,li.r*100).toFixed(1)+'%"></i></div>';
+  var gsl=(V&&V.me&&V.me.eq)||{};var gline='<div class="ldrow"><span>支給1: <b>'+esc(nm(gsl.g1))+'</b></span><span>支給2: <b>'+esc(nm(gsl.g2))+'</b></span></div>';
+  var load='<span class="eyebrow">LOAD</span>'+gline+'<div class="ldrow"><span>所持重量 <b class="num">'+li.w.toFixed(1)+' / '+li.cap.toFixed(1)+' kg</b></span><span class="ldl '+li.cls+'">'+li.label+'</span></div><div class="lbar '+li.cls+'"><i style="width:'+Math.min(100,li.r*100).toFixed(1)+'%"></i></div>';
   var grid='<span class="eyebrow">BAG · '+PK_C+' × '+prw+' マス</span><div class="pgrid" style="aspect-ratio:'+PK_C+'/'+prw+';background-size:12.5% 100%,100% '+(100/prw).toFixed(4)+'%">';
   pits.forEach(function(it){
     var d=pdims(it.id,it.r),def=BYID[it.id],cl=def.cat==='ammo'?'a':def.kind==='攻撃'?'x':def.kind==='妨害'?'j':def.cat==='tool'?'t':GEAR[def.cat]?'w':'h';
@@ -4302,7 +4307,7 @@ function packHtml(m,play){
     info='<div class="pinfo"><b>'+esc(sd.name)+'</b><small>'+esc(sd.kind||'')+' · '+d0[0]+'×'+d0[1]+'マス · '+sd.w+'kg'+(sd.stack>1?' · '+si.n+' / '+sd.stack:'')+'</small>'+(sd.note?'<p class="note">'+esc(sd.note)+'</p>':'')+'<div class="btnrow">';
     if(d0[0]!==d0[1])info+='<button class="btn line small" data-act="prot" data-uid="'+si.uid+'">回転</button>';
     if(GEAR[sd.cat])info+='<button class="btn sv small" data-act="equip" data-slot="'+sd.cat+'" data-id="'+sd.id+'">装備する</button>';
-    if(sd.cat==='gadget'&&!sd.noSlot)info+='<button class="btn line small" data-act="equip" data-slot="g1" data-id="'+sd.id+'">支給1</button><button class="btn line small" data-act="equip" data-slot="g2" data-id="'+sd.id+'">支給2</button>';
+    if(sd.cat==='gadget'&&!sd.noSlot){var e1=gsl.g1===sd.id,e2=gsl.g2===sd.id;info+='<button class="btn '+(e1?'sv':'line')+' small" data-act="equip" data-slot="g1" data-id="'+sd.id+'">支給1'+(e1?' ✓ 外す':'')+'</button><button class="btn '+(e2?'sv':'line')+' small" data-act="equip" data-slot="g2" data-id="'+sd.id+'">支給2'+(e2?' ✓ 外す':'')+'</button>'}
     if(play){
       info+='<button class="btn line small" data-act="pdrop" data-uid="'+si.uid+'" data-n="0">'+(si.n>1?'全部落とす':'落とす')+'</button>';
       if(si.n>1)info+='<button class="btn line small" data-act="pdrop" data-uid="'+si.uid+'" data-n="1">1つ落とす</button>';
@@ -4463,7 +4468,8 @@ function paintSurvivor(){
    ラウンド開始から60秒後、ゲーム中に一度だけ。コストは不要。
    動きは少しおぼつかない: 入力から遅れて動き出し、曲がるのに時間がかかり、左右にふらつく。 */
 var MASTER_T=60,MASTER_DELAY=.35;
-function masterReady(){return G&&G.phase==='play'&&G.sim&&!G.masterUsed&&!G.master&&G.sim.t>=MASTER_T}
+function masterReady(){return G&&G.phase==='play'&&G.sim&&!G.masterUsed&&!G.master&&(G.sim.t>=MASTER_T||isDbg())}
+function isDbg(){return !!(S&&S.sl&&S.sl[0]&&S.sl[0].dummy)}
 function masterSpawn(tx,ty){
   var z=simSpawn({k:'mut',x:tx+.5,y:ty+.5,et:ET.master});
   z.master=true;z.hd=0;z.v=0;z.wb=0;z.mq=[];z.mcd=0;z.emT=2;
@@ -4667,7 +4673,7 @@ function paintInfected(){
   h+='<span class="cs num">コスト <b>'+Math.floor(inf.cost)+'</b>/'+inf.max+'</span><span class="cs num">'+label+' <b>'+(pr||G.phase==='play'?mmss(G.rem):'—')+'</b></span>';
   if(pr){var wt=0;G.players.forEach(function(p,i){var sl=S.sl[i];if(p.in&&sl&&sl.up&&!sl.dummy&&!p.ready)wt++});
     h+='<span class="chip'+(wt?'':' good')+'">生存者 '+(wt?wt+'人待ち':'全員準備完了')+'</span><button class="btn inf" data-act="prepok">'+(G.hready?'準備完了を取り消す':'準備完了')+'</button>'}
-  if(G.phase==='play'&&!G.masterUsed&&!G.master&&G.sim&&G.sim.t<MASTER_T){h+='<span class="chip">主人のカードまで '+Math.ceil(MASTER_T-G.sim.t)+'秒</span>'}
+  if(G.phase==='play'&&!G.masterUsed&&!G.master&&G.sim&&G.sim.t<MASTER_T&&!isDbg()){h+='<span class="chip">主人のカードまで '+Math.ceil(MASTER_T-G.sim.t)+'秒</span>'}
   else if(G.master&&G.master.on&&G.master.z){var mz=G.master.z;h+='<span class="chip good">主人 体力 '+Math.max(0,Math.round(100*mz.hp/mz.max))+'%</span>'}
   h+='</div><div class="gauge"><i style="width:'+Math.round(100*inf.cost/inf.max)+'%"></i></div>';
   setKeep($('#ihead'),h);
@@ -4885,7 +4891,7 @@ function gameClick(a,b,e){
   else if(a==='tab'){tab=b.getAttribute('data-v');dirty=true;paintGame()}
   else if(a==='buy')send(S.ctl,{t:'buy',id:b.getAttribute('data-id')});
   else if(a==='sell')send(S.ctl,{t:'sell',id:b.getAttribute('data-id')});
-  else if(a==='equip')send(S.ctl,{t:'eq',slot:b.getAttribute('data-slot'),id:b.getAttribute('data-id')});
+  else if(a==='equip'){var sl_=b.getAttribute('data-slot'),id_=b.getAttribute('data-id');if((sl_==='g1'||sl_==='g2')&&V&&V.me&&V.me.eq[sl_]===id_)id_=null;send(S.ctl,{t:'eq',slot:sl_,id:id_})}
   else if(a==='bagclose')openBag(false);
   else if(a==='ppick')send(S.ctl,{t:'ppick',uid:+b.getAttribute('data-uid')});
   else if(a==='pdrop'){send(S.ctl,{t:'pdrop',uid:+b.getAttribute('data-uid'),n:+b.getAttribute('data-n')||0})}
