@@ -1700,7 +1700,7 @@ window.__shin={endPick:function(){return endPick()},zHear:function(p,w){return z
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.39 · 2026-12-03 15:00';
+var BUILD='v0.41 · 2026-12-03 16:50';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -2851,6 +2851,7 @@ function fireFlare(p,id){
   s.zs.forEach(function(z){
     var dd=Math.hypot(z.x-ix,z.y-iy);
     if(dd>R+z.r&&z!==hit)return;
+    if(z.holding)endGrab(z.holding,true);
     z.stun=Math.max(z.stun||0,stun);z.burnT=Math.max(z.burnT||0,dur);z.burnDps=Math.max(z.burnDps||0,z===hit?dps*1.6:dps);z.burnAcc=0;
   });
   p.holdT=.6;p.raise=2.5;p.cool=Math.max(p.cool,.4);
@@ -2867,6 +2868,7 @@ function explodeNade(n){
       var dx=z.x-n.x,dy=z.y-n.y,d=Math.hypot(dx,dy);
       if(d>R+z.r||!nLos(n.x,n.y,z.x,z.y))return;
       var f=Math.max(.25,1-d/(R+z.r)*.75);
+      if(z.holding)endGrab(z.holding,true);
       z.hp-=T.dmg*f;z.hurtT=.15;z.stun=Math.max(z.stun||0,.9);
       moveE(z,dx/(d||1)*.8*f,dy/(d||1)*.8*f,z.r);
     });
@@ -2887,6 +2889,7 @@ function explodeNade(n){
       var d=Math.hypot(z.x-n.x,z.y-n.y);
       if(d>R||!nLos(n.x,n.y,z.x,z.y))return;
       var f=Math.max(.5,1-d/R*.5);
+      if(z.holding)endGrab(z.holding,true);
       z.hp-=T.dmg*f;z.hurtT=.15;
       if(z.hp>0)z.stun=Math.max(z.stun||0,z.kc===2?4:7);
     });
@@ -2932,8 +2935,8 @@ function updateNades(dt){
 /* ---------- 変異種の行動 ---------- */
 var GRABP={mutant:.35,mutrunner:.25,mutbrute:.3};
 function grabNeed(p,z){
-  var mr=p.me/p.meBase,mf=mr>.5?1:mr>.25?1.25:mr>0?1.6:2;
-  return Math.round(10*mf*(z.et.big?2.4*1.4:1.9));
+  var mr=p.me/p.meBase,mf=mr>.5?1:mr>.25?1.15:mr>0?1.3:1.5;
+  return Math.round(8*mf*(z.et.big?3.2:1.6));
 }
 function startGrab(z,p){
   hurtP(p,z.et.dmg*.8*zdm(z));
@@ -3346,7 +3349,6 @@ function drawMaster(c,o){
     c.beginPath();c.moveTo(bx+px,by+py);c.lineTo(ex,ey);c.lineTo(bx-px,by-py);c.closePath();c.fill();c.stroke()}
   c.fillStyle='#ff2a2a';c.beginPath();c.arc(r*.55,-r*.2,.05,0,6.2832);c.arc(r*.55,r*.2,.05,0,6.2832);c.fill();
   c.restore();
-  c.fillStyle='#ffe7a0';c.strokeStyle='#300';c.lineWidth=.05;c.font='900 .34px sans-serif';c.textAlign='center';c.textBaseline='middle';c.strokeText('主人',x,y-r*1.9);c.fillText('主人',x,y-r*1.9);
   c.restore();
 }
 function drawMutant(c,o){
@@ -3396,7 +3398,7 @@ function pvInit(){
   cv.addEventListener('contextmenu',function(e){e.preventDefault()});
   cv.addEventListener('pointerdown',function(e){
     if(!V||V.phase!=='play'||!V.lay)return;e.preventDefault();
-    if(V.st&&V.st.gb){cnt.mc++;return}
+    if(V.st&&V.st.gb)return;
     var L=V.lay,p=loc(e),x=p.x,y=p.y,m=V.st&&V.st.m;
     if(m&&m[2]===1&&m[23]>0){if(Math.hypot(x-L.fire.x,y-L.fire.y)<=L.fire.r*1.3)cnt.sr++;return}
     if(m&&m[2]===0&&L.pick){var nl=nearestLoot();if(nl&&Math.hypot(x-L.pick.x,y-L.pick.y)<=L.pick.r*1.2){send(S.ctl,{t:'ppick',uid:nl[0]});return}}
@@ -3454,6 +3456,11 @@ function inputVec(){
   if(kx||ky){var l=Math.hypot(kx,ky);return [kx/l,ky/l]}
   return [CT.move.x,CT.move.y];
 }
+/* 掴まれている間は、画面のどこを押しても(ボタンの上でも)解除ゲージが溜まる */
+document.addEventListener('pointerdown',function(e){
+  if(S.host||!V||V.phase!=='play'||!V.st||!V.st.gb)return;
+  cnt.mc++;
+},true);
 function sendInput(){
   if(S.host||!V||V.phase!=='play'||!S.str)return;
   var v=inputVec(),fh=!!(CT.fireHeld||KEYS[' ']||KEYS.j);
@@ -3715,8 +3722,6 @@ function drawPlay(now){
       var ar=Math.min(w,h)*.34,ax=w/2+Math.cos(aang)*ar,ay=h/2+Math.sin(aang)*ar,afade=Math.min(1,(5-at)/1.2);
       c.save();c.globalAlpha=afade;c.translate(ax,ay);c.rotate(aang);c.fillStyle='#ff3a3a';c.strokeStyle='#300';c.lineWidth=3;
       c.beginPath();c.moveTo(26,0);c.lineTo(-14,-18);c.lineTo(-6,0);c.lineTo(-14,18);c.closePath();c.fill();c.stroke();c.restore();
-      c.save();c.globalAlpha=afade;c.fillStyle='#ffe7e0';c.strokeStyle='#300';c.lineWidth=4;c.font='900 15px sans-serif';c.textAlign='center';c.textBaseline='middle';
-      var atx='主人 あちら(約'+Math.round(adist/5)*5+'m)';c.strokeText(atx,ax-Math.cos(aang)*0,ay+30);c.fillText(atx,ax,ay+30);c.restore();
     }
   }
   /* 気配: 見えていないが、すぐ近くにいる敵 */
