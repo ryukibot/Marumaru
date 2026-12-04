@@ -308,6 +308,7 @@ body.mc .mapbox .hand{display:none}
 #mbtn{pointer-events:auto;position:absolute;right:18px;bottom:14px;display:flex;gap:14px;align-items:flex-end}
 #mbtn button{width:92px;height:92px;border-radius:50%;border:3px solid #fff;font:800 18px var(--f-body);color:#fff;background:rgba(229,83,61,.75);touch-action:none}
 #mbtn #mgr{background:rgba(217,74,138,.75);margin-bottom:34px}
+#mbtn button.on{transform:scale(.92);filter:brightness(1.3)}
 
 .cd.sp{animation:spg 1.4s ease-in-out infinite}
 @keyframes spg{0%,100%{box-shadow:0 0 0 2px #d94a8a,0 0 8px 0 #d94a8a}50%{box-shadow:0 0 0 2px #fff,0 0 22px 4px #d94a8a}}
@@ -1700,7 +1701,7 @@ window.__shin={endPick:function(){return endPick()},zHear:function(p,w){return z
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.42 · 2026-12-03 19:00';
+var BUILD='v0.43 · 2026-12-04 10:40';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1717,7 +1718,7 @@ var CHARS=[
    tr:[[1,'包帯(低級)を2つ持っている'],[1,'回復に使う時間が少し短い'],[1,'射撃の精度が少し高い'],[1,'メンタルが少し高い'],[-1,'体力が少し低い'],[-1,'近接攻撃力が少し低い']]}
 ];
 var ICHARS=[
-  {title:'飢えた',name:'ヴァルド',sex:'—',col:'#7ac24a',regen:1.5,tr:[[1,'コストの回復が速い(1.5倍)'],[0,'ほかは標準の感染者のままです'],[0,'ラウンド開始から60秒後、3ラウンドで一度だけ「主人」として自分で出撃できます']]}
+  {title:'飢えた',name:'ヴァルド',sex:'—',col:'#7ac24a',regen:1.2,tr:[[1,'コストの回復が速い(1.2倍)'],[0,'ほかは標準の感染者のままです'],[0,'ラウンド開始から60秒後、3ラウンドで一度だけ「主人」として自分で出撃できます']]}
 ];
 function charName(c){return c.title+c.name}
 function pickState(){return {c:G.players.map(function(p){return p.ch}),o:G.players.map(function(p){return p.chOk?1:0}),in:G.players.map(function(p){return p.in?1:0}),h:G.hok?1:0}}
@@ -1837,7 +1838,7 @@ var CARDS={
   dark:{name:'暗転',cost:60,col:'#6b7fd6',ch:'暗',w:1.6,d:'停電させる。発電機を直すか30秒で復旧',inst:1},
   fog:{name:'紅の霧',cost:45,col:'#d9473a',ch:'霧',w:1.6,d:'CAMの部屋をタップ。そこから霧が満ち、中の感染者を強化',tool:'fog'},
   lock:{name:'閉ざす',cost:LOCKCOST,col:'#e5533d',ch:'鍵',w:2.6,d:'ドアを施錠する(解除は準備中のみ)',tool:'lock'},
-  master:{name:'主人',cost:0,col:'#d94a8a',ch:'主',w:0,special:1,d:'一度きり。自分で操作して出撃(コスト不要)',tool:'master'},
+  master:{name:'切り札',cost:0,col:'#d94a8a',ch:'主',w:0,special:1,d:'一度きり。自分で操作して出撃(コスト不要)',tool:'master'},
   party:{name:'パーティタイム',cost:PARTYCOST,col:'#e58fd0',ch:'祭',w:1.5,d:'タップした付近に変異種を3体置く',tool:'party'}
 };
 CARTS.master='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30c0-12 8-20 18-20s18 8 18 20c0 6-2 9-4 11v9H18v-9c-2-2-4-5-4-11z" fill="currentColor" fill-opacity=".2"/><path d="M16 14L8 4M48 14l8-10"/><path d="M22 28l8 4M42 28l-8 4" stroke-width="4"/><path d="M24 44l4 4 4-4 4 4 4-4"/></svg>';
@@ -2108,7 +2109,7 @@ function startLoop(){
         if(G.rem<=0)endPrep();
       }else if(G.phase==='play'){
         G.inf.cost=Math.min(G.inf.max,G.inf.cost+CFG.regen*((ICHARS[G.hch]||ICHARS[0]).regen||1)*dt);dirty=true;
-        if(masterReady()&&G.inf.hand.indexOf('master')<0){G.inf.hand.push('master');G.inf.fresh=(G.inf.fresh|0)+1;notify('主人のカードが手札に入りました','good')}
+        if(masterReady()&&G.inf.hand.indexOf('master')<0){G.inf.hand.push('master');G.inf.fresh=(G.inf.fresh|0)+1;notify('切り札のカードが手札に入りました','good')}
       }
       secAcc+=dt;if(secAcc>=1){secAcc=0;broadcast({t:'tm',rem:Math.max(0,Math.ceil(G.rem))})}
     }else if(V&&(V.phase==='prep'||V.phase==='pick')){V.rem=Math.max(0,V.rem-dt)}
@@ -3151,7 +3152,7 @@ function simStep(){
     }
     s.zs.forEach(function(z){if(z.hp<=0&&!z.bonus&&!s.res){z.bonus=1;var bn=4+Math.random();G.rem=Math.min(s.remCap||G.rem,G.rem+bn);s.fx.push(['T',r2(z.x),r2(z.y-.5),'+'+bn.toFixed(1)+'秒','#8cd96a'])}});
     s.zs=s.zs.filter(function(z){return z.hp>0});
-    if(G.master&&G.master.on&&s.zs.indexOf(G.master.z)<0){G.master.on=false;notify('主人が倒れました','bad');dirty=true}
+    if(G.master&&G.master.on&&s.zs.indexOf(G.master.z)<0){G.master.on=false;notify('切り札が倒れました','bad');dirty=true}
   }
   if(s.bat.by>=0){
     var cp=s.ps[s.bat.by];
@@ -3183,7 +3184,7 @@ function packetFor(i){
   var zNear=[];
   s.zs.forEach(function(z){
     if(!seeZ(vw,z,R)){var dn=Math.hypot(z.x-vw.x,z.y-vw.y);if(z.hp>0&&dn<6)zNear.push([dn,z]);return}
-    pk.z.push([z.id,z.kc,r2(z.x),r2(z.y),Math.max(1,Math.round(100*z.hp/z.max)),r2(z.face||0),z.burnT>0?1:0,z.holding?3:z.lunge>0?2:z.wind>0?1:0,z.fog?1:0,z.emT>0?r2(z.emT/(z.master?2:3)):0]);
+    pk.z.push([z.id,z.kc,r2(z.x),r2(z.y),Math.max(1,Math.round(100*z.hp/z.max)),r2(z.face||0),z.burnT>0?1:0,zst(z),z.fog?1:0,z.emT>0?r2(z.emT/(z.master?2:3)):0]);
   });
   zNear.sort(function(a,b){return a[0]-b[0]});pk.zn=zNear.slice(0,6).map(function(e){return [r2(e[1].x),r2(e[1].y)]});
   if(s.blackout)pk.dk=[vw.nb||BLK_R,vw.light?1:0,r2(vw.aim||0),R,vw.two?1:0];
@@ -3338,32 +3339,82 @@ function emergeFx(c,x,y,r,frac,t){
 }
 
 /* 主人: ひと目でわかる姿(大きい・ピンクの光・金のツノ・「主人」の文字) */
+function infBody(c,P){
+  /* 上から見下ろした感染者(人型)。ローカル座標: +xが正面、+yが右側 */
+  var OL='rgba(0,0,0,.65)',big=P.big,tw=big?.21:.15,th=big?.43:.33,sw=Math.sin(P.step||0)*.14,H=P.hurt;
+  var body=H?'#ffffff':P.body,skin=H?'#ffffff':P.skin,dk=H?'#ffffff':shade(P.body,.78);
+  c.lineJoin='round';c.lineCap='round';
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(-.02,.03,tw+.1,th+.06,0,0,6.2832);c.fill();
+  c.fillStyle='#1d2327';[-1,1].forEach(function(d){c.beginPath();c.ellipse(d*sw*.9-.02,d*.14,.17,.085,0,0,6.2832);c.fill()});
+  /* 胴体 */
+  c.fillStyle=body;c.strokeStyle=OL;c.lineWidth=.04;
+  c.beginPath();c.ellipse(-.03,0,tw,th,0,0,6.2832);c.fill();c.stroke();
+  if(!H){c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(-.1,0,tw*.55,th*.7,0,0,6.2832);c.fill();
+    c.fillStyle='rgba(150,25,25,.6)';c.beginPath();c.ellipse(-.02,-.12,.06,.1,.4,0,6.2832);c.ellipse(-.05,.13,.045,.07,0,0,6.2832);c.fill();
+    c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.025;c.beginPath();c.moveTo(.0,-th*.6);c.lineTo(-.08,-th*.2);c.moveTo(-.02,th*.55);c.lineTo(.06,th*.15);c.stroke()}
+  /* 肩 */
+  c.fillStyle=dk;c.strokeStyle=OL;c.lineWidth=.035;
+  [-1,1].forEach(function(d){c.beginPath();c.arc(0,d*th*.88,big?.14:.1,0,6.2832);c.fill();c.stroke()});
+  /* 腕と手(爪付き)。右手を省略する指定あり */
+  var wa=big?.18:.12;
+  [[-1,P.hands[0]],[1,P.hands[1]]].forEach(function(q){
+    var d=q[0],h=q[1];if(d>0&&P.skipR)return;
+    var sy=d*th*.88;
+    c.strokeStyle=OL;c.lineWidth=wa+.045;c.beginPath();c.moveTo(0,sy);c.lineTo(h[0],h[1]);c.stroke();
+    c.strokeStyle=H?'#fff':shade(P.body,.9);c.lineWidth=wa;c.beginPath();c.moveTo(0,sy);c.lineTo(h[0],h[1]);c.stroke();
+    var ang=Math.atan2(h[1]-sy,h[0]),hr=big?.12:.082;
+    c.fillStyle=skin;c.strokeStyle=OL;c.lineWidth=.03;c.beginPath();c.arc(h[0],h[1],hr,0,6.2832);c.fill();c.stroke();
+    if(!H){c.strokeStyle='#e9f2c7';c.lineWidth=.025;for(var k=-1;k<=1;k++){var aa=ang+k*.45;c.beginPath();c.moveTo(h[0]+Math.cos(aa)*hr*.8,h[1]+Math.sin(aa)*hr*.8);c.lineTo(h[0]+Math.cos(aa)*(hr+.09),h[1]+Math.sin(aa)*(hr+.09));c.stroke()}}
+  });
+  /* 頭 */
+  var hr2=big?.15:.18,hx=.08;
+  c.fillStyle=skin;c.strokeStyle=OL;c.lineWidth=.04;c.beginPath();c.arc(hx,0,hr2,0,6.2832);c.fill();c.stroke();
+  c.beginPath();c.arc(hx-.01,-hr2,.045,0,6.2832);c.arc(hx-.01,hr2,.045,0,6.2832);c.fill();   /* 耳 */
+  if(!H){
+    c.fillStyle=P.hair||shade(P.skin,.55);c.beginPath();c.arc(hx-.05,0,hr2*.82,Math.PI*.55,Math.PI*1.45,false);c.arc(hx-.05,0,hr2*.82,Math.PI*1.45,Math.PI*.55,false);c.fill();
+    c.fillStyle='#ff3a2a';c.beginPath();c.arc(hx+hr2*.62,-.06,.032,0,6.2832);c.arc(hx+hr2*.62,.06,.032,0,6.2832);c.fill();
+    c.fillStyle='#3a0d0d';c.beginPath();c.ellipse(hx+hr2*.88,0,.03,.05,0,0,6.2832);c.fill();
+  }
+}
 function drawMaster(c,o){
-  var t=o.t,pu=.5+.5*Math.sin(t*5),x=o.x,y=o.y,r=o.r;
+  var t=o.t,pu=.5+.5*Math.sin(t*5),x=o.x,y=o.y,r=o.r,st=o.st|0,S=r/.38*1.35;
   c.save();
   if(o.em>0){for(var k=0;k<3;k++){var rr=((1-o.em)*2.2+k*.9)%2.7;c.strokeStyle='rgba(255,70,80,'+(.6*(1-rr/2.7)).toFixed(2)+')';c.lineWidth=.08;c.beginPath();c.arc(x,y,r+rr*1.4,0,6.2832);c.stroke()}}
-  var g=c.createRadialGradient(x,y,r*.4,x,y,r*2.8);g.addColorStop(0,'rgba(255,40,100,'+(.5+.2*pu).toFixed(2)+')');g.addColorStop(1,'rgba(255,40,100,0)');
-  c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.8,0,6.2832);c.fill();
-  c.translate(x,y);c.scale(1.35,1.35);c.translate(-x,-y);
-  drawMutant(c,{x:x,y:y,face:o.face,r:r,col:'#d94a8a',spd:o.spd,big:true,t:t,sd:o.sd,hurt:o.hurt});
-  c.strokeStyle='rgba(255,60,120,'+(.7+.3*pu).toFixed(2)+')';c.lineWidth=.07;c.beginPath();c.arc(x,y,r+.16,0,6.2832);c.stroke();
-  c.save();c.translate(x,y);c.rotate(o.face);
-  c.fillStyle='#ffd24a';c.strokeStyle='#5a1020';c.lineWidth=.03;
-  for(var i=-2;i<=2;i++){var a=i*.55,bx=Math.cos(a)*r*.62,by=Math.sin(a)*r*.62,ex=Math.cos(a)*(r*.62+(i%2?.2:.32)),ey=Math.sin(a)*(r*.62+(i%2?.2:.32)),px=-Math.sin(a)*.06,py=Math.cos(a)*.06;
-    c.beginPath();c.moveTo(bx+px,by+py);c.lineTo(ex,ey);c.lineTo(bx-px,by-py);c.closePath();c.fill();c.stroke()}
-  c.fillStyle='#ff2a2a';c.beginPath();c.arc(r*.55,-r*.2,.05,0,6.2832);c.arc(r*.55,r*.2,.05,0,6.2832);c.fill();
+  var g=c.createRadialGradient(x,y,r*.4,x,y,r*2.6);g.addColorStop(0,'rgba(255,40,100,'+(.35+.2*pu).toFixed(2)+')');g.addColorStop(1,'rgba(255,40,100,0)');
+  c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.6,0,6.2832);c.fill();
+  c.translate(x,y);c.rotate(o.face);c.scale(S,S);
+  /* 右手(ローカル+y側)だけが巨大な感染者。攻撃も掴みも右手 */
+  var hx,hy,sc=1,open=0,sh=Math.sin(t*14)*.03;
+  if(st===1){hx=-.15;hy=.75+sh;sc=1.1}                     /* 殴る前: 振りかぶる */
+  else if(st===2){hx=1.15;hy=.12;sc=1.35}                  /* 殴った */
+  else if(st===4){hx=.5;hy=.8+sh;open=1;sc=1.15}           /* 掴む前: 広げて構える */
+  else if(st===5){hx=1.1;hy=.1;open=1;sc=1.4}              /* 掴み伸ばし */
+  else if(st===3){hx=.65;hy=.2;sc=1.25}                    /* 掴んでいる */
+  else{hx=.5+Math.sin(t*2.5+o.sd)*.05;hy=.62;sc=1}
+  infBody(c,{big:true,skipR:true,hurt:o.hurt,body:'#7a1f3a',skin:'#c9d98a',hair:'#1a1216',step:t*3+o.sd,hands:[[.32,-.5+Math.sin(t*3)*.04],[0,0]]});
+  var sx=0,sy=.4;
+  c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=.42;c.beginPath();c.moveTo(sx,sy);c.lineTo(hx,hy);c.stroke();
+  c.strokeStyle=o.hurt?'#fff':'#a42a4c';c.lineWidth=.32;c.beginPath();c.moveTo(sx,sy);c.lineTo(hx,hy);c.stroke();
+  c.save();c.translate(hx,hy);c.rotate(Math.atan2(hy-sy,hx-sx));c.scale(sc,sc);
+  var sk=o.hurt?'#fff':'#d8e698';
+  c.fillStyle=sk;c.strokeStyle='rgba(0,0,0,.75)';c.lineWidth=.04;
+  c.beginPath();c.ellipse(.12,0,.34,.3,0,0,6.2832);c.fill();c.stroke();
+  for(var i=-2;i<=2;i++){var a=i*(open?.45:.22),fl=open?.4:.24;
+    var bx=.3*Math.cos(a)+.12,by=.24*Math.sin(a);
+    c.beginPath();c.moveTo(bx,by);c.lineTo(bx+Math.cos(a)*fl,by+Math.sin(a)*fl);
+    c.lineWidth=.12;c.strokeStyle='rgba(0,0,0,.75)';c.stroke();c.lineWidth=.085;c.strokeStyle=sk;c.stroke();
+    c.fillStyle='#ffd24a';c.beginPath();c.arc(bx+Math.cos(a)*(fl+.04),by+Math.sin(a)*(fl+.04),.04,0,6.2832);c.fill()}
   c.restore();
   c.restore();
 }
 function drawMutant(c,o){
-  var r=o.r,sw=Math.sin(o.t*(2.2+o.spd*2)+o.sd)*.1,rch=.5;
-  topHuman(c,{x:o.x,y:o.y,face:o.face,s:r/.38,body:o.col,flash:o.hurt,skin:'#c8e07a',hair:null,step:o.t*(4+o.spd*3)+o.sd,hands:[[rch,-.2+sw],[rch-.04,.2-sw]]});
-  var sd=(o.sd*7.13)%6.28,kb=o.big?5:3;
-  c.strokeStyle='rgba(170,255,90,'+(.3+.22*Math.sin(o.t*4+sd))+')';c.lineWidth=.07;c.beginPath();c.arc(o.x,o.y,r+.08,0,Math.PI*2);c.stroke();
-  for(var i=0;i<kb;i++){var a=sd+i*(6.28/kb)+Math.sin(o.t*2+i)*.05,rr=r*(.62+.1*Math.sin(o.t*3+i*2));
-    c.fillStyle='#b9ea6c';c.strokeStyle='rgba(20,50,10,.7)';c.lineWidth=.025;
-    c.beginPath();c.arc(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr,r*(o.big?.3:.26),0,Math.PI*2);c.fill();c.stroke()}
-  if(o.big){c.strokeStyle='#d6ff8a';c.lineWidth=.05;for(var j=0;j<6;j++){var a2=sd+j*1.05;c.beginPath();c.moveTo(o.x+Math.cos(a2)*r*.95,o.y+Math.sin(a2)*r*.95);c.lineTo(o.x+Math.cos(a2)*(r+.13),o.y+Math.sin(a2)*(r+.13));c.stroke()}}
+  var r=o.r,st=o.st|0,big=!!o.big,sw=Math.sin(o.t*(2.2+o.spd*2)+o.sd)*.1,S=r/.38*(big?1.3:1);
+  var hs=st===1?[[.3,-.42],[.3,.42]]:st===2?[[1.0,-.15],[1.0,.15]]:st===3?[[.62,-.1],[.62,.1]]:[[.52,-.34+sw],[.48,.34-sw]];
+  var cols=['#6d5a3a','#4a5d6b','#6b4545','#55603f'],sh=cols[Math.abs(Math.floor(o.sd))%4];
+  c.save();c.translate(o.x,o.y);c.rotate(o.face);c.scale(S,S);
+  infBody(c,{big:big,hurt:o.hurt,body:big?'#4a5236':sh,skin:big?'#a9c46a':'#b6d27e',hair:(Math.floor(o.sd)%2)?'#241e1a':null,step:o.t*(4+o.spd*3)+o.sd,hands:hs});
+  c.restore();
+  c.strokeStyle='rgba(170,255,90,'+(.18+.12*Math.sin(o.t*4+o.sd)).toFixed(2)+')';c.lineWidth=.05;c.beginPath();c.arc(o.x,o.y,r*(big?1.3:1)+.08,0,Math.PI*2);c.stroke();
 }
 
 function vTile(x,y){var m=V&&V.map;if(!m||x<0||y<0||x>=V.W||y>=V.H)return 1;return m[y][x]}
@@ -3746,9 +3797,9 @@ function drawPlay(now){
     var em0=q[9]||0;
     c.save();c.globalAlpha=Math.max(0,Math.min(1,zf.a*ea*(em0>0?Math.max(.15,(1-em0)*1.4):1)));c.translate(-ox,-oy);c.scale(ts,ts);
     if(em0>0)emergeFx(c,p[0],p[1],ZR[kc],em0,now/1000);
-    (kc===3?drawMaster:drawMutant)(c,{x:p[0],y:p[1],face:D.fa['z'+q[0]]=lerpA(D.fa['z'+q[0]],q[5]||0,k),r:ZR[kc],col:ZC[kc],spd:[1.45,3,1.15,2.4][kc],big:kc>=2,t:now/1000,sd:q[0]*3.7,hurt:false,em:em0});
+    (kc===3?drawMaster:drawMutant)(c,{x:p[0],y:p[1],face:D.fa['z'+q[0]]=lerpA(D.fa['z'+q[0]],q[5]||0,k),r:ZR[kc],col:ZC[kc],spd:[1.45,3,1.15,2.4][kc],big:kc>=2,t:now/1000,sd:q[0]*3.7,hurt:false,em:em0,st:q[7]|0});
     if(q[8]){c.fillStyle='rgba(225,45,35,.38)';c.beginPath();c.arc(p[0],p[1],ZR[kc]+.1,0,6.2832);c.fill()}
-    if(q[7]===1||q[7]===2){c.fillStyle=q[7]===2?'#ff5a3c':'#ffd24a';c.font='900 .6px '+FONTC;c.textAlign='center';c.textBaseline='alphabetic';c.fillText('!',p[0],p[1]-ZR[kc]-.35)}
+    if(q[7]===1||q[7]===2||q[7]===4||q[7]===5){c.fillStyle=(q[7]===2||q[7]===5)?'#ff5a3c':'#ffd24a';c.font='900 .6px '+FONTC;c.textAlign='center';c.textBaseline='alphabetic';c.fillText('!',p[0],p[1]-ZR[kc]-.35)}
     if(q[4]<100){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(p[0]-.4,p[1]-ZR[kc]-.22,.8,.09);c.fillStyle='#e5533d';c.fillRect(p[0]-.4,p[1]-ZR[kc]-.22,.8*q[4]/100,.09)}
     c.restore();
   });
@@ -4477,6 +4528,10 @@ function masterSpawn(tx,ty){
   G.sim.alarm={rx:z.x+(Math.random()-.5)*6,ry:z.y+(Math.random()-.5)*6,t:0};
   s_fx(['m',r2(z.x),r2(z.y),0,0]);dirty=true;
 }
+function zst(z){
+  if(z.master){if(z.holding)return 3;if(z.mfx>0)return z.mk==='grab'?5:2;if(z.wind>0)return z.mact&&z.mact.k==='grab'?4:1;return 0}
+  return z.holding?3:z.lunge>0?2:z.wind>0?1:0;
+}
 function masterUpdate(z,dt){
   var s=G.sim,m=G.master,inp=(m&&m.in)||{mx:0,my:0,atk:0,grab:0},et=z.et;
   z.mq.push({t:s.t,mx:inp.mx,my:inp.my});
@@ -4492,20 +4547,26 @@ function masterUpdate(z,dt){
   if(z.v>.05){var ux=Math.cos(ang),uy=Math.sin(ang);doorPush(z,ux,uy,dt,false);moveE(z,ux*z.v*dt,uy*z.v*dt,z.r)}
   z.face=ang;
   if(z.mcd>0)z.mcd-=dt;
+  if(z.mfx>0)z.mfx-=dt;
+  if(inp.atk>0)inp.atk-=dt;if(inp.grab>0)inp.grab-=dt;
   if(z.mact){
+    /* 振りかぶり中は近い相手へ少し向きを寄せる(狙いやすさの補助) */
+    var nt=null,nd=1e9;s.ps.forEach(function(p){if(!p||p.st!=='ok')return;var dd=Math.hypot(p.x-z.x,p.y-z.y);if(dd<nd&&dd<4){nd=dd;nt=p}});
+    if(nt){var da2=-angDiff(z.hd,Math.atan2(nt.y-z.y,nt.x-z.x));z.hd+=Math.max(-7*dt,Math.min(7*dt,da2))}
     if(z.mact.t<=0){
-      var k=z.mact.k;z.mact=null;z.wind=0;z.mcd=k==='grab'?2:1.1;
+      var k=z.mact.k;z.mact=null;z.wind=0;z.mcd=k==='grab'?1.6:.9;z.mfx=.35;z.mk=k;
+      var hit=false;
       s.ps.forEach(function(p){
         if(!p||p.st!=='ok'||p.grab)return;
-        var dx=p.x-z.x,dy=p.y-z.y,dist=Math.hypot(dx,dy);if(dist>(k==='grab'?1.6:et.reach+.55))return;
-        if(Math.abs(angDiff(Math.atan2(dy,dx),z.face))>1.0&&dist>.8)return;
+        var dx=p.x-z.x,dy=p.y-z.y,dist=Math.hypot(dx,dy);if(dist>(k==='grab'?2.6:et.reach+1.3))return;
+        if(Math.abs(angDiff(Math.atan2(dy,dx),z.hd))>1.9&&dist>1)return;
         if(!los(z.x,z.y,p.x,p.y))return;
-        if(k==='grab'){if(!z.holding)startGrab(z,p)}else hurtP(p,et.dmg*zdm(z));
+        if(k==='grab'){if(!z.holding){startGrab(z,p);hit=true}}else{hurtP(p,et.dmg*zdm(z));hit=true}
       });
     }
-  }else if(z.mcd<=0&&z.emT<=0){
-    if(inp.atk){z.mact={k:'atk',t:.4};z.wind=1}
-    else if(inp.grab){z.mact={k:'grab',t:.3};z.wind=1}
+  }else if(z.mcd<=0&&z.emT<=0&&!z.holding){
+    if(inp.atk>0){z.mact={k:'atk',t:.28};z.wind=1;inp.atk=0}
+    else if(inp.grab>0){z.mact={k:'grab',t:.25};z.wind=1;inp.grab=0}
   }
 }
 function masterCam(){
@@ -4530,8 +4591,8 @@ function ensureMctl(){
   function up(e){if(e.pointerId!==pid)return;pid=null;if(G&&G.master){G.master.in.mx=0;G.master.in.my=0}kn.style.transform=''}
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   [['mat','atk'],['mgr','grab']].forEach(function(q){var b=$('#'+q[0]);
-    b.addEventListener('pointerdown',function(e){e.preventDefault();if(G&&G.master)G.master.in[q[1]]=1});
-    var o=function(){if(G&&G.master)G.master.in[q[1]]=0};b.addEventListener('pointerup',o);b.addEventListener('pointercancel',o);b.addEventListener('pointerleave',o)});
+    b.addEventListener('pointerdown',function(e){e.preventDefault();if(G&&G.master)G.master.in[q[1]]=.45});
+    b.addEventListener('pointerdown',function(){b.classList.add('on')});var o=function(){b.classList.remove('on')};b.addEventListener('pointerup',o);b.addEventListener('pointercancel',o);b.addEventListener('pointerleave',o)});
 }
 function nearStart(x,y){
   var sp=G.info.spawn;if(Math.hypot(x-sp.x,y-sp.y)<CFG.noPlace)return true;
@@ -4673,8 +4734,8 @@ function paintInfected(){
   h+='<span class="cs num">コスト <b>'+Math.floor(inf.cost)+'</b>/'+inf.max+'</span><span class="cs num">'+label+' <b>'+(pr||G.phase==='play'?mmss(G.rem):'—')+'</b></span>';
   if(pr){var wt=0;G.players.forEach(function(p,i){var sl=S.sl[i];if(p.in&&sl&&sl.up&&!sl.dummy&&!p.ready)wt++});
     h+='<span class="chip'+(wt?'':' good')+'">生存者 '+(wt?wt+'人待ち':'全員準備完了')+'</span><button class="btn inf" data-act="prepok">'+(G.hready?'準備完了を取り消す':'準備完了')+'</button>'}
-  if(G.phase==='play'&&!G.masterUsed&&!G.master&&G.sim&&G.sim.t<MASTER_T&&!isDbg()){h+='<span class="chip">主人のカードまで '+Math.ceil(MASTER_T-G.sim.t)+'秒</span>'}
-  else if(G.master&&G.master.on&&G.master.z){var mz=G.master.z;h+='<span class="chip good">主人 体力 '+Math.max(0,Math.round(100*mz.hp/mz.max))+'%</span>'}
+  if(G.phase==='play'&&!G.masterUsed&&!G.master&&G.sim&&G.sim.t<MASTER_T&&!isDbg()){h+='<span class="chip">切り札のカードまで '+Math.ceil(MASTER_T-G.sim.t)+'秒</span>'}
+  else if(G.master&&G.master.on&&G.master.z){var mz=G.master.z;h+='<span class="chip good">切り札 体力 '+Math.max(0,Math.round(100*mz.hp/mz.max))+'%</span>'}
   h+='</div><div class="gauge"><i style="width:'+Math.round(100*inf.cost/inf.max)+'%"></i></div>';
   setKeep($('#ihead'),h);
   ensureMctl();
@@ -4689,7 +4750,7 @@ function paintInfected(){
   var hint;
   if(G.cam==null&&!G.tool)hint='マップ全体は、部屋の位置が分かる程度にしか見えません。部屋のカメラ(CAM)を選ぶと、その部屋の中を詳しく見られます。';
   else if(!G.tool)hint='カードの束をタップして広げ、使うカードを選びます。置くカードは、選んでから床(ドアは扉)をタップします。';
-  else if(G.tool==='master')hint='主人が出る場所を決めます。CAMの部屋に切り替えて、床をタップしてください。出陣後はスティックで移動、「攻撃」と「掴む」ボタンで操作します。';
+  else if(G.tool==='master')hint='切り札が出る場所を決めます。CAMの部屋に切り替えて、床をタップしてください。出陣後はスティックで移動、「攻撃」と「掴む」ボタンで操作します。';
   else if(G.tool==='fog')hint='霧を広げたい場所をタップします。そこから部屋いっぱいに霧が満ち、いま部屋にいる感染者が強化されます。';
   else if(G.phase==='prep')hint=(G.tool==='lock'?'ドアをタップして施錠します。もう一度タップすると解除します。':'部屋の床をタップして置きます。置いた物をもう一度タップすると取り除いて、コストが戻ります。オレンジの円の中は置けません。');
   else hint=G.phase==='play'?'床をタップして配置します。スタート地点の近くには置けません。置いた感染者は、数秒かけて地面から現れます(その間は動けません)。':'配置は固定されました。';
@@ -4854,7 +4915,7 @@ function drawCam(c,ts,cam,ox,oy,vw,vh){
       if(!inRoom(cam,z.x,z.y))return;var q=P(z.x,z.y),zr=z.r*ts;
       c.save();c.translate(-ox*ts,-oy*ts);c.scale(ts,ts);
       var emf=z.emT>0?z.emT/(z.master?2:3):0;if(emf>0){c.globalAlpha=Math.max(.15,(1-emf)*1.4);emergeFx(c,z.x,z.y,z.r,emf,performance.now()/1000)}
-      (z.master?drawMaster:drawMutant)(c,{x:z.x,y:z.y,face:z.face||0,r:z.r,col:z.et.col,spd:z.et.spd,big:z.kc>=2,t:performance.now()/1000,sd:z.id*3.7,hurt:z.hurtT>0,em:emf});
+      (z.master?drawMaster:drawMutant)(c,{x:z.x,y:z.y,face:z.face||0,r:z.r,col:z.et.col,spd:z.et.spd,big:z.kc>=2,t:performance.now()/1000,sd:z.id*3.7,hurt:z.hurtT>0,em:emf,st:zst(z)});
       c.restore();
       if(z.fog){c.fillStyle='rgba(225,45,35,.38)';c.beginPath();c.arc(q[0],q[1],zr+3,0,6.2832);c.fill()}
       if(z.hp<z.max){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(q[0]-zr,q[1]-zr-7,zr*2,4);c.fillStyle='#e5533d';c.fillRect(q[0]-zr,q[1]-zr-7,zr*2*z.hp/z.max,4)}
@@ -4876,7 +4937,7 @@ function drawCam(c,ts,cam,ox,oy,vw,vh){
   drawMist(c,ts,cam,ox,oy);
   /* カメラ映像の飾り */
   c.fillStyle='#e5533d';c.beginPath();c.arc(14,14,5,0,6.2832);c.fill();
-  c.fillStyle='#e7e2d3';c.font='bold 13px sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(cam.free?'主人の視点':'CAM '+(cam.i+1)+'  REC',26,14);
+  c.fillStyle='#e7e2d3';c.font='bold 13px sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(cam.free?'切り札の視点':'CAM '+(cam.i+1)+'  REC',26,14);
   c.strokeStyle='rgba(231,226,211,.35)';c.lineWidth=2;c.strokeRect(1,1,vw*ts-2,vh*ts-2);
 }
 
