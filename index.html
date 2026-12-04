@@ -1701,7 +1701,7 @@ window.__shin={endPick:function(){return endPick()},zHear:function(p,w){return z
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.43 · 2026-12-04 10:40';
+var BUILD='v0.44 · 2026-12-04 11:30';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -2283,7 +2283,7 @@ var ET={
   mutant:{name:'mutant',hp:260,spd:1.45,dmg:15,cd:1.0,r:.42,reach:1.0,col:'#7ac24a',kc:0,armor:1},
   mutrunner:{name:'mutrunner',hp:130,spd:3.0,dmg:9,cd:.7,r:.33,reach:.88,col:'#c3dc3a',kc:1,armor:1},
   mutbrute:{name:'mutbrute',hp:820,spd:1.15,dmg:26,cd:1.4,r:.5,reach:1.2,col:'#4f9e78',kc:2,armor:1,big:1,tough:1},
-  master:{name:'master',hp:900,spd:2.4,dmg:22,cd:1.2,r:.52,reach:1.3,col:'#d94a8a',kc:3,armor:1,big:1,tough:1}
+  master:{name:'master',hp:900,spd:2.4,dmg:22,cd:1.2,r:.44,reach:1.1,col:'#d94a8a',kc:3,armor:1,big:1,tough:1}
 };
 var ETK=['mutant','mutrunner','mutbrute'];
 var CMB={
@@ -2747,6 +2747,7 @@ function pUpdate(p,dt){
       /* 拘束している敵が、他の人の攻撃を受けたら解除ゲージが進む */
       if(g.z.hpP!=null&&g.z.hp<g.z.hpP-.01)g.prog+=1;g.z.hpP=g.z.hp;
       if(g.prog>=g.need){endGrab(p,true)}
+      else if(g.z.master&&g.h0-p.hp>=PL.hp*.5){say(p,'つかみが解けた');endGrab(p,true)}
       else{
         g.bite-=dt;
         if(g.bite<=0){g.bite=g.z.et.name==='mutant'||g.z.et.name==='mutrunner'?.8:1.1;hurtP(p,g.z.et.dmg*.3*1.3*zdm(g.z));p.me=Math.max(0,p.me-3);if(p.st!=='ok'){endGrab(p,false);return}}
@@ -2949,7 +2950,7 @@ function startGrab(z,p){
   (function(){var pen=2+Math.random();G.rem=Math.max(1,G.rem-pen);s_fx(['T',r2(p.x),r2(p.y-.7),'−'+pen.toFixed(1)+'秒','#ff7a6a'])})();
   p.me=Math.max(0,p.me-28);p.meMax=Math.max(p.meBase*.3,p.meMax-p.meBase*.12);p.me=Math.min(p.me,p.meMax);p.calm=0;
   p.heal=null;p.hold=null;p.rel=0;p.mw=0;p.dash=0;
-  p.grab={z:z,prog:0,need:grabNeed(p,z),bite:1.1,ang:Math.atan2(z.y-p.y,z.x-p.x)};
+  p.grab={z:z,prog:0,need:grabNeed(p,z),bite:1.1,ang:Math.atan2(z.y-p.y,z.x-p.x),h0:p.hp+z.et.dmg*.8*zdm(z)};
   p.gfP=p.inp.f?1:0;
   z.hpP=z.hp;z.holding=p;z.wind=0;z.lunge=0;z.cdT=z.et.cd;
   say(p,'つかまれた!連打で振りほどけ!');
@@ -3039,6 +3040,7 @@ function zUpdate(z,dt){
   var s=G.sim,et=z.et,big=!!et.big;
   if(z.cdT>0)z.cdT-=dt;if(z.hurtT>0)z.hurtT-=dt;if(z.stunImm>0)z.stunImm-=dt;
   if(z.emT>0){z.emT-=dt;z.wind=0;z.lunge=0;return}
+  if(z.master&&masterTick(z,dt))return;
   if(z.holding){
     var hp=z.holding;
     if(hp.st!=='ok'||!hp.grab||hp.grab.z!==z)z.holding=null;
@@ -3345,7 +3347,9 @@ function infBody(c,P){
   var body=H?'#ffffff':P.body,skin=H?'#ffffff':P.skin,dk=H?'#ffffff':shade(P.body,.78);
   c.lineJoin='round';c.lineCap='round';
   c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(-.02,.03,tw+.1,th+.06,0,0,6.2832);c.fill();
-  c.fillStyle='#1d2327';[-1,1].forEach(function(d){c.beginPath();c.ellipse(d*sw*.9-.02,d*.14,.17,.085,0,0,6.2832);c.fill()});
+  if(P.broken){c.strokeStyle='#1d2327';c.lineWidth=.13;[-1,1].forEach(function(d){c.beginPath();c.moveTo(-.08,d*.12);c.lineTo(-.34,d*.3);c.lineTo(-.18,d*.58);c.stroke()});
+    c.strokeStyle='rgba(180,30,40,.8)';c.lineWidth=.04;[-1,1].forEach(function(d){c.beginPath();c.moveTo(-.3,d*.27);c.lineTo(-.36,d*.34);c.stroke()})}
+  else{c.fillStyle='#1d2327';[-1,1].forEach(function(d){c.beginPath();c.ellipse(d*sw*.9-.02,d*.14,.17,.085,0,0,6.2832);c.fill()})}
   /* 胴体 */
   c.fillStyle=body;c.strokeStyle=OL;c.lineWidth=.04;
   c.beginPath();c.ellipse(-.03,0,tw,th,0,0,6.2832);c.fill();c.stroke();
@@ -3377,7 +3381,7 @@ function infBody(c,P){
   }
 }
 function drawMaster(c,o){
-  var t=o.t,pu=.5+.5*Math.sin(t*5),x=o.x,y=o.y,r=o.r,st=o.st|0,S=r/.38*1.35;
+  var t=o.t,pu=.5+.5*Math.sin(t*5),x=o.x,y=o.y,r=o.r,st=o.st|0,S=r/.38*1.2;
   c.save();
   if(o.em>0){for(var k=0;k<3;k++){var rr=((1-o.em)*2.2+k*.9)%2.7;c.strokeStyle='rgba(255,70,80,'+(.6*(1-rr/2.7)).toFixed(2)+')';c.lineWidth=.08;c.beginPath();c.arc(x,y,r+rr*1.4,0,6.2832);c.stroke()}}
   var g=c.createRadialGradient(x,y,r*.4,x,y,r*2.6);g.addColorStop(0,'rgba(255,40,100,'+(.35+.2*pu).toFixed(2)+')');g.addColorStop(1,'rgba(255,40,100,0)');
@@ -3390,8 +3394,9 @@ function drawMaster(c,o){
   else if(st===4){hx=.5;hy=.8+sh;open=1;sc=1.15}           /* 掴む前: 広げて構える */
   else if(st===5){hx=1.1;hy=.1;open=1;sc=1.4}              /* 掴み伸ばし */
   else if(st===3){hx=.65;hy=.2;sc=1.25}                    /* 掴んでいる */
+  else if(st===6){hx=.15;hy=.85;sc=.95}                    /* 倒れ込み: 腕がだらりと垂れる */
   else{hx=.5+Math.sin(t*2.5+o.sd)*.05;hy=.62;sc=1}
-  infBody(c,{big:true,skipR:true,hurt:o.hurt,body:'#7a1f3a',skin:'#c9d98a',hair:'#1a1216',step:t*3+o.sd,hands:[[.32,-.5+Math.sin(t*3)*.04],[0,0]]});
+  infBody(c,{big:true,broken:st===6,skipR:true,hurt:o.hurt,body:'#7a1f3a',skin:'#c9d98a',hair:'#1a1216',step:t*3+o.sd,hands:st===6?[[.1,-.62],[0,0]]:[[.32,-.5+Math.sin(t*3)*.04],[0,0]]});
   var sx=0,sy=.4;
   c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=.42;c.beginPath();c.moveTo(sx,sy);c.lineTo(hx,hy);c.stroke();
   c.strokeStyle=o.hurt?'#fff':'#a42a4c';c.lineWidth=.32;c.beginPath();c.moveTo(sx,sy);c.lineTo(hx,hy);c.stroke();
@@ -4529,8 +4534,21 @@ function masterSpawn(tx,ty){
   s_fx(['m',r2(z.x),r2(z.y),0,0]);dirty=true;
 }
 function zst(z){
+  if(z.dying>0)return 6;
   if(z.master){if(z.holding)return 3;if(z.mfx>0)return z.mk==='grab'?5:2;if(z.wind>0)return z.mact&&z.mact.k==='grab'?4:1;return 0}
   return z.holding?3:z.lunge>0?2:z.wind>0?1:0;
+}
+var MASTER_LIFE=40;
+function masterTick(z,dt){
+  if(!(z.dying>0)){
+    z.hp-=z.max/MASTER_LIFE*dt;
+    if(z.hp<=1){z.drainKill=z.hp<=1&&!z.hitKill;z.dying=2.4;z.hp=1;z.bonus=1;if(z.holding)endGrab(z.holding,false);
+      z.mact=null;z.wind=0;s_fx(['T',r2(z.x),r2(z.y-.6),'力尽きた','#ff7a9a']);s_fx(['m',r2(z.x),r2(z.y),0,0])}
+    return false;
+  }
+  z.dying-=dt;z.hp=1;z.v=0;z.wind=0;
+  if(z.dying<=0)z.hp=0;
+  return true;
 }
 function masterUpdate(z,dt){
   var s=G.sim,m=G.master,inp=(m&&m.in)||{mx:0,my:0,atk:0,grab:0},et=z.et;
@@ -4558,8 +4576,8 @@ function masterUpdate(z,dt){
       var hit=false;
       s.ps.forEach(function(p){
         if(!p||p.st!=='ok'||p.grab)return;
-        var dx=p.x-z.x,dy=p.y-z.y,dist=Math.hypot(dx,dy);if(dist>(k==='grab'?2.6:et.reach+1.3))return;
-        if(Math.abs(angDiff(Math.atan2(dy,dx),z.hd))>1.9&&dist>1)return;
+        var dx=p.x-z.x,dy=p.y-z.y,dist=Math.hypot(dx,dy);if(dist>(k==='grab'?2.0:et.reach+.9))return;
+        if(Math.abs(angDiff(Math.atan2(dy,dx),z.hd))>1.6&&dist>1)return;
         if(!los(z.x,z.y,p.x,p.y))return;
         if(k==='grab'){if(!z.holding){startGrab(z,p);hit=true}}else{hurtP(p,et.dmg*zdm(z));hit=true}
       });
