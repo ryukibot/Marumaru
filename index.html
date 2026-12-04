@@ -1270,8 +1270,8 @@ var ICE=[
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}
 ];
-function makePeer(id){
-  var cfg={iceServers:ICE};if(S.relay)cfg.iceTransportPolicy='relay';
+function makePeer(id,forceRelay){
+  var cfg={iceServers:ICE,iceCandidatePoolSize:2};if(S.relay||forceRelay)cfg.iceTransportPolicy='relay';
   var o={debug:0,config:cfg};
   return id?new Peer(id,o):new Peer(o);
 }
@@ -1548,24 +1548,27 @@ function dbgSurv(){
   };
   w.appendChild(f);w.appendChild(bar);document.body.appendChild(w);paintCtl();
 }
-function clientStart(code){
+function clientStart(code,att){
+  att=att||1;
   S.busy=true;S.err='';paintJoin();
-  var p=makePeer();S.peer=p;
-  var finished=false;L('生存者: 仲介サーバーに接続中');
-  var fail=function(msg){
-    if(finished)return;finished=true;clearTimeout(tmo);S.busy=false;S.err=msg;
-    safe(function(){p.destroy()});S.peer=null;S.ctl=null;S.str=null;S.link='off';go('join');
+  var p=makePeer(null,att>=3);S.peer=p;
+  var finished=false;L('生存者: 仲介サーバーに接続中'+(att>1?'(再試行'+att+'回目'+(att>=3?'・中継のみ':'')+')':''));
+  var fail=function(msg,retry){
+    if(finished)return;finished=true;clearTimeout(tmo);
+    safe(function(){p.destroy()});S.peer=null;S.ctl=null;S.str=null;
+    if(retry&&att<3){L('つながらないので自動でやり直します');setTimeout(function(){if(S.view!=='room'&&S.view!=='game')clientStart(code,att+1)},1200);return}
+    S.busy=false;S.err=msg;S.link='off';go('join');
   };
   p.on('error',function(e){
     var ty=e&&e.type;L('生存者: エラー '+(ty||'?'));
     if(finished&&S.view==='room'){S.link='down';schedule();return}
-    fail(ty==='peer-unavailable'?'その番号の部屋が見つかりません。番号を確認してください。':'つなげませんでした ('+(ty||'error')+')。もう一度試してください。');
+    fail(ty==='peer-unavailable'?'その番号の部屋が見つかりません。番号を確認してください。':'つなげませんでした ('+(ty||'error')+')。もう一度試してください。',true);
   });
   p.on('open',function(){
     L('生存者: 仲介サーバーに登録、部屋 '+code+' へ接続を依頼');
     var ctl=p.connect(PFX+code,{reliable:true,metadata:{k:'ctl'}});
     S.ctl=ctl;watch(ctl,'生存者ctl');
-    tmo=setTimeout(function(){fail('部屋から返事がありません。下の通信ログを確認してください。')},25000);
+    tmo=setTimeout(function(){fail('部屋から返事がありません。下の通信ログを確認してください。',true)},att>=3?30000:15000);
     ctl.on('open',function(){});
     ctl.on('data',function(d){
       if(!d)return;
@@ -1599,7 +1602,7 @@ function clientStart(code){
       if(finished&&(S.view==='room'||S.view==='game')){
         if(!S.hostDown){S.hostDown=true;notify('親機(感染者)との通信が切れました','bad')}
         S.link='down';stopAll(true);schedule();
-      }else fail('部屋との通信が切れました。');
+      }else fail('部屋との通信が切れました。同じWi-Fiに近づいて、もう一度試してください。',true);
     };
     ctl.on('close',lost);ctl.on('error',lost);
   });
@@ -1701,7 +1704,7 @@ window.__shin={endPick:function(){return endPick()},zHear:function(p,w){return z
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.44 · 2026-12-04 11:30';
+var BUILD='v0.45 · 2026-12-04 12:20';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
