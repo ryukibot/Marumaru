@@ -245,7 +245,7 @@ body.ig .top{padding-bottom:4px;gap:8px;flex-wrap:nowrap}
 body.ig .brand b{font-size:17px;letter-spacing:.08em}
 body.ig .brand span{font-size:9px;letter-spacing:.08em}
 body.ig .brand span{display:block;white-space:nowrap}
-body.ig #notice{position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:40;max-width:92vw}
+body.ig #notice{pointer-events:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:40;max-width:92vw}
 body.ig #main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body.ig .gm{flex:1;min-height:0;gap:6px}
 body.ig .panel{padding:8px 10px;gap:6px}
@@ -309,13 +309,13 @@ body.ig .cd .art{padding:2px 6px 0}
 .fxring{position:fixed;z-index:310;pointer-events:none;border-radius:50%}
 .fxtxt{position:fixed;z-index:320;pointer-events:none;font:900 18px var(--f-body);text-shadow:0 2px 4px #000}
 
-.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin:12px 0;width:100%}@media(max-width:640px){.pcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pcc{text-align:left;padding:12px;border:2px solid var(--line);border-left:6px solid var(--cc);border-radius:10px;background:var(--panel-2);color:var(--fg);display:block}
 .pcc.on{border-color:var(--cc);box-shadow:0 0 0 2px var(--cc),0 0 18px -4px var(--cc);background:#1a2226}
 .pcn{display:block;font-size:20px;font-weight:800}.pcn small{font-size:13px;color:var(--cc);margin-right:2px}.pcn i{font-size:11px;font-style:normal;color:var(--dim);margin-left:8px}
 .pcc ul{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;line-height:1.5}
-.pcc li{padding-left:16px;position:relative}.pcc li:before{position:absolute;left:0;font-weight:900}
-.pcc li.up:before{content:'▲';color:#8cd96a}.pcc li.dn:before{content:'▼';color:#ff8a78}
+.pcc li{padding-left:0}
+.pcc li.up .ar{color:#8cd96a}.pcc li.dn .ar{color:#ff8a78}.pcc li .ar{font-style:normal;display:inline-block;min-width:2.2em;letter-spacing:-.1em;font-size:.85em}
 .pst{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 
 .mapbox{padding-bottom:98px}
@@ -1292,11 +1292,12 @@ function __busyInit(){
 /* 接続中の表示(ぐるぐる+ドット) */
 (function(){
   var st=document.createElement('style');
-  st.textContent='#busyov{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:rgba(8,10,11,.78);color:#e7e2d3;font:700 18px sans-serif;text-align:center;padding:24px}#busyov.on{display:flex}#busyov .bsp{width:54px;height:54px;border-radius:50%;border:6px solid rgba(231,226,211,.2);border-top-color:#f0b63a;animation:busysp .9s linear infinite}#busyov small{font:500 13px sans-serif;opacity:.7;max-width:80vw}@keyframes busysp{to{transform:rotate(360deg)}}';
+  st.textContent='#busyov{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:rgba(8,10,11,.78);color:#e7e2d3;font:700 18px sans-serif;text-align:center;padding:24px}#busyov.on{display:flex}#busyov .bsp{width:54px;height:54px;border-radius:50%;border:6px solid rgba(231,226,211,.2);border-top-color:#f0b63a;animation:busysp .9s linear infinite}#busyov small{font:500 13px sans-serif;opacity:.7;max-width:80vw}#busycx{margin-top:10px;padding:12px 28px;font:700 16px sans-serif;color:#e7e2d3;background:transparent;border:2px solid rgba(231,226,211,.6);border-radius:8px}#busycx:active{background:rgba(231,226,211,.2)}@keyframes busysp{to{transform:rotate(360deg)}}';
   document.head.appendChild(st);
-  var ov=document.createElement('div');ov.id='busyov';ov.innerHTML='<div class="bsp"></div><div id="busyt"></div><small id="busys"></small>';
+  var ov=document.createElement('div');ov.id='busyov';ov.innerHTML='<div class="bsp"></div><div id="busyt"></div><small id="busys"></small><button id="busycx">キャンセル</button>';
   document.body.appendChild(ov);
   var n=0,tt=$('#busyt'),ss=$('#busys');
+  $('#busycx').addEventListener('click',function(){cancelConn()});
   setInterval(function(){
     var on=!!S.busy&&S.view!=='room'&&S.view!=='game';
     ov.classList.toggle('on',on);
@@ -1536,13 +1537,22 @@ function toggleTest(){
   else if(tH){clearInterval(tH);tH=null}
   pushRoster();paint();
 }
+var CONNGEN=0;
+function cancelConn(){
+  CONNGEN++;clearTimeout(tmo);
+  if(S.peer){var pp=S.peer;safe(function(){pp.destroy()});S.peer=null}
+  S.ctl=null;S.str=null;S.busy=false;S.err='';S.link='off';L('接続をキャンセルしました');
+  go(S.view==='join'?'join':'title');
+}
 function makeHost(tries){
+  var g=CONNGEN;
   var code=String(1000+Math.floor(Math.random()*9000));
   var p=makePeer(PFX+code);
   S.peer=p;
   var done=false;
-  var hb0=setTimeout(function(){if(done)return;L('親機: 仲介サーバーの応答なし');safe(function(){p.destroy()});if(tries>0)makeHost(tries-1);else{S.busy=false;S.err='仲介サーバーに接続できませんでした。電波の状態を確認してもう一度試してください。';go('title')}},10000);
+  var hb0=setTimeout(function(){if(done||g!==CONNGEN)return;L('親機: 仲介サーバーの応答なし');safe(function(){p.destroy()});if(tries>0)makeHost(tries-1);else{S.busy=false;S.err='仲介サーバーに接続できませんでした。電波の状態を確認してもう一度試してください。';go('title')}},10000);
   p.on('open',function(){
+    if(g!==CONNGEN){safe(function(){p.destroy()});return}
     clearTimeout(hb0);
     L('親機: 仲介サーバーに登録 '+code);
     done=true;S.host=true;S.code=code;S.link='open';S.busy=false;S.err='';
@@ -1552,8 +1562,9 @@ function makeHost(tries){
     else if(S.dbgAuto==='surv')setTimeout(function(){dbgSurv()},300);
   });
   p.on('connection',hostIncoming);
-  p.on('disconnected',function(){S.link='down';schedule();if(!p.destroyed)safe(function(){p.reconnect()})});
+  p.on('disconnected',function(){if(g!==CONNGEN)return;S.link='down';schedule();if(!p.destroyed)safe(function(){p.reconnect()})});
   p.on('error',function(e){
+    if(g!==CONNGEN)return;
     var ty=e&&e.type;L('親機: エラー '+(ty||'?'));
     if(ty==='unavailable-id'&&tries>0&&!done){safe(function(){p.destroy()});makeHost(tries-1);return}
     if(!done){S.busy=false;S.err='部屋をつくれませんでした ('+(ty||'error')+')。もう一度試してください。';safe(function(){p.destroy()});go('title')}
@@ -1585,28 +1596,30 @@ function dbgSurv(){
   w.appendChild(f);w.appendChild(bar);document.body.appendChild(w);paintCtl();
 }
 function clientStart(code,att){
-  att=att||1;
+  att=att||1;if(att===1)CONNGEN++;var g=CONNGEN;
   S.busy=true;S.err='';paintJoin();
   var p=makePeer(null,att>=3);S.peer=p;
-  var bro=setTimeout(function(){if(!finished&&!p.open){L('仲介サーバーの応答なし(10秒)');fail('仲介サーバーに接続できませんでした。電波の状態を確認してもう一度試してください。',true)}},10000);
+  var bro=setTimeout(function(){if(g===CONNGEN&&!finished&&!p.open){L('仲介サーバーの応答なし(10秒)');fail('仲介サーバーに接続できませんでした。電波の状態を確認してもう一度試してください。',true)}},10000);
   var finished=false;L('生存者: 仲介サーバーに接続中'+(att>1?'(再試行'+att+'回目'+(att>=3?'・中継のみ':'')+')':''));
   var fail=function(msg,retry){
-    if(finished)return;finished=true;clearTimeout(tmo);clearTimeout(bro);
+    if(finished||g!==CONNGEN)return;finished=true;clearTimeout(tmo);clearTimeout(bro);
     safe(function(){p.destroy()});S.peer=null;S.ctl=null;S.str=null;
-    if(retry&&att<4){L('つながらないので自動でやり直します');setTimeout(function(){if(S.view!=='room'&&S.view!=='game')clientStart(code,att+1)},1200);return}
+    if(retry&&att<4){L('つながらないので自動でやり直します');setTimeout(function(){if(g===CONNGEN&&S.view!=='room'&&S.view!=='game')clientStart(code,att+1)},1200);return}
     S.busy=false;S.err=msg;S.link='off';go('join');
   };
   p.on('error',function(e){
+    if(g!==CONNGEN)return;
     var ty=e&&e.type;L('生存者: エラー '+(ty||'?'));
     if(finished&&S.view==='room'){S.link='down';schedule();return}
     fail(ty==='peer-unavailable'?'その番号の部屋が見つかりません。番号を確認してください。':'つなげませんでした ('+(ty||'error')+')。もう一度試してください。',true);
   });
   p.on('open',function(){
+    if(g!==CONNGEN){safe(function(){p.destroy()});return}
     clearTimeout(bro);
     L('生存者: 仲介サーバーに登録、部屋 '+code+' へ接続を依頼');
     var ctl=p.connect(PFX+code,{reliable:true,metadata:{k:'ctl'}});
     S.ctl=ctl;watch(ctl,'生存者ctl');
-    tmo=setTimeout(function(){fail('部屋から返事がありません。下の通信ログを確認してください。',true)},att>=3?30000:15000);
+    tmo=setTimeout(function(){if(g!==CONNGEN)return;fail('部屋から返事がありません。下の通信ログを確認してください。',true)},att>=3?30000:15000);
     ctl.on('open',function(){});
     ctl.on('data',function(d){
       if(!d)return;
@@ -1616,7 +1629,7 @@ function clientStart(code,att){
       if(d.t==='bye'){notify('親機(感染者)が部屋を閉じました','bad');leave();return}
       if(d.t==='full'){fail('この部屋は満員です。');return}
       if(d.t==='hi'){
-        if(finished)return;finished=true;clearTimeout(tmo);
+        if(finished||g!==CONNGEN)return;finished=true;clearTimeout(tmo);
         S.busy=false;S.host=false;S.code=code;S.slot=d.slot;S.link='open';S.ready=false;S.test=false;
         S.rtt=null;S.ema=null;resetMeters();S.ro=[{on:0},{on:0},{on:0}];
         L('生存者: 入室OK 席'+(d.slot+1));
@@ -1739,12 +1752,12 @@ setInterval(function(){
 setInterval(function(){if(S.view==='room'){paintRoster();paintNet()}paintLog();paintNotice()},500);
 window.addEventListener('pagehide',function(){if(S.host)broadcast({t:'bye'});else send(S.ctl,{t:'bye'});stopAll(false)});
 
-window.__shin={MVg:function(){return MV},hurtP:function(p,d,s){return hurtP(p,d,s)},doorPush:function(e,a,b,dt,c){return doorPush(e,a,b,dt,c)},drawMutant:function(c,o){return drawMutant(c,o)},meleeStrike:function(p,w){return meleeStrike(p,w)},drawSurvivor:function(c,o){return drawSurvivor(c,o)},showTD:function(d){return showTD(d)},endPick:function(){return endPick()},zHear:function(p,w){return zHear(p,w)},dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){return crateHit(c,d,p)},itemIcon:function(a,b){return itemIcon(a,b)},openBag:function(o){return openBag(o)},paintBag:function(){return paintBag()},V:function(){return V},S:S,startGame:startGame,clientMsg:clientMsg,hostMsg:hostMsg,mapClick:mapClick,nextRound:nextRound,endPrep:function(){if(G&&G.phase==='pick')endPick();return endPrep()},hostInput:function(i,d){return hostInput(i,d)},get CT(){return CT},simSpawn:function(u){return simSpawn(u)},clientState:function(d){return clientState(d)},simStep:function(){return simStep()},bfsFrom:function(x,y,t){return bfsFrom(x,y,t)},get MV(){return MV},get G(){return G},get V(){return V}};
+window.__shin={setV:function(v){V=v},pickHtml:function(){return pickHtml()},MVg:function(){return MV},hurtP:function(p,d,s){return hurtP(p,d,s)},doorPush:function(e,a,b,dt,c){return doorPush(e,a,b,dt,c)},drawMutant:function(c,o){return drawMutant(c,o)},meleeStrike:function(p,w){return meleeStrike(p,w)},drawSurvivor:function(c,o){return drawSurvivor(c,o)},showTD:function(d){return showTD(d)},endPick:function(){return endPick()},zHear:function(p,w){return zHear(p,w)},dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){return crateHit(c,d,p)},itemIcon:function(a,b){return itemIcon(a,b)},openBag:function(o){return openBag(o)},paintBag:function(){return paintBag()},V:function(){return V},S:S,startGame:startGame,clientMsg:clientMsg,hostMsg:hostMsg,mapClick:mapClick,nextRound:nextRound,endPrep:function(){if(G&&G.phase==='pick')endPick();return endPrep()},hostInput:function(i,d){return hostInput(i,d)},get CT(){return CT},simSpawn:function(u){return simSpawn(u)},clientState:function(d){return clientState(d)},simStep:function(){return simStep()},bfsFrom:function(x,y,t){return bfsFrom(x,y,t)},get MV(){return MV},get G(){return G},get V(){return V}};
 /* ================= ゲーム本編(研究施設) =================
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.63 · 2026-12-05 21:00';
+var BUILD='v0.65 · 2026-12-06 09:00';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -1754,17 +1767,18 @@ var EXIT_T=3;
 var CHAR0={hp:1,sta:1,me:1,spr:1,mel:1,heal:1,gen:1,cut:1};
 var CHARS=[
   {title:'臆病な',name:'ユウト',sex:'男',col:'#e8c27a',hp:1,sta:.7,me:.45,spr:.65,mel:1,heal:1,gen:1,cut:1,items:[['flashlight',1]],
-   tr:[[1,'懐中電灯を最初から持っている'],[1,'射撃の精度が高い'],[-1,'スタミナが少ない'],[-1,'メンタルがかなり少ない']]},
+   tr:[[1,'懐中電灯を最初から持っている'],[1,'射撃の精度が高い'],[-1,'スタミナが低い'],[-2,'メンタルがかなり低い']]},
   {title:'強靭な',name:'ゴウ',sex:'男',col:'#e5533d',hp:1.2,sta:1.2,me:1.2,spr:1,mel:1.2,heal:1,gen:1.8,cut:1.8,items:[],
-   tr:[[1,'体力が高い'],[1,'スタミナが高い'],[1,'メンタルが高い'],[1,'近接攻撃力が少し高い'],[-1,'機械が苦手: 発電機の修理と、鍵付きドアの鎖切りに時間がかかる(ドアを壊す速さは変わらない)']]},
+   tr:[[1,'体力が高い'],[1,'スタミナが高い'],[1,'メンタルが高い'],[1,'近接攻撃力が高い'],[-1,'機械が苦手: 発電機の修理と、鍵付きドアの鎖切りに時間がかかる(ドアを壊す速さは変わらない)']]},
   {title:'看護師の',name:'ミサキ',sex:'女',col:'#e58fd0',hp:.88,sta:1,me:1.15,spr:.85,mel:.85,heal:.8,gen:1,cut:1,items:[['bandage',2]],
-   tr:[[1,'包帯(低級)を2つ持っている'],[1,'回復に使う時間が少し短い'],[1,'射撃の精度が少し高い'],[1,'メンタルが少し高い'],[-1,'体力が少し低い'],[-1,'近接攻撃力が少し低い']]},
+   tr:[[1,'包帯(低級)を2つ持っている'],[1,'回復に使う時間が短い'],[1,'射撃の精度が高い'],[1,'メンタルが高い'],[-1,'体力が低い'],[-1,'近接攻撃力が低い']]},
   {title:'元軍人の',name:'ジン',sex:'男',col:'#8fa05a',hp:1.1,sta:1.1,me:1.1,spr:.4,mel:1.1,heal:1,gen:1,cut:1,items:[],allyMe:14,aimMe:2.2,healMe:5,
-   tr:[[1,'射撃の精度がかなり高い'],[1,'近接攻撃力が少し高い'],[1,'体力が少し高い'],[1,'スタミナが少し高い'],[1,'メンタルが少し高い'],[-1,'味方が攻撃を受けるとメンタルが大きく減る'],[-1,'銃を構えている間、メンタルが減り続ける'],[-1,'回復アイテムを使っている間、メンタルが大きく減る']]}
+   tr:[[2,'射撃の精度がかなり高い'],[1,'近接攻撃力が高い'],[1,'体力が高い'],[1,'スタミナが高い'],[1,'メンタルが高い'],[-1,'味方が攻撃を受けるとメンタルが大きく減る'],[-1,'銃を構えている間、メンタルが減り続ける'],[-1,'回復アイテムを使っている間、メンタルが大きく減る']]}
 ];
 var ICHARS=[
   {title:'飢えた',name:'ヴァルド',sex:'—',col:'#7ac24a',regen:1.2,tr:[[1,'コストの回復が速い(1.2倍)'],[0,'ほかは標準の感染者のままです'],[0,'ラウンド開始から60秒後、3ラウンドで一度だけ「主人」として自分で出撃できます']]}
 ];
+function trLi(t){var l=t[0],n=Math.min(2,Math.abs(l));if(!n)return '<li>'+esc(t[1])+'</li>';return '<li class="'+(l>0?'up':'dn')+'"><i class="ar">'+new Array(n+1).join(l>0?'▲':'▼')+'</i>'+esc(t[1])+'</li>'}
 function charName(c){return c.title+c.name}
 function pickState(){return {c:G.players.map(function(p){return p.ch}),o:G.players.map(function(p){return p.chOk?1:0}),in:G.players.map(function(p){return p.in?1:0}),h:G.hok?1:0}}
 function pickDone(){var all=true,any=false;G.players.forEach(function(p){if(p.in){any=true;if(!p.chOk)all=false}});return any&&all&&G.hok}
@@ -1835,7 +1849,7 @@ function pickHtml(){
   var h='<span class="eyebrow">CHARACTER</span><h2>キャラを選ぶ</h2><p class="note">残り '+mmss(V.rem)+'。3人が決めたら準備時間に進みます。キャラが同じでもかまいません。</p><div class="pcs">';
   CHARS.forEach(function(c,i){
     h+='<button class="pcc'+(mc===i?' on':'')+'" data-act="pickc" data-v="'+i+'" style="--cc:'+c.col+'"><b class="pcn"><small>'+esc(c.title)+'</small>'+esc(c.name)+'<i>'+c.sex+'</i></b><ul>'+
-      c.tr.map(function(t){return '<li class="'+(t[0]>0?'up':'dn')+'">'+esc(t[1])+'</li>'}).join('')+'</ul></button>';
+      c.tr.map(trLi).join('')+'</ul></button>';
   });
   h+='</div><div class="pst">';
   for(var i=0;i<3;i++)if(ps.in[i])h+='<span class="chip'+(ps.o[i]?' good':'')+'">'+(i+1)+'P '+(ps.c[i]>=0?esc(charName(CHARS[ps.c[i]])):'選択中')+(ps.o[i]?' ✓':'')+'</span>';
@@ -1846,7 +1860,7 @@ function paintHostPick(){
   var m=$('#main');if(!m)return;
   var ps=pickState(),h='<div class="gm"><section class="panel" style="--pc:var(--inf)"><span class="eyebrow">CHARACTER</span><h2>感染者のキャラを選ぶ</h2><p class="note">残り '+mmss(G.rem)+'。生存者が選び終えると、準備時間に進みます。</p><div class="pcs">';
   ICHARS.forEach(function(c,i){
-    h+='<button class="pcc'+(G.hch===i?' on':'')+'" data-act="hpickc" data-v="'+i+'" style="--cc:'+c.col+'"><b class="pcn"><small>'+esc(c.title)+'</small>'+esc(c.name)+'</b><ul>'+c.tr.map(function(t){return '<li>'+esc(t[1])+'</li>'}).join('')+'</ul></button>';
+    h+='<button class="pcc'+(G.hch===i?' on':'')+'" data-act="hpickc" data-v="'+i+'" style="--cc:'+c.col+'"><b class="pcn"><small>'+esc(c.title)+'</small>'+esc(c.name)+'</b><ul>'+c.tr.map(trLi).join('')+'</ul></button>';
   });
   h+='</div><div class="pst">';
   for(var i=0;i<3;i++)if(ps.in[i])h+='<span class="chip'+(ps.o[i]?' good':'')+'">'+(i+1)+'P '+(ps.c[i]>=0?esc(charName(CHARS[ps.c[i]])):'選択中')+(ps.o[i]?' ✓':'')+'</span>';
@@ -2416,7 +2430,7 @@ function crateHit(c,dmg,p){
   c.hp-=dmg;if(c.hp>0)return;
   var s=G.sim,i=s.crates.indexOf(c);if(i>=0)s.crates.splice(i,1);
   s.fx.push(['c',r2(c.x),r2(c.y)]);
-  if(c.k==='cash'){var pl=G.players[p.i];pl.money+=c.cash;sendMe(p.i);notifyAll((p.i+1)+'Pが箱から '+c.cash+' を見つけた(次のラウンドの資金)','good')}
+  if(c.k==='cash'){var pl=G.players[p.i];pl.money+=c.cash;sendMe(p.i);notifyAll((p.i+1)+'P 資金 +'+c.cash,'good')}
   else{s.loot.push({uid:uidN++,id:c.id,n:c.n,x:c.x,y:c.y});say(p,'箱が壊れた: '+BYID[c.id].name)}
 }
 function crateRay(p,dx,dy,end,dmg){
