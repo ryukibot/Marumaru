@@ -148,6 +148,20 @@ button[disabled]{cursor:default}
 .cvwrap{overflow:auto;border:1px solid var(--line);background:#0d1213;max-width:100%}
 .cvwrap canvas{display:block;margin:0 auto;touch-action:manipulation}
 .pv{min-width:0}
+.catov{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:12px}
+.catbox{position:relative;width:min(980px,100%);height:min(760px,100%);background:#12181b;border:2px solid #3a464c;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+.cathd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #3a464c;font-size:18px}
+.catbody{flex:1;overflow:auto;padding:6px 14px 80px;-webkit-overflow-scrolling:touch}
+.catbody h3{margin:16px 0 8px;font-size:14px;color:#9fb0b8;letter-spacing:.1em}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.cattile{background:#1b2428;border:1px solid #33414a;border-radius:8px;padding:8px 4px;color:#e7e2d3;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;cursor:pointer}
+.cattile img{width:84px;height:64px;object-fit:contain}.cattile span{font-size:12px;text-align:center;line-height:1.25}
+.catdet{position:absolute;left:0;right:0;bottom:0;background:#1e2a30;border-top:2px solid #6aa0b8;padding:12px 14px 16px;max-height:55%;overflow:auto}
+.cd-top{display:flex;align-items:center;gap:12px}.cd-top img{width:110px;height:84px;object-fit:contain;background:#12181b;border-radius:8px}
+.cd-top>div{flex:1}.cd-top b{font-size:20px;display:block}.cd-top small{color:#9fb0b8}
+.cd-st{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:10px 0}
+.cd-st div{background:#12181b;border-radius:6px;padding:6px 8px;display:flex;justify-content:space-between;gap:8px;font-size:13px}.cd-st span{color:#9fb0b8}
+.pvw::before{content:"";position:absolute;inset:0;background:#fff;opacity:var(--bl,0);pointer-events:none;z-index:6}
 .pvw.dwn::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 90px 30px rgba(220,30,40,.6);animation:dwp .9s ease-in-out infinite alternate}@keyframes dwp{from{opacity:.45}to{opacity:1}}
 .pvw{position:relative;height:min(76vh,760px);min-height:340px;background:#05080a;border:1px solid var(--line);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .pvw canvas{position:absolute;left:0;top:0;display:block}
@@ -335,7 +349,7 @@ body.mc .mapbox .hand{display:none}
 <script>
 (function(){
 /* 協力ゲームの研究施設マップ生成を、そのまま取り出したもの(階数は3階に固定) */
-var CATALOG=[{"id":"bulldog","name":"ブルドッグ","cat":"sub","kind":"リボルバー","w":1.2,"dmg":70,"rof":90,"range":25,"acc":80,"mag":6,"stack":1,"size":[2,2]},{"id":"knife","name":"ナイフ","cat":"melee","kind":"近接","w":0.3,"dmg":25,"rof":150,"range":2,"acc":95,"mag":0,"stack":1,"size":[1,2]},{"id":"stunbaton","name":"電撃バトン","cat":"melee","kind":"近接","w":1,"dmg":18,"rof":100,"range":2,"acc":90,"mag":0,"stack":1,"size":[3,1]},{"id":"bat","name":"バット","cat":"melee","kind":"近接","w":0.9,"dmg":22,"rof":110,"range":2.1,"acc":90,"mag":0,"stack":1,"size":[3,1]},{"id":"handaxe","name":"ハンドアクス","cat":"melee","kind":"近接","w":1.1,"dmg":42,"rof":80,"range":2.2,"acc":85,"mag":0,"stack":1,"size":[3,2]},{"id":"sledge","name":"スレッジハンマー","cat":"melee","kind":"近接(両手)","w":4.5,"dmg":88,"rof":40,"range":2.7,"acc":70,"mag":0,"stack":1,"size":[3,2]},{"id":"fabric","name":"布地","cat":"material","kind":"素材","w":0.05,"note":"ヘルメット・防具・バッグを分解して手に入る、衣類専用の素材。","stack":99,"size":[1,1]},{"id":"parts","name":"部品","cat":"material","kind":"素材","w":0.05,"note":"武器を分解して手に入る素材。","stack":99,"size":[1,1]},{"id":"ammo357","name":"リボルバー弾","cat":"ammo","kind":"弾薬","w":0.03,"note":"ブルドッグ用の弾。一発の威力と押し返す力が大きい。同じ弾は重ねて持てる。","stack":30,"size":[1,1]},{"id":"ammo556","name":"ライフル弾","cat":"ammo","kind":"弾薬","w":0.02,"note":"ブロンコ・バイソン・ハンター用の弾。","stack":60,"size":[1,1]},{"id":"ammo12","name":"散弾","cat":"ammo","kind":"弾薬","w":0.04,"note":"ジャッカル・ブリーチャー用の弾。近いほど威力が高い。","stack":24,"size":[1,1]},{"id":"ammo9","name":"拳銃弾","cat":"ammo","kind":"弾薬","w":0.01,"note":"スパロー・ホーネット用の弾。","stack":60,"size":[1,1]},{"id":"objective","name":"目標物資","cat":"tool","kind":"作戦専用","w":0.8,"note":"作戦の目標。マップの奥に置かれている。これを持って脱出口から出ないと作戦成功にならない。作戦が終わると消える。","stack":1,"missionOnly":true,"size":[2,1]},{"id":"key1","name":"カードキー Lv1","cat":"tool","kind":"作戦専用","w":0.02,"note":"作戦中しか使えない。Lv1以下の電子ロックの扉を開ける。作戦が終わると消える。","stack":1,"keyLv":1,"missionOnly":true,"size":[1,1]},{"id":"key2","name":"カードキー Lv2","cat":"tool","kind":"作戦専用","w":0.02,"note":"作戦中しか使えない。Lv2以下の電子ロックの扉を開ける。作戦が終わると消える。","stack":1,"keyLv":2,"missionOnly":true,"size":[1,1]},{"id":"key3","name":"カードキー Lv3","cat":"tool","kind":"作戦専用","w":0.02,"note":"作戦中しか使えない。Lv3以下の電子ロックの扉を開ける。作戦が終わると消える。","stack":1,"keyLv":3,"missionOnly":true,"size":[1,1]},{"id":"helmet1","name":"軽量ヘルメット","cat":"head","kind":"ヘルメット","w":0.9,"armor":6,"note":"軽くて動きやすい。","stack":1,"size":[2,2]},{"id":"helmet2","name":"戦闘ヘルメット","cat":"head","kind":"ヘルメット","w":1.4,"armor":10,"note":"軍用の硬いヘルメット。","stack":1,"size":[2,2]},{"id":"nvg1","name":"暗視ゴーグル 単眼 Lv1","cat":"head","kind":"暗視装置","w":0.5,"armor":2,"note":"停電中、周囲約4.5マスが見える(全方向)。レンズは片目だけ。防御は低い。","stack":1,"nv":4.5,"size":[2,1]},{"id":"nvg2","name":"暗視ゴーグル 双眼 Lv2","cat":"head","kind":"暗視装置","w":0.8,"armor":3,"note":"停電中、周囲約6マスが見える(全方向)。両目のレンズで、単眼より見通しが利く。","stack":1,"nv":6,"size":[2,1]},{"id":"nvg3","name":"暗視ゴーグル 複眼 Lv3","cat":"head","kind":"暗視装置","w":1.1,"armor":4,"note":"停電中、周囲約8.5マスまで見渡せる(全方向)。複数のレンズを重ねた、軍の最新型。","stack":1,"nv":8.5,"size":[2,1]},{"id":"weldmask","name":"溶接マスク","cat":"head","kind":"ヘルメット","w":1.6,"armor":12,"note":"火花と閃光を防ぐ厚いマスク。防御が高く、閃光手榴弾のまぶしさも防ぐ。代わりに視界が少し狭くなる。","stack":1,"size":[2,2]},{"id":"gasmask","name":"ガスマスク","cat":"head","kind":"ヘルメット","w":0.9,"armor":4,"note":"ガスや煙(パイプ・ガス手榴弾・ガス漏れ)から身を守る。吸う毒を大きく減らす。防御は低い。","stack":1,"gasRes":0.75,"size":[2,2]},{"id":"helmet3","name":"重装ヘルメット","cat":"head","kind":"ヘルメット","w":2,"armor":14,"note":"顔まで覆う重装の兜。重い。","stack":1,"size":[2,2]},{"id":"vest1","name":"防刃ベスト","cat":"body","kind":"ボディアーマー","w":2.6,"armor":10,"note":"薄手のベスト。","stack":1,"size":[2,2]},{"id":"hazmat","name":"防護服","cat":"body","kind":"ボディアーマー","w":2.8,"armor":10,"note":"ガスと煙を半分に減らす耐化学の服。ガスマスクと重ねると、ほぼ無害になる。重い。","stack":1,"gasRes":0.5,"size":[2,3]},{"id":"vest2","name":"防弾ベスト","cat":"body","kind":"ボディアーマー","w":4.6,"armor":18,"note":"軍用の防弾ベスト。","stack":1,"size":[2,3]},{"id":"vest3","name":"重装アーマー","cat":"body","kind":"ボディアーマー","w":7.4,"armor":26,"note":"プレート入りの重装アーマー。かなり重い。","stack":1,"size":[3,3]},{"id":"flashlight","name":"懐中電灯","cat":"tool","kind":"道具","w":0.3,"note":"持ち物に入れておくと、停電中でも構えた向きだけは遠くまで見える。","stack":1,"size":[1,2]},{"id":"medkit","name":"医療キット","cat":"gadget","kind":"回復","w":0.9,"note":"使うと体力を60回復する。","stack":3,"size":[2,1]},{"id":"stim","name":"即時回復薬","cat":"gadget","kind":"回復","w":0.4,"note":"使うとほぼ一瞬で体力を45回復する。動揺していても遅くならない。代わりに、メンタルの最大値が少し減る(休んでも戻らない)。メンタルの最大値が下がりきっていると使えない。","stack":3,"size":[1,1]},{"id":"tranq","name":"精神安定剤","cat":"gadget","kind":"回復","w":0.3,"note":"飲むと時間をかけて、減ってしまったメンタルの最大値を35%分回復する。動揺していても時間は変わらない。研究施設でしか見つからない。体力は回復しない。使用中は動きが鈍る。","stack":3,"size":[1,1]},{"id":"toolbox","name":"工具箱","cat":"tool","kind":"道具","w":1.5,"note":"持っているだけで使える(支給品には入れられない)。鍵つきの扉(カードキーではないもの)に体を押し当てると、ボルトカッターで鎖を切って、普通の扉のように壊して通れる。何度でも使える。","stack":1,"size":[2,1]},{"id":"ration","name":"保存食","cat":"gadget","kind":"回復","w":0.3,"note":"食べると、減ってしまったメンタル(今の値)を少し回復する。メンタルの上限は戻らない。地下シェルターで見つかる。","stack":4,"size":[1,1]},{"id":"bandage2","name":"包帯(上級)","cat":"gadget","kind":"回復","w":0.15,"note":"使うと体力を40回復する。低級の包帯より効きが良く、医療キットよりは早く済む。病院で見つかる。","stack":4,"size":[1,1]},{"id":"bandage","name":"包帯(低級)","cat":"gadget","kind":"回復","w":0.1,"note":"使うと体力を25回復する。出撃中、使うボタンで使える。","stack":5,"size":[1,1]},{"id":"revive","name":"蘇生キット","cat":"gadget","kind":"蘇生","w":1,"note":"倒れた時に使うと、自己蘇生して作戦を続けられる(倒れている間、射撃ボタンの位置に出る「自己蘇生」から)。全滅しても、持っていれば自己蘇生か自決かを選べる。作戦中のみ。","stack":2,"noSlot":true,"size":[2,1]},{"id":"frag","name":"破片手榴弾","cat":"gadget","kind":"攻撃","w":1.2,"note":"長押しの持替ホイールで構え、射撃ボタンをドラッグして離すと投げる。壁で跳ね返り、ドアの向こう側へ抜ける。ドアが壊れるのは爆発した時だけ。爆風は味方にも当たる。","stack":4,"size":[1,1]},{"id":"flare","name":"信号弾","cat":"gadget","kind":"妨害","w":0.4,"note":"長押しの持替ホイールで構え、射撃ボタンで撃つ。当たった所が赤く光り、周りのゾンビを怯ませて火のスリップダメージを与える。煙(ガス)の中に撃ち込むと、引火して範囲・ダメージ・怯みが大きくなる。撃つと、着弾点の方角が味方に伝わる。味方には当たらない。","stack":4,"size":[1,1]},{"id":"flash","name":"閃光手榴弾","cat":"gadget","kind":"妨害","w":0.9,"note":"投げた先で炸裂し、敵に中程度のダメージと長い怯みを与える。近くの味方もまぶしい。投げ方は手榴弾と同じ。","stack":4,"size":[1,1]},{"id":"gasg","name":"ガス手榴弾","cat":"gadget","kind":"妨害","w":1,"note":"研究施設でしか見つからない。投げた先でガスの煙を噴き出し、ゾンビにダメージを与え、変異種の死亡爆発を消し、敵も味方も視界を遮る。煙の中に入ったゾンビと、煙に入った相手を追っていたゾンビは見失う。投げ方は手榴弾と同じ。","stack":4,"size":[1,1]},{"id":"ammobox","name":"弾薬箱","cat":"gadget","kind":"補給","w":1.6,"note":"使うと足元に設置する。近くで装填すると、自分の弾を使わずに装填できる(8回で消滅)。持ち物の「付近」から拾い直せる。","stack":1,"size":[2,2]},{"id":"hunter","name":"ハンター","cat":"main","kind":"猟銃","w":3.4,"dmg":40,"rof":110,"range":55,"acc":84,"mag":5,"stack":1,"size":[3,2]},{"id":"bison","name":"バイソン","cat":"main","kind":"突撃銃","w":4.2,"dmg":52,"rof":380,"range":50,"acc":76,"mag":24,"stack":1,"size":[3,2]},{"id":"bronco","name":"ブロンコ","cat":"main","kind":"突撃銃","w":3.6,"dmg":34,"rof":600,"range":45,"acc":74,"mag":30,"stack":1,"size":[3,2]},{"id":"sparrow","name":"スパロー","cat":"sub","kind":"拳銃","w":0.9,"dmg":24,"rof":330,"range":15,"acc":68,"mag":15,"stack":1,"size":[2,2]},{"id":"jackal","name":"ジャッカル","cat":"sub","kind":"散弾銃","w":1.7,"dmg":16,"rof":75,"range":8,"acc":55,"mag":2,"stack":1,"size":[3,2]},{"id":"bag1","name":"ウエストポーチ","cat":"bag","kind":"バッグ","w":0.3,"note":"腰に付ける小さなポーチ。軽くて、少しだけ入る。","stack":1,"size":[2,1],"rows":1,"cap":0,"stam":0.03},{"id":"bag2","name":"ランニングパック","cat":"bag","kind":"バッグ","w":0.6,"note":"体に密着する軽量パック。入る量は少ないが、スタミナ消費をかなり抑える。","stack":1,"size":[2,2],"rows":1,"cap":0,"stam":0.12},{"id":"bag3","name":"デイパック","cat":"bag","kind":"バッグ","w":1,"note":"ふつうの背負いかばん。バランスよく入り、疲れにくい。","stack":1,"size":[2,2],"rows":2,"cap":0,"stam":0.06},{"id":"bag4","name":"戦術バックパック","cat":"bag","kind":"バッグ","w":1.8,"note":"軍用の大型パック。たくさん入り、重さを支えて持てる重量も増える。","stack":1,"size":[3,2],"rows":3,"cap":3,"stam":0.08},{"id":"breacher","name":"ブリーチャー","cat":"main","kind":"散弾銃","w":3.4,"dmg":22,"rof":95,"range":10,"acc":60,"mag":8,"stack":1,"size":[3,2]},{"id":"hornet","name":"ホーネット","cat":"sub","kind":"機関拳銃","w":1.4,"dmg":18,"rof":720,"range":13,"acc":58,"mag":20,"stack":1,"size":[3,2]}];
+var CATALOG=[{"id":"bulldog","name":"ブルドッグ","cat":"sub","kind":"リボルバー","w":1.2,"dmg":70,"rof":90,"range":25,"acc":80,"mag":6,"stack":1,"size":[2,2]},{"id":"knife","name":"ナイフ","cat":"melee","kind":"近接","w":0.3,"dmg":25,"rof":150,"range":2,"acc":95,"mag":0,"stack":1,"size":[1,2]},{"id":"stunbaton","name":"電撃バトン","cat":"melee","kind":"近接","w":1,"dmg":18,"rof":100,"range":2,"acc":90,"mag":0,"stack":1,"size":[3,1]},{"id":"bat","name":"バット","cat":"melee","kind":"近接","w":0.9,"dmg":22,"rof":110,"range":2.1,"acc":90,"mag":0,"stack":1,"size":[3,1]},{"id":"handaxe","name":"ハンドアクス","cat":"melee","kind":"近接","w":1.1,"dmg":42,"rof":80,"range":2.2,"acc":85,"mag":0,"stack":1,"size":[3,2]},{"id":"sledge","name":"スレッジハンマー","cat":"melee","kind":"近接(両手)","w":4.5,"dmg":88,"rof":40,"range":2.7,"acc":70,"mag":0,"stack":1,"size":[3,2]},{"id":"ammo357","name":"リボルバー弾","cat":"ammo","kind":"弾薬","w":0.03,"note":"ブルドッグ用の弾。一発の威力と押し返す力が大きい。同じ弾は重ねて持てる。","stack":30,"size":[1,1]},{"id":"ammo556","name":"ライフル弾","cat":"ammo","kind":"弾薬","w":0.02,"note":"ブロンコ・バイソン・ハンター用の弾。","stack":60,"size":[1,1]},{"id":"ammo12","name":"散弾","cat":"ammo","kind":"弾薬","w":0.04,"note":"ジャッカル・ブリーチャー用の弾。近いほど威力が高い。","stack":24,"size":[1,1]},{"id":"ammo9","name":"拳銃弾","cat":"ammo","kind":"弾薬","w":0.01,"note":"スパロー・ホーネット用の弾。","stack":60,"size":[1,1]},{"id":"objective","name":"目標物資","cat":"tool","kind":"作戦専用","w":0.8,"note":"作戦の目標。マップの奥に置かれている。これを持って脱出口から出ないと作戦成功にならない。作戦が終わると消える。","stack":1,"missionOnly":true,"size":[2,1]},{"id":"key1","name":"カードキー Lv1","cat":"tool","kind":"作戦専用","w":0.02,"note":"作戦中しか使えない。Lv1以下の電子ロックの扉を開ける。作戦が終わると消える。","stack":1,"keyLv":1,"missionOnly":true,"size":[1,1]},{"id":"key2","name":"カードキー Lv2","cat":"tool","kind":"作戦専用","w":0.02,"note":"作戦中しか使えない。Lv2以下の電子ロックの扉を開ける。作戦が終わると消える。","stack":1,"keyLv":2,"missionOnly":true,"size":[1,1]},{"id":"key3","name":"カードキー Lv3","cat":"tool","kind":"作戦専用","w":0.02,"note":"作戦中しか使えない。Lv3以下の電子ロックの扉を開ける。作戦が終わると消える。","stack":1,"keyLv":3,"missionOnly":true,"size":[1,1]},{"id":"helmet1","name":"軽量ヘルメット","cat":"head","kind":"ヘルメット","w":0.9,"armor":6,"note":"軽くて動きやすい。","stack":1,"size":[2,2]},{"id":"helmet2","name":"戦闘ヘルメット","cat":"head","kind":"ヘルメット","w":1.4,"armor":10,"note":"軍用の硬いヘルメット。","stack":1,"size":[2,2]},{"id":"nvg1","name":"暗視ゴーグル 単眼 Lv1","cat":"head","kind":"暗視装置","w":0.5,"armor":2,"note":"停電中、周囲約4.5マスが見える(全方向)。レンズは片目だけ。防御は低い。","stack":1,"nv":4.5,"size":[2,1]},{"id":"nvg2","name":"暗視ゴーグル 双眼 Lv2","cat":"head","kind":"暗視装置","w":0.8,"armor":3,"note":"停電中、周囲約6マスが見える(全方向)。両目のレンズで、単眼より見通しが利く。","stack":1,"nv":6,"size":[2,1]},{"id":"nvg3","name":"暗視ゴーグル 複眼 Lv3","cat":"head","kind":"暗視装置","w":1.1,"armor":4,"note":"停電中、周囲約8.5マスまで見渡せる(全方向)。複数のレンズを重ねた、軍の最新型。","stack":1,"nv":8.5,"size":[2,1]},{"id":"weldmask","name":"溶接マスク","cat":"head","kind":"ヘルメット","w":1.6,"armor":12,"note":"火花と閃光を防ぐ厚いマスク。防御が高く、閃光手榴弾のまぶしさも防ぐ。代わりに視界が少し狭くなる。","stack":1,"size":[2,2]},{"id":"gasmask","name":"ガスマスク","cat":"head","kind":"ヘルメット","w":0.9,"armor":4,"note":"ガスや煙(パイプ・ガス手榴弾・ガス漏れ)から身を守る。吸う毒を大きく減らす。防御は低い。","stack":1,"gasRes":0.75,"size":[2,2]},{"id":"helmet3","name":"重装ヘルメット","cat":"head","kind":"ヘルメット","w":2,"armor":14,"note":"顔まで覆う重装の兜。重い。","stack":1,"size":[2,2]},{"id":"vest1","name":"防刃ベスト","cat":"body","kind":"ボディアーマー","w":2.6,"armor":10,"note":"薄手のベスト。","stack":1,"size":[2,2]},{"id":"hazmat","name":"防護服","cat":"body","kind":"ボディアーマー","w":2.8,"armor":10,"note":"ガスと煙を半分に減らす耐化学の服。ガスマスクと重ねると、ほぼ無害になる。重い。","stack":1,"gasRes":0.5,"size":[2,3]},{"id":"vest2","name":"防弾ベスト","cat":"body","kind":"ボディアーマー","w":4.6,"armor":18,"note":"軍用の防弾ベスト。","stack":1,"size":[2,3]},{"id":"vest3","name":"重装アーマー","cat":"body","kind":"ボディアーマー","w":7.4,"armor":26,"note":"プレート入りの重装アーマー。かなり重い。","stack":1,"size":[3,3]},{"id":"flashlight","name":"懐中電灯","cat":"tool","kind":"道具","w":0.3,"note":"持ち物に入れておくと、停電中でも構えた向きだけは遠くまで見える。","stack":1,"size":[1,2]},{"id":"medkit","name":"医療キット","cat":"gadget","kind":"回復","w":0.9,"note":"使うと体力を60回復する。","stack":3,"size":[2,1]},{"id":"stim","name":"即時回復薬","cat":"gadget","kind":"回復","w":0.4,"note":"使うとほぼ一瞬で体力を45回復する。動揺していても遅くならない。代わりに、メンタルの最大値が少し減る(休んでも戻らない)。メンタルの最大値が下がりきっていると使えない。","stack":3,"size":[1,1]},{"id":"tranq","name":"精神安定剤","cat":"gadget","kind":"回復","w":0.3,"note":"飲むと時間をかけて、減ってしまったメンタルの最大値を35%分回復する。動揺していても時間は変わらない。研究施設でしか見つからない。体力は回復しない。使用中は動きが鈍る。","stack":3,"size":[1,1]},{"id":"toolbox","name":"工具箱","cat":"tool","kind":"道具","w":1.5,"note":"持っているだけで使える(支給品には入れられない)。鍵つきの扉(カードキーではないもの)に体を押し当てると、ボルトカッターで鎖を切って、普通の扉のように壊して通れる。何度でも使える。","stack":1,"size":[2,1]},{"id":"ration","name":"保存食","cat":"gadget","kind":"回復","w":0.3,"note":"食べると、減ってしまったメンタル(今の値)を少し回復する。メンタルの上限は戻らない。地下シェルターで見つかる。","stack":4,"size":[1,1]},{"id":"bandage2","name":"包帯(上級)","cat":"gadget","kind":"回復","w":0.15,"note":"使うと体力を40回復する。低級の包帯より効きが良く、医療キットよりは早く済む。病院で見つかる。","stack":4,"size":[1,1]},{"id":"bandage","name":"包帯(低級)","cat":"gadget","kind":"回復","w":0.1,"note":"使うと体力を25回復する。出撃中、使うボタンで使える。","stack":5,"size":[1,1]},{"id":"revive","name":"蘇生キット","cat":"gadget","kind":"蘇生","w":1,"note":"倒れた時に使うと、自己蘇生して作戦を続けられる(倒れている間、射撃ボタンの位置に出る「自己蘇生」から)。全滅しても、持っていれば自己蘇生か自決かを選べる。作戦中のみ。","stack":2,"noSlot":true,"size":[2,1]},{"id":"frag","name":"破片手榴弾","cat":"gadget","kind":"攻撃","w":1.2,"note":"長押しの持替ホイールで構え、射撃ボタンをドラッグして離すと投げる。壁で跳ね返り、ドアの向こう側へ抜ける。ドアが壊れるのは爆発した時だけ。爆風は味方にも当たる。","stack":4,"size":[1,1]},{"id":"flare","name":"信号弾","cat":"gadget","kind":"妨害","w":0.4,"note":"長押しの持替ホイールで構え、射撃ボタンで撃つ。当たった所が赤く光り、周りのゾンビを怯ませて火のスリップダメージを与える。煙(ガス)の中に撃ち込むと、引火して範囲・ダメージ・怯みが大きくなる。撃つと、着弾点の方角が味方に伝わる。味方には当たらない。","stack":4,"size":[1,1]},{"id":"flash","name":"閃光手榴弾","cat":"gadget","kind":"妨害","w":0.9,"note":"投げた先で炸裂し、敵に中程度のダメージと長い怯みを与える。近くの味方もまぶしい。投げ方は手榴弾と同じ。","stack":4,"size":[1,1]},{"id":"gasg","name":"ガス手榴弾","cat":"gadget","kind":"妨害","w":1,"note":"研究施設でしか見つからない。投げた先でガスの煙を噴き出し、ゾンビにダメージを与え、変異種の死亡爆発を消し、敵も味方も視界を遮る。煙の中に入ったゾンビと、煙に入った相手を追っていたゾンビは見失う。投げ方は手榴弾と同じ。","stack":4,"size":[1,1]},{"id":"ammobox","name":"弾薬箱","cat":"gadget","kind":"補給","w":1.6,"note":"使うと足元に設置する。近くで装填すると、自分の弾を使わずに装填できる(8回で消滅)。持ち物の「付近」から拾い直せる。","stack":1,"size":[2,2]},{"id":"hunter","name":"ハンター","cat":"main","kind":"猟銃","w":3.4,"dmg":40,"rof":110,"range":55,"acc":84,"mag":5,"stack":1,"size":[3,2]},{"id":"bison","name":"バイソン","cat":"main","kind":"突撃銃","w":4.2,"dmg":52,"rof":380,"range":50,"acc":76,"mag":24,"stack":1,"size":[3,2]},{"id":"bronco","name":"ブロンコ","cat":"main","kind":"突撃銃","w":3.6,"dmg":34,"rof":600,"range":45,"acc":74,"mag":30,"stack":1,"size":[3,2]},{"id":"sparrow","name":"スパロー","cat":"sub","kind":"拳銃","w":0.9,"dmg":24,"rof":330,"range":15,"acc":68,"mag":15,"stack":1,"size":[2,2]},{"id":"jackal","name":"ジャッカル","cat":"sub","kind":"散弾銃","w":1.7,"dmg":16,"rof":75,"range":8,"acc":55,"mag":2,"stack":1,"size":[3,2]},{"id":"bag1","name":"ウエストポーチ","cat":"bag","kind":"バッグ","w":0.3,"note":"腰に付ける小さなポーチ。軽くて、少しだけ入る。","stack":1,"size":[2,1],"rows":1,"cap":0,"stam":0.03},{"id":"bag2","name":"ランニングパック","cat":"bag","kind":"バッグ","w":0.6,"note":"体に密着する軽量パック。入る量は少ないが、スタミナ消費をかなり抑える。","stack":1,"size":[2,2],"rows":1,"cap":0,"stam":0.12},{"id":"bag3","name":"デイパック","cat":"bag","kind":"バッグ","w":1,"note":"ふつうの背負いかばん。バランスよく入り、疲れにくい。","stack":1,"size":[2,2],"rows":2,"cap":0,"stam":0.06},{"id":"bag4","name":"戦術バックパック","cat":"bag","kind":"バッグ","w":1.8,"note":"軍用の大型パック。たくさん入り、重さを支えて持てる重量も増える。","stack":1,"size":[3,2],"rows":3,"cap":3,"stam":0.08},{"id":"breacher","name":"ブリーチャー","cat":"main","kind":"散弾銃","w":3.4,"dmg":22,"rof":95,"range":10,"acc":60,"mag":8,"stack":1,"size":[3,2]},{"id":"hornet","name":"ホーネット","cat":"sub","kind":"機関拳銃","w":1.4,"dmg":18,"rof":720,"range":13,"acc":58,"mag":20,"stack":1,"size":[3,2]}];
 const floorCount=()=>3;
 const DIRS4=[[1,0],[-1,0],[0,1],[0,-1]];
 const rollVariant=(id)=>id;
@@ -353,7 +367,6 @@ const GEN={
     locks:[0,1,1,2,2,3],
     loot:[
       {id:'bandage',n:[1,2],w:30},
-      {id:'fabric',n:[3,8],w:12},
       {id:'ammo9',n:[6,14],w:25},
       {id:'ammo357',n:[6,12],w:14},
       {id:'ammo556',n:[10,24],w:12},
@@ -395,7 +408,6 @@ const GEN={
       {id:'ammo556',n:[15,30],w:22},
       {id:'ammo12',n:[4,8],w:12},
       {id:'bandage',n:[1,3],w:14},
-      {id:'fabric',n:[3,8],w:7},
       {id:'medkit',n:[1,1],w:7,minDiff:2},
       {id:'stim',n:[1,1],w:2.5,minDiff:3,max:2},
       {id:'sparrow',n:[1,1],w:8,max:1},
@@ -453,7 +465,6 @@ const GEN={
     loot:[
       {id:'bandage',n:[1,3],w:34},
       {id:'bandage2',n:[1,2],w:5},
-      {id:'fabric',n:[3,8],w:12},
       {id:'medkit',n:[1,1],w:8,minDiff:2},
       {id:'medkit',n:[1,2],w:8,minDiff:4},
       {id:'stim',n:[1,2],w:4,minDiff:2,max:3},
@@ -500,7 +511,7 @@ GEN.lab={...GEN.base,
     {id:'bandage',n:[1,3],w:10},{id:'medkit',n:[1,1],w:9},{id:'revive',n:[1,1],w:5,minDiff:2,max:3},
     {id:'stim',n:[1,1],w:3,minDiff:2,max:2},{id:'tranq',n:[1,1],w:1.6,max:1},
     {id:'flash',n:[1,2],w:7,minDiff:2},{id:'frag',n:[1,2],w:6,minDiff:2},{id:'gasg',n:[1,2],w:3.5,max:3},
-    {id:'parts',n:[2,6],w:10},{id:'fabric',n:[3,8],w:6},{id:'flashlight',n:[1,1],w:5,max:1},
+    {id:'flashlight',n:[1,1],w:5,max:1},
     {id:'nvg1',n:[1,1],w:1.5,max:1},{id:'nvg2',n:[1,1],w:1,minDiff:3,max:1},{id:'nvg3',n:[1,1],w:1,minDiff:4,max:1},
     {id:'helmet2',n:[1,1],w:3,minDiff:2,max:1},{id:'vest2',n:[1,1],w:3,minDiff:3,max:1},
     {id:'bag2',n:[1,1],w:1.5,max:1},{id:'bag3',n:[1,1],w:1.5,minDiff:2,max:1},
@@ -509,7 +520,6 @@ GEN.lab={...GEN.base,
   vault:[
     {id:'medkit',n:[1,2],w:10},{id:'revive',w:8,max:2},{id:'tranq',w:1.5,max:1},
     {id:'ammo556',n:[20,36],w:10},{id:'ammo357',n:[10,16],w:6},{id:'ammo12',n:[6,10],w:6},
-    {id:'parts',n:[4,10],w:10},{id:'fabric',n:[6,12],w:10},
     {id:'nvg1',w:3,max:1},{id:'nvg2',w:3,lv:2,max:1},{id:'nvg3',w:3,lv:3,max:1},
     {id:'helmet3',w:5,lv:3,max:1},{id:'vest3',w:5,lv:3,max:1},{id:'bag4',w:5,lv:2,max:1},
     {id:'hunter',w:3,max:1},{id:'breacher',w:3,lv:2,max:1},{id:'frag',n:[2,3],w:6},{id:'flash',n:[1,2],w:5},{id:'gasg',n:[1,2],w:4}
@@ -525,7 +535,6 @@ GEN.plant={...GEN.base,
   breakLocks:[0,1,2,2,3,3],
   blackout:[0,.85,.9,.95,1,1],
   loot:[
-    {id:'parts',n:[3,8],w:16},{id:'fabric',n:[2,6],w:8},
     {id:'ammo9',n:[8,16],w:14},{id:'ammo357',n:[6,12],w:9},{id:'ammo556',n:[10,22],w:12},{id:'ammo12',n:[3,7],w:8},
     {id:'bandage',n:[1,3],w:16},{id:'medkit',n:[1,1],w:6,minDiff:2},{id:'stim',n:[1,1],w:2,minDiff:3,max:2},
     {id:'flashlight',n:[1,1],w:9,max:1},
@@ -537,7 +546,6 @@ GEN.plant={...GEN.base,
     {id:'frag',n:[1,2],w:3,minDiff:3},{id:'flash',n:[1,1],w:3,minDiff:2}
   ],
   vault:[
-    {id:'parts',n:[6,14],w:14},{id:'fabric',n:[4,10],w:6},
     {id:'stunbaton',w:5,max:1},{id:'weldmask',w:4,max:1},{id:'toolbox',w:4,max:1},
     {id:'ammo556',n:[16,30],w:10},{id:'ammo12',n:[5,9],w:6},{id:'ammo357',n:[8,14],w:6},
     {id:'medkit',n:[1,2],w:8},{id:'helmet2',w:4,lv:2,max:1},{id:'vest2',w:4,lv:2,max:1},
@@ -561,7 +569,7 @@ GEN.shelter={...GEN.base,
     {id:'ammo9',n:[8,16],w:12},{id:'ammo357',n:[6,12],w:9},{id:'ammo556',n:[10,22],w:9},{id:'ammo12',n:[3,7],w:7},
     {id:'bandage',n:[1,3],w:14},{id:'medkit',n:[1,1],w:7,minDiff:2},{id:'tranq',n:[1,1],w:.9,minDiff:2,max:1},
     {id:'flare',n:[1,2],w:4,max:2},{id:'gasg',n:[1,2],w:1.6,minDiff:2,max:2},{id:'flash',n:[1,1],w:3,minDiff:2},{id:'frag',n:[1,2],w:3,minDiff:3},
-    {id:'parts',n:[2,6],w:8},{id:'fabric',n:[2,6],w:7},{id:'flashlight',n:[1,1],w:8,max:1},
+    {id:'flashlight',n:[1,1],w:8,max:1},
     {id:'toolbox',n:[1,1],w:1.4,max:1},{id:'helmet1',n:[1,1],w:3,max:1},{id:'vest1',n:[1,1],w:3,max:1},
     {id:'bulldog',n:[1,1],w:5,max:1},{id:'jackal',n:[1,1],w:3.5,max:1},{id:'sparrow',n:[1,1],w:4,max:1},
     {id:'handaxe',n:[1,1],w:3,max:1},{id:'sledge',n:[1,1],w:2,max:1},{id:'bag2',n:[1,1],w:1.2,max:1},{id:'bag3',n:[1,1],w:1.1,minDiff:2,max:1}
@@ -570,8 +578,7 @@ GEN.shelter={...GEN.base,
     {id:'ration',n:[1,2],w:4},{id:'gasmask',w:3,max:1},{id:'hazmat',w:4,lv:2,max:1},
     {id:'medkit',n:[1,2],w:9},{id:'revive',w:6,lv:2,max:1},{id:'tranq',w:2,max:1},
     {id:'ammo556',n:[16,30],w:9},{id:'ammo12',n:[5,9],w:6},{id:'ammo357',n:[8,14],w:6},
-    {id:'gasg',n:[1,2],w:4},{id:'frag',n:[2,3],w:4},{id:'parts',n:[4,10],w:8},
-    {id:'hunter',w:3,max:1},{id:'breacher',w:2.5,lv:2,max:1},{id:'helmet2',w:4,lv:2,max:1},{id:'vest2',w:4,lv:2,max:1}
+    {id:'gasg',n:[1,2],w:4},{id:'frag',n:[2,3],w:4},{id:'hunter',w:3,max:1},{id:'breacher',w:2.5,lv:2,max:1},{id:'helmet2',w:4,lv:2,max:1},{id:'vest2',w:4,lv:2,max:1}
   ]
 };
 function pickW(rnd,list){
@@ -847,7 +854,7 @@ function genTry(cfg,diff,seed){
   }
   /* 壊せる鍵つき扉の奥にも、少し物資を置く */
   if(breakInfo.length){
-    const bt=table.filter(l=>['ammo556','ammo9','ammo357','ammo12','medkit','bandage','parts','fabric','frag','flash'].includes(l.id)),doneB=new Set();
+    const bt=table.filter(l=>['ammo556','ammo9','ammo357','ammo12','medkit','bandage','frag','flash'].includes(l.id)),doneB=new Set();
     for(const li of breakInfo){
       if(doneB.has(li.id)||!bt.length)continue;doneB.add(li.id);
       const cand=[];
@@ -1328,6 +1335,7 @@ function go(v){
       '<p class="note">1台だけで動作確認するための入口です。部屋をつくり、そのまま出撃します。</p>'+
       '<div class="btnrow"><button class="btn line" data-act="dbgInfStart">感染者として出撃(ダミー生存者)</button>'+
       '<button class="btn line" data-act="dbgSurvStart">生存者として出撃(感染者は待機)</button></div></section>'+
+    '<section class="panel" style="--pc:var(--line)"><span class="eyebrow">ITEMS</span><p class="note">ゲームに出てくる武器・防具・道具の一覧です。タップすると詳しく見られます。</p><button class="btn line" data-act="catalog">アイテム表を見る</button></section>'+
     '<p class="note" id="hint"></p><div><button class="btn line small" id="relaybtn" data-act="relay"></button></div>';
   }else if(v==='join'){
     m.innerHTML=
@@ -1659,6 +1667,7 @@ document.addEventListener('click',function(e){
   if(e.target&&e.target.id==='cv'){canvasClick(e);return}
   var b=e.target.closest&&e.target.closest('[data-act]');if(!b||b.disabled)return;
   var a=b.getAttribute('data-act');
+  if(a==='catalog'){openCatalog();return}
   if(a==='host'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=null;paint();makeHost(6)}
   else if(a==='dbgInfStart'||a==='dbgSurvStart'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=a==='dbgInfStart'?'inf':'surv';paint();makeHost(6)}
   else if(a==='join'){S.err='';go('join')}
@@ -1710,7 +1719,7 @@ window.__shin={meleeStrike:function(p,w){return meleeStrike(p,w)},drawSurvivor:f
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.51 · 2026-12-04 21:00';
+var BUILD='v0.56 · 2026-12-05 11:40';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BYID={};CAT.forEach(function(i){BYID[i.id]=i});
 /* 仮の数値。遊びながら調整する */
@@ -2233,7 +2242,7 @@ function hostMsg(idx,d){
 function refreshGear(i){
   var sp=G.sim&&G.sim.ps[i],pl=G.players[i];if(!sp||!pl)return;
   var eq=pl.eq,arm=0,vis=PL.vis;
-  ['head','body'].forEach(function(k){var it=eq[k]&&BYID[eq[k]];if(it){arm+=it.armor||0;if(k==='head'&&it.nv)vis+=it.nv}});
+  ['head','body'].forEach(function(k){var it=eq[k]&&BYID[eq[k]];if(it){arm+=it.armor||0;if(k==='head'&&it.nv)vis+=it.nv;if(it.id==='weldmask')vis-=1.5}});
   sp.armor=Math.min(.6,arm/100);sp.R=vis;
   var old={},cur=sp.ws[sp.wi]&&sp.ws[sp.wi].id;sp.ws.forEach(function(w){old[w.id]=w});
   var nw=mkWeapons(eq).map(function(w){return old[w.id]||w}),keep={};nw.forEach(function(w){keep[w.id]=1});
@@ -2311,7 +2320,9 @@ function tileAt(tx,ty){if(!MV||tx<0||ty<0||tx>=MV.W||ty>=MV.H)return 1;return MV
 function blk(tx,ty){var v=tileAt(tx,ty);return v===1||v===2||v===3||v===4}
 function blockedC(x,y,r){return blk(Math.floor(x-r),Math.floor(y-r))||blk(Math.floor(x+r),Math.floor(y-r))||blk(Math.floor(x-r),Math.floor(y+r))||blk(Math.floor(x+r),Math.floor(y+r))}
 function moveE(e,dx,dy,r){var nx=e.x+dx;if(!blockedC(nx,e.y,r))e.x=nx;var ny=e.y+dy;if(!blockedC(e.x,ny,r))e.y=ny}
-function losBlk(tx,ty){var v=tileAt(tx,ty);return v===1||v===3||v===4}
+var FURN_BLOCKS=true;   /* 家具(ベッド・カートなど)が視線をさえぎる。戻すときはfalse */
+function sightT(v){return v===1||v===3||v===4||(FURN_BLOCKS&&v===2)}
+function losBlk(tx,ty){return sightT(tileAt(tx,ty))}
 function los(x1,y1,x2,y2){
   var d=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(d/.25));
   for(var i=1;i<n;i++){var t=i/n;if(losBlk(Math.floor(x1+(x2-x1)*t),Math.floor(y1+(y2-y1)*t)))return false}
@@ -2413,7 +2424,7 @@ function simStart(){
   for(var i=0;i<3;i++){
     var pl=G.players[i];if(!pl||!pl.in)continue;
     var c=spawnCells[i]||spawnCells[0]||[0,stx,sty],eq=pl.eq,arm=0,vis=PL.vis;
-    ['head','body'].forEach(function(s){var it=eq[s]&&BYID[eq[s]];if(it){arm+=it.armor||0;if(s==='head'&&it.nv)vis+=it.nv}});
+    ['head','body'].forEach(function(s){var it=eq[s]&&BYID[eq[s]];if(it){arm+=it.armor||0;if(s==='head'&&it.nv)vis+=it.nv;if(it.id==='weldmask')vis-=1.5}});
     sim.ps[i]={i:i,x:c[1]+.5,y:c[2]+.5,hp:PL.hp,max:PL.hp,st:'ok',downT:0,rev:0,aim:0,face:0,raise:0,swT:0,moving:0,relMax:1,heal:null,hold:null,holdT:0,blind:0,fdLatch:0,sta:100,stMax:100,exh:false,stDel:0,me:100,meMax:100,meBase:100,calm:0,bloom:0,mvS:0,mm:1,dash:0,carry:0,wi:0,ws:mkWeapons(eq),
       cool:0,rel:0,fPrev:0,got:false,ctr:null,armor:Math.min(.6,arm/100),R:vis,hurtT:0,say:'',sayT:0,
       inp:{mx:0,my:0,f:0,a:0,ah:0,s:0,r:0,d:0,ch:0,cv:0}};
@@ -2889,7 +2900,7 @@ function explodeNade(n){
       if(!p||p.st!=='ok')return;
       var d=Math.hypot(p.x-n.x,p.y-n.y);
       if(d>R||!nLos(n.x,n.y,p.x,p.y))return;
-      hurtP(p,T.dmg*.4*Math.max(.25,1-d/R*.75));
+      hurtP(p,T.dmg*.5*Math.max(.25,1-d/R*.75));
     });
     var x0=Math.floor(n.x-R),x1=Math.floor(n.x+R),y0=Math.floor(n.y-R),y1=Math.floor(n.y+R);
     for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++){
@@ -2908,7 +2919,11 @@ function explodeNade(n){
     });
     s.ps.forEach(function(p){
       if(!p||p.st==='dead')return;
-      if(Math.hypot(p.x-n.x,p.y-n.y)<4&&nLos(n.x,n.y,p.x,p.y)){p.blind=1.1;say(p,'まぶしい!')}
+      var dd=Math.hypot(p.x-n.x,p.y-n.y);
+      if(dd>=R||!nLos(n.x,n.y,p.x,p.y))return;
+      var gm=G.players[p.i]&&G.players[p.i].eq&&G.players[p.i].eq.head==='weldmask';
+      if(gm){say(p,'溶接マスクで閃光を防いだ');return}
+      p.blind=Math.max(p.blind||0,1.2+1.6*(1-dd/R));say(p,'まぶしい!')
     });
   }
 }
@@ -2937,8 +2952,9 @@ function updateNades(dt){
       s.zs.forEach(function(z){if(Math.hypot(z.x-cl.x,z.y-cl.y)<cl.r){z.hp-=9;z.hurtT=.1}});
       s.ps.forEach(function(p){
         if(!p||p.st!=='ok'||Math.hypot(p.x-cl.x,p.y-cl.y)>=cl.r)return;
-        hurtP(p,4.5,true);
-        if(!(p.gasMsg>0)){p.gasMsg=3;say(p,'ガスで体が痛む!煙から出よう')}
+        var gh=G.players[p.i]&&G.players[p.i].eq,gf=1;if(gh){if(gh.head==='gasmask')gf*=.2;if(gh.body==='hazmat')gf*=.5}
+        hurtP(p,4.5*gf,true);
+        if(!(p.gasMsg>0)){p.gasMsg=3;say(p,gf<1?(gf<=.1?'ガスはほぼ防げている':'ガスを少し吸った'):'ガスで体が痛む!煙から出よう')}
       });
     }
   }
@@ -3198,10 +3214,11 @@ function packetFor(i){
   });
   var zNear=[];
   s.zs.forEach(function(z){
-    if(!seeZ(vw,z,R)){var dn=Math.hypot(z.x-vw.x,z.y-vw.y);if(z.hp>0&&dn<6)zNear.push([dn,z]);return}
+    if(!seeZ(vw,z,R)){var dn=Math.hypot(z.x-vw.x,z.y-vw.y);if(z.hp>0&&dn<(s.blackout?4:6))zNear.push([dn,z]);return}
     pk.z.push([z.id,z.kc,r2(z.x),r2(z.y),Math.max(1,Math.round(100*z.hp/z.max)),r2(z.face||0),z.burnT>0?1:0,zst(z),z.fog?1:0,z.emT>0?r2(z.emT/(z.master?2:3)):0]);
   });
-  zNear.sort(function(a,b){return a[0]-b[0]});pk.zn=zNear.slice(0,6).map(function(e){return [r2(e[1].x),r2(e[1].y)]});
+  zNear.sort(function(a,b){return a[0]-b[0]});pk.zn=zNear.slice(0,s.blackout?3:6).map(function(e){return [r2(e[1].x),r2(e[1].y)]});
+  if(vw.blind>0)pk.bl=r2(Math.min(1,vw.blind/1.2));
   if(s.blackout)pk.dk=[vw.nb||BLK_R,vw.light?1:0,r2(vw.aim||0),R,vw.two?1:0];
   pk.tl=[];if(s.blackout)s.ps.forEach(function(o){if(o&&o!==vw&&o.st==='ok'&&o.light)pk.tl.push([r2(o.x),r2(o.y),r2(o.aim||0),o.R])});
   if(vw.grab)pk.gb=[vw.grab.prog,vw.grab.need];
@@ -3359,10 +3376,18 @@ function drawRifle(ctx,bk,withMag,heavy){
   if(heavy){ctx.fillStyle='#2b363c';ctx.fillRect(.6-bk,-.06,.36,.12);ctx.fillStyle='#8b949a';ctx.fillRect(.98-bk,-.08,.1,.16)}
   if(withMag){ctx.fillStyle='#8b949a';ctx.save();ctx.translate(.36-bk,.06);ctx.rotate(.18);ctx.fillRect(-.045,0,.09,.24);ctx.restore()}
 }
-function drawMeleeW(c,id){
+function drawMeleeW(c,id,dr){
   if(id==='knife'||id==='fist'){c.fillStyle='#cfd8dc';c.strokeStyle='#14181a';c.lineWidth=.025;c.beginPath();c.moveTo(.18,-.035);c.lineTo(.62,-.01);c.lineTo(.66,.02);c.lineTo(.18,.04);c.closePath();c.fill();c.stroke();c.fillStyle='#2a2f33';c.fillRect(.12,-.04,.08,.09)}
   else if(id==='bat'||id==='stunbaton'){c.fillStyle=id==='bat'?'#b98a52':'#5c7380';c.strokeStyle='#14181a';c.lineWidth=.03;c.beginPath();c.moveTo(.2,-.035);c.lineTo(.5,-.05);c.lineTo(.92,-.11);c.lineTo(.98,-.09);c.lineTo(.98,.09);c.lineTo(.92,.11);c.lineTo(.5,.05);c.lineTo(.2,.035);c.closePath();c.fill();c.stroke();if(id==='stunbaton'){c.strokeStyle='#8fe6ff';c.lineWidth=.025;c.beginPath();c.moveTo(.98,0);c.lineTo(1.05,-.06);c.lineTo(1.01,0);c.lineTo(1.08,.06);c.stroke()}}
-  else if(id==='handaxe'){c.strokeStyle='#8a6a45';c.lineWidth=.06;c.beginPath();c.moveTo(.2,0);c.lineTo(.72,0);c.stroke();c.fillStyle='#b9c4ca';c.strokeStyle='#14181a';c.lineWidth=.03;c.beginPath();c.moveTo(.6,-.06);c.lineTo(.72,-.2);c.lineTo(.86,-.25);c.lineTo(.86,.25);c.lineTo(.72,.2);c.lineTo(.6,.06);c.closePath();c.fill();c.stroke()}
+  else if(id==='handaxe'){var sd=dr||1;
+    c.strokeStyle='#14181a';c.lineWidth=.1;c.lineCap='round';c.beginPath();c.moveTo(.2,0);c.lineTo(.74,0);c.stroke();
+    c.strokeStyle='#8a6a45';c.lineWidth=.06;c.beginPath();c.moveTo(.2,0);c.lineTo(.74,0);c.stroke();
+    /* 斧頭: 柄から切る側(sd)へ広がる刃。反対側は小さな峰 */
+    c.fillStyle='#8f9aa1';c.strokeStyle='#14181a';c.lineWidth=.03;c.lineJoin='round';
+    c.beginPath();c.moveTo(.58,-sd*.05);c.lineTo(.7,-sd*.07);c.lineTo(.74,-sd*.02);c.lineTo(.74,sd*.04);c.lineTo(.6,sd*.04);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#c9d3d8';c.beginPath();c.moveTo(.58,sd*.03);c.lineTo(.74,sd*.03);c.lineTo(.84,sd*.3);c.lineTo(.82,sd*.36);c.lineTo(.5,sd*.36);c.lineTo(.46,sd*.3);c.closePath();c.fill();c.stroke();
+    c.strokeStyle='#ffffff';c.lineWidth=.035;c.beginPath();c.moveTo(.5,sd*.37);c.lineTo(.83,sd*.37);c.stroke();
+    c.strokeStyle='rgba(20,24,26,.5)';c.lineWidth=.02;c.beginPath();c.moveTo(.64,sd*.06);c.lineTo(.66,sd*.3);c.stroke()}
   else{c.strokeStyle='#8a6a45';c.lineWidth=.09;c.beginPath();c.moveTo(.2,0);c.lineTo(.9,0);c.stroke();c.fillStyle='#8e9aa1';c.strokeStyle='#14181a';c.lineWidth=.04;c.fillRect(.78,-.26,.38,.52);c.strokeRect(.78,-.26,.38,.52);c.fillStyle='#c5d0d6';c.fillRect(.82,-.22,.08,.44)}
 }
 var HCOL={helmet1:'#59664f',helmet2:'#4a5648',helmet3:'#3b4540',nvg1:'#3a4448',nvg2:'#3a4448',nvg3:'#3a4448',weldmask:'#6b7378',gasmask:'#4a4f4a'};
@@ -3422,7 +3447,7 @@ function drawSurvivor0(c,o){
         c.save();c.translate(.1,.05);var gg=c.createRadialGradient(0,0,.2,0,0,1.5);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(1,'rgba(255,255,255,'+(.5*(1-sgv))+')');
         c.fillStyle=gg;c.beginPath();c.moveTo(0,0);c.arc(0,0,1.5,Math.min(-dr*ext,ang),Math.max(-dr*ext,ang));c.closePath();c.fill();c.restore();
       }else if(mwv>=0){ang=-dr*ext*(1-Math.pow(1-mwv,2))}
-      c.save();c.translate(.1,.05);c.rotate(ang);c.translate(-.1,-.05);drawMeleeW(c,wid);c.restore();
+      c.save();c.translate(.1,.05);c.rotate(ang);c.translate(-.1,-.05);drawMeleeW(c,wid,dr);c.restore();
     }
     else if(rp>0&&RELG[wid])RELG[wid](c,rp);
     else if(wid==='jackal'){c.fillRect(.2,-.11,.5,.08);c.fillRect(.2,.03,.5,.08);c.fillRect(.12,-.11,.14,.22)}
@@ -3678,13 +3703,13 @@ function calcVis(cx,cy,R){
       var tx=Math.floor(cx+dx*s),ty=Math.floor(cy+dy*s);
       if(tx<0||ty<0||tx>=W||ty>=H)break;
       var k=tx+ty*W;vis[k]=1;exp[k]=1;se=s;
-      var v=V.map[ty][tx];if(v===1||v===3||v===4){se=s+.12;break}
+      var v=V.map[ty][tx];if(sightT(v)){se=s+.12;break}
     }
     V.poly.push([cx+dx*se,cy+dy*se]);
   }
 }
 /* 仲間の懐中電灯が照らしている床(自分から見通せる範囲だけ) */
-function clos(x1,y1,x2,y2){var d=Math.hypot(x2-x1,y2-y1),n=Math.ceil(d/.4);for(var i=1;i<n;i++){var tx=Math.floor(x1+(x2-x1)*i/n),ty=Math.floor(y1+(y2-y1)*i/n),v=V.map[ty]&&V.map[ty][tx];if(v===1||v===3||v===4)return false}return true}
+function clos(x1,y1,x2,y2){var d=Math.hypot(x2-x1,y2-y1),n=Math.ceil(d/.4);for(var i=1;i<n;i++){var tx=Math.floor(x1+(x2-x1)*i/n),ty=Math.floor(y1+(y2-y1)*i/n),v=V.map[ty]&&V.map[ty][tx];if(sightT(v))return false}return true}
 function calcTeamLight(cx,cy,R){
   var W=V.W,H=V.H;
   (V.st.tl||[]).forEach(function(o){
@@ -3695,7 +3720,7 @@ function calcTeamLight(cx,cy,R){
         if(tx<0||ty<0||tx>=W||ty>=H)break;
         var v=V.map[ty][tx];
         if(Math.hypot(px-cx,py-cy)<=R&&clos(cx,cy,px,py)){V.vis[tx+ty*W]=1;V.exp[tx+ty*W]=1;V.ltc.push(tx+ty*W)}
-        if(v===1||v===3||v===4)break;
+        if(sightT(v))break;
       }
     }
   });
@@ -3908,7 +3933,7 @@ function drawPlay(now){
   }
   /* 気配: 見えていないが、すぐ近くにいる敵 */
   (st.zn||[]).forEach(function(q,i){
-    var d=Math.hypot(q[0]-D.c[0],q[1]-D.c[1]),a=Math.max(0,1-d/6)*(.5+.5*Math.sin(now/230+i*1.7));
+    var d=Math.hypot(q[0]-D.c[0],q[1]-D.c[1]),a=Math.max(0,1-d/(st.dk?4:6))*(.5+.5*Math.sin(now/230+i*1.7))*(st.dk?.35:1);
     var gx=X(q[0]),gy=Y(q[1]),gg=c.createRadialGradient(gx,gy,0,gx,gy,ts*1.1);
     gg.addColorStop(0,'rgba(230,50,40,'+(.38*a).toFixed(3)+')');gg.addColorStop(1,'rgba(230,50,40,0)');
     c.fillStyle=gg;c.beginPath();c.arc(gx,gy,ts*1.1,0,6.2832);c.fill();
@@ -4076,7 +4101,7 @@ function paintHud(){
   var st=V.st,m=st.m,hud=$('#hud'),ov=$('#ovl');if(!hud)return;
   if(PKS.open&&(V.phase!=='play'||!(m&&m[2]===0)))openBag(false);
   var h='';
-  (function(){var pw=$('#pvw');if(pw)pw.classList.toggle('dwn',!!(m&&m[2]===1))})();
+  (function(){var pw=$('#pvw');if(pw){pw.classList.toggle('dwn',!!(m&&m[2]===1));pw.style.setProperty('--bl',st.bl||0)}})();
   var tm=Math.max(0,Math.ceil(V.rem||0));
   h+='<div class="htime'+(tm<=20?' low':'')+'">'+mmss(tm)+'</div>';
   var obj='バッテリーを探せ';
@@ -4298,22 +4323,59 @@ function gunIcon(c,W,H,o){
   if(o.scope){var sx=bx+bl*.25;rrect(c,sx,cy-bh/2-.17,bl*.7,.1,.04);fillk(c,pl(c,cy-.6,cy));c.fillStyle='rgba(120,190,230,.75)';c.beginPath();c.ellipse(sx+bl*.7-.01,cy-bh/2-.12,.012,.045,0,0,6.3);c.fill();rrect(c,sx+.08,cy-bh/2-.08,.04,.08,.01);fillk(c,'#1c2124',.01);rrect(c,sx+bl*.55,cy-bh/2-.08,.04,.08,.01);fillk(c,'#1c2124',.01)}
   else{rrect(c,x1-.14,cy-th/2-.075,.035,.06,.01);fillk(c,'#1c2124',.01);rrect(c,bx+bl-.1,cy-bh/2-.05,.05,.05,.01);fillk(c,'#1c2124',.01)}
 }
-ICO.sparrow=function(c,W,H){gunIcon(c,W,H,{bl:W*.62,bh:.2,th:.06,gx:.62,gw:.17,gh:.34,cy:.38})};
+ICO.sparrow=function(c,W,H){
+  dshadow(c,W/2,H*.92,W*.38,.06);
+  c.save();c.translate(0,.1);
+  rrect(c,.3,.86,1.02,.17,.04);fillk(c,pl(c,.86,1.03),.024);              /* フレーム */
+  poly(c,[[.34,.9],[.82,.9],[.7,1.66],[.2,1.66]],lgrad(c,.2,0,.8,0,[[0,'#2a2f33'],[1,'#14171a']]),.026);   /* グリップ(後ろへ傾斜) */
+  c.fillStyle='rgba(255,255,255,.1)';for(var gy=1.05;gy<1.6;gy+=.1)for(var gxx=.3;gxx<.68;gxx+=.1){c.fillRect(gxx-(gy-1)*.12,gy,.03,.03)}
+  rrect(c,.14,1.62,.64,.08,.02);fillk(c,'#3a4147',.018);                   /* マガジンベース */
+  rrect(c,.28,.52,1.46,.36,.06);fillk(c,mt(c,.52,.88),.028);              /* スライド */
+  c.strokeStyle='rgba(10,12,14,.7)';c.lineWidth=.022;for(var sx=.36;sx<.64;sx+=.07){c.beginPath();c.moveTo(sx,.57);c.lineTo(sx,.84);c.stroke()}   /* 滑り止め */
+  rrect(c,.98,.57,.3,.1,.02);fillk(c,'#0f1214',.012);                      /* 排莢口 */
+  rrect(c,1.68,.6,.1,.24,.03);fillk(c,'#2a2f33',.016);                     /* マズル */
+  rrect(c,1.58,.46,.06,.08,.01);fillk(c,'#1c2124',.012);rrect(c,.34,.46,.1,.08,.01);fillk(c,'#1c2124',.012);   /* 照準 */
+  c.strokeStyle='#15181a';c.lineWidth=.04;c.beginPath();c.moveTo(.84,1.02);c.quadraticCurveTo(.84,1.34,1.14,1.26);c.quadraticCurveTo(1.2,1.12,1.18,1.02);c.stroke();   /* トリガーガード */
+  c.fillStyle='#d3dade';c.fillRect(.96,1.02,.04,.14);
+  c.restore();
+};
 ICO.hornet=function(c,W,H){gunIcon(c,W,H,{bl:W*.58,bh:.22,th:.06,gx:.6,gw:.16,gh:.3,mag:[.3,.13,.5,0],cy:.36})};
-ICO.jackal=function(c,W,H){gunIcon(c,W,H,{stock:W*.28,bl:W*.34,bh:.2,th:.1,wood:1,hg:.9,tube:1,gx:.3,gw:.15,gh:.26,cy:.4})};
+ICO.jackal=function(c,W,H){
+  /* ソードオフ: 短く切った水平二連 + 切り詰めたグリップ */
+  dshadow(c,W/2,H*.9,W*.4,.06);
+  c.save();c.translate(.05,.12);
+  rrect(c,1.05,.84,.8,.17,.05);fillk(c,wd(c,.84,1.01),.026);               /* 短いフォアエンド */
+  rrect(c,1.0,.6,1.55,.15,.05);fillk(c,mt(c,.6,.75),.026);                 /* 上バレル */
+  rrect(c,1.0,.74,1.55,.15,.05);fillk(c,lgrad(c,0,.74,0,.89,[[0,'#6b747a'],[1,'#242a2e']]),.026);   /* 下バレル */
+  c.fillStyle='#0b0d0e';c.beginPath();c.ellipse(2.55,.675,.03,.06,0,0,6.3);c.fill();c.beginPath();c.ellipse(2.55,.815,.03,.06,0,0,6.3);c.fill();   /* 銃口 */
+  rrect(c,.5,.52,.62,.46,.08);fillk(c,mt(c,.52,.98),.028);                  /* レシーバー */
+  c.fillStyle='#d3dade';c.beginPath();c.arc(1.04,.8,.045,0,6.3);c.fill();   /* ヒンジピン */
+  poly(c,[[.54,.54],[.62,.38],[.7,.42],[.68,.56]],'#25292c',.02);poly(c,[[.72,.54],[.8,.4],[.88,.44],[.84,.56]],'#25292c',.02);   /* 二つの撃鉄 */
+  rrect(c,.62,.46,.36,.07,.03);fillk(c,'#aab2b8',.016);                     /* 開閉レバー */
+  poly(c,[[.5,.94],[.92,.94],[.84,1.5],[.62,1.58],[.4,1.46],[.36,1.18]],wd(c,.94,1.55),.03);   /* 切り詰めた木製グリップ */
+  c.strokeStyle='#15181a';c.lineWidth=.045;c.beginPath();c.moveTo(.98,.98);c.quadraticCurveTo(1.0,1.26,1.26,1.18);c.quadraticCurveTo(1.3,1.04,1.28,.98);c.stroke();
+  c.fillStyle='#15181a';c.fillRect(1.1,1.0,.04,.14);
+  c.restore();
+};
 ICO.breacher=function(c,W,H){gunIcon(c,W,H,{stock:W*.26,bl:W*.34,bh:.21,th:.1,tube:1,hg:.85,gx:.3,gw:.15,gh:.26,cy:.4})};
 ICO.hunter=function(c,W,H){gunIcon(c,W,H,{stock:W*.28,bl:W*.36,bh:.19,th:.06,wood:1,hg:.8,scope:1,gx:.3,gw:.14,gh:.24,cy:.52})};
 ICO.bison=function(c,W,H){gunIcon(c,W,H,{stock:W*.26,bl:W*.4,bh:.23,th:.06,hg:.7,mag:[.3,.15,.5,.08],scope:1,gx:.62,gw:.15,gh:.28,cy:.5})};
 ICO.bronco=function(c,W,H){gunIcon(c,W,H,{stock:W*.26,bl:W*.4,bh:.23,th:.06,hg:.7,mag:[.34,.15,.5,.1],gx:.62,gw:.15,gh:.28,cy:.5})};
 ICO.bulldog=function(c,W,H){
-  dshadow(c,W/2,H*.9,W*.38,.06);
-  c.save();c.translate(W/2,H/2);c.scale(W/2*.95,H/2*.95);
-  rrect(c,-.9,-.28,1.5,.2,.08);fillk(c,mt(c,-.28,-.08),.03);
-  rrect(c,.45,-.3,.5,.12,.05);fillk(c,mt(c,-.3,-.18),.03);
-  c.beginPath();c.arc(-.05,.0,.3,0,6.3);fillk(c,lgrad(c,0,-.3,0,.3,[[0,'#aab2b8'],[1,'#3a4147']]),.03);
-  for(var i=0;i<6;i++){var a=i/6*6.283;c.fillStyle='#14171a';c.beginPath();c.arc(-.05+Math.cos(a)*.17,Math.sin(a)*.17,.055,0,6.3);c.fill()}
-  poly(c,[[-.55,.05],[-.3,-.02],[-.32,.25],[-.5,.85],[-.78,.8],[-.72,.3]].map(function(p){return [p[0],p[1]]}),wd(c,0,.85),.03);
-  c.strokeStyle='#15181a';c.lineWidth=.04;c.beginPath();c.moveTo(-.2,.2);c.quadraticCurveTo(-.15,.46,.1,.28);c.stroke();
+  dshadow(c,W/2,H*.92,W*.38,.06);
+  c.save();c.translate(0,.05);
+  rrect(c,1.0,.52,.9,.15,.04);fillk(c,mt(c,.52,.67),.026);               /* 銃身 */
+  rrect(c,1.0,.67,.72,.14,.03);fillk(c,pl(c,.67,.81),.024);              /* ラグ */
+  rrect(c,1.82,.45,.05,.08,.01);fillk(c,'#1c2124',.012);                 /* 照星 */
+  rrect(c,.32,.47,.8,.46,.08);fillk(c,mt(c,.47,.93),.028);               /* フレーム */
+  poly(c,[[.3,.52],[.4,.4],[.5,.44],[.46,.56]],'#25292c',.02);           /* ハンマー */
+  rrect(c,.6,.5,.42,.46,.06);fillk(c,lgrad(c,0,.5,0,.96,[[0,'#d3dade'],[.45,'#8f989e'],[1,'#454c51']]),.028);   /* シリンダー(横から) */
+  for(var i=0;i<3;i++){rrect(c,.68+i*.12,.56,.06,.34,.03);c.fillStyle='rgba(20,24,26,.55)';c.fill()}
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=.014;c.beginPath();c.moveTo(.64,.54);c.lineTo(.98,.54);c.stroke();
+  poly(c,[[.34,.88],[.74,.88],[.68,1.62],[.3,1.58],[.16,1.2]],wd(c,.9,1.6),.028);   /* 木製グリップ */
+  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.02;for(var k=0;k<4;k++){c.beginPath();c.moveTo(.3+k*.0,1.0+k*.13);c.lineTo(.62-k*.02,1.0+k*.13);c.stroke()}
+  c.strokeStyle='#15181a';c.lineWidth=.045;c.beginPath();c.moveTo(.78,.92);c.quadraticCurveTo(.8,1.28,1.06,1.18);c.quadraticCurveTo(1.12,1.0,1.1,.92);c.stroke();   /* トリガーガード */
+  c.fillStyle='#15181a';c.fillRect(.9,.94,.04,.16);
   c.restore();
 };
 ICO.knife=function(c,W,H){
@@ -4449,6 +4511,35 @@ ICO.toolbox=function(c,W,H){
   c.fillStyle='rgba(255,255,255,.15)';c.fillRect(.2,H*.5,W-.4,.02);
 };
 
+var CATLAB=[['main','主武器'],['sub','副武器'],['melee','近接武器'],['ammo','弾薬'],['gadget','投擲物・ガジェット'],['tool','道具'],['head','頭の装備'],['body','身体の装備'],['bag','バッグ'],];
+var STATLAB=[['dmg','ダメージ'],['rof','連射(発/分)'],['range','射程'],['acc','精度'],['mag','装弾数'],['armor','防御'],['nv','暗視範囲(マス)'],['cap','追加の積載(kg)']];
+function openCatalog(){
+  var old=$('#catov');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='catov';ov.className='catov';
+  var h='<div class="catbox"><div class="cathd"><b>アイテム表</b><button class="btn line small" data-cat="close">閉じる</button></div><div class="catbody">';
+  CATLAB.forEach(function(cl){
+    var its=CAT.filter(function(i){return i.cat===cl[0]});if(!its.length)return;
+    h+='<h3>'+cl[1]+'</h3><div class="catgrid">';
+    its.forEach(function(i){h+='<button class="cattile" data-cat="'+i.id+'"><img src="'+itemIcon(i.id,0)+'" alt=""><span>'+esc(i.name)+'</span></button>'});
+    h+='</div>';
+  });
+  h+='</div><div class="catdet" id="catdet" hidden></div></div>';
+  ov.innerHTML=h;document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-cat]');
+    if(!b){if(e.target===ov)ov.remove();return}
+    var k=b.getAttribute('data-cat');
+    if(k==='close'){ov.remove();return}
+    if(k==='x'){$('#catdet').hidden=true;return}
+    var d=BYID[k];if(!d)return;
+    var st='';STATLAB.forEach(function(sl){if(d[sl[0]]!=null)st+='<div><span>'+sl[1]+'</span><b>'+d[sl[0]]+'</b></div>'});
+    var dm=pdims(k,0);
+    var det=$('#catdet');det.hidden=false;
+    det.innerHTML='<div class="cd-top"><img src="'+itemIcon(k,0)+'" alt=""><div><b>'+esc(d.name)+'</b><small>'+esc(d.kind||'')+'</small></div><button class="btn line small" data-cat="x">×</button></div>'+
+      '<div class="cd-st"><div><span>サイズ</span><b>'+dm[0]+'×'+dm[1]+'マス</b></div><div><span>重さ</span><b>'+d.w+' kg</b></div>'+(d.stack>1?'<div><span>1マスに重ねる数</span><b>'+d.stack+'</b></div>':'')+(PRICE[k]>0?'<div><span>ショップ価格</span><b>'+PRICE[k]+'</b></div>':'')+st+'</div>'+
+      (d.note?'<p class="note">'+esc(d.note)+'</p>':'');
+  });
+}
 function itemIcon(id,r){
   var key=id+':'+(r&1);if(ICONC[key])return ICONC[key];
   var d0=pdims(id,0),S=96,W=d0[0],H=d0[1],cv=document.createElement('canvas');
