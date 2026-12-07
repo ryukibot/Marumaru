@@ -1764,12 +1764,12 @@ setInterval(function(){
 setInterval(function(){if(S.view==='room'){paintRoster();paintNet()}paintLog();paintNotice()},500);
 window.addEventListener('pagehide',function(){if(S.host)broadcast({t:'bye'});else send(S.ctl,{t:'bye'});stopAll(false)});
 
-window.__shin={los:los,smokeCap:smokeCap,seeOK:seeOK,drawGear:function(c,o){return drawGear(c,o)},mapClick:function(x,y){return mapClick(x,y)},drawPipe:function(){return drawPipe.apply(null,arguments)},drawDoorT:function(){return drawDoorT.apply(null,arguments)},drawMaster:function(c,o){return drawMaster(c,o)},masterSpawn:function(x,y){return masterSpawn(x,y)},modRows:function(m){return modRows(m)},hostMsg:function(i,d){return hostMsg(i,d)},setV:function(v){V=v},pickHtml:function(){return pickHtml()},MVg:function(){return MV},hurtP:function(p,d,s){return hurtP(p,d,s)},doorPush:function(e,a,b,dt,c){return doorPush(e,a,b,dt,c)},drawMutant:function(c,o){return drawMutant(c,o)},meleeStrike:function(p,w){return meleeStrike(p,w)},drawSurvivor:function(c,o){return drawSurvivor(c,o)},showTD:function(d){return showTD(d)},endPick:function(){return endPick()},zHear:function(p,w){return zHear(p,w)},dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){return crateHit(c,d,p)},itemIcon:function(a,b){return itemIcon(a,b)},openBag:function(o){return openBag(o)},paintBag:function(){return paintBag()},V:function(){return V},S:S,startGame:startGame,clientMsg:clientMsg,hostMsg:hostMsg,mapClick:mapClick,nextRound:nextRound,endPrep:function(){if(G&&G.phase==='pick')endPick();return endPrep()},hostInput:function(i,d){return hostInput(i,d)},get CT(){return CT},simSpawn:function(u){return simSpawn(u)},clientState:function(d){return clientState(d)},simStep:function(){return simStep()},bfsFrom:function(x,y,t){return bfsFrom(x,y,t)},get MV(){return MV},get G(){return G},get V(){return V}};
+window.__shin={get CHARS(){return CHARS},los:los,smokeCap:smokeCap,seeOK:seeOK,drawGear:function(c,o){return drawGear(c,o)},mapClick:function(x,y){return mapClick(x,y)},drawPipe:function(){return drawPipe.apply(null,arguments)},drawDoorT:function(){return drawDoorT.apply(null,arguments)},drawMaster:function(c,o){return drawMaster(c,o)},masterSpawn:function(x,y){return masterSpawn(x,y)},modRows:function(m){return modRows(m)},hostMsg:function(i,d){return hostMsg(i,d)},setV:function(v){V=v},pickHtml:function(){return pickHtml()},MVg:function(){return MV},hurtP:function(p,d,s){return hurtP(p,d,s)},doorPush:function(e,a,b,dt,c){return doorPush(e,a,b,dt,c)},drawMutant:function(c,o){return drawMutant(c,o)},meleeStrike:function(p,w){return meleeStrike(p,w)},drawSurvivor:function(c,o){return drawSurvivor(c,o)},showTD:function(d){return showTD(d)},endPick:function(){return endPick()},zHear:function(p,w){return zHear(p,w)},dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){return crateHit(c,d,p)},itemIcon:function(a,b){return itemIcon(a,b)},openBag:function(o){return openBag(o)},paintBag:function(){return paintBag()},V:function(){return V},S:S,startGame:startGame,clientMsg:clientMsg,hostMsg:hostMsg,mapClick:mapClick,nextRound:nextRound,endPrep:function(){if(G&&G.phase==='pick')endPick();return endPrep()},hostInput:function(i,d){return hostInput(i,d)},get CT(){return CT},simSpawn:function(u){return simSpawn(u)},clientState:function(d){return clientState(d)},simStep:function(){return simStep()},bfsFrom:function(x,y,t){return bfsFrom(x,y,t)},get MV(){return MV},get G(){return G},get V(){return V}};
 /* ================= ゲーム本編(研究施設) =================
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.84 · 2026-12-07 14:40';
+var BUILD='v0.87 · 2026-12-07 16:10';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BASEBY={};
 CAT.forEach(function(i){if(i.id==='objective'){i.name='バッテリー';i.note='作戦の目標。マップの奥に置かれている。これを持って昇降機(脱出口)に入らないと脱出できない。持っている間は動きが遅くなる。'}});
@@ -1802,7 +1802,7 @@ var CHARS=[
 var ICHARS=[
   {title:'飢えた',name:'ヴァルド',sex:'—',col:'#7ac24a',regen:1.2,tr:[[1,'コストの回復が速い(1.2倍)'],[0,'ほかは標準の感染者のままです'],[0,'ラウンド開始から60秒後、3ラウンドで一度だけ「主人」として自分で出撃できます']]},
   {title:'ひ弱な',name:'ギア',sex:'—',col:'#5ec4e8',regen:.8,cmax:30,mech:1,
-   tr:[[-1,'コストの回復が遅い(0.8倍)'],[1,'コストの上限が少し多い(+30)'],[0,'機械を操る。専用カード「配管」「警報部屋」が使える'],[0,'切り札で出撃すると「スタンライフル」を使える。構えサークルで狙って撃つと、当たった生存者は1秒痺れて動けず、残り時間も1秒減る(ブレなし)'],[0,'切り札の視界は広く、見えている場所は通常どおり、障害物や煙の向こうは計器のような画面で映る。「封鎖」ボタン(1回だけ)で自分のいる部屋を15秒閉じ、感染者が2体湧く'],[0,'「パーティタイム」「巨躯」「紅の霧」は手札に来ない'],[0,'施設に、カードキー(Lv1〜3)と、そのレベルのカードが必要なドアが最大2つ置かれる。カードキーは何度でも使え、自分以下のレベルのドアを開けられる'],[0,'破裂しないダミーの配管が、壁ぎわにいくつか置かれる'],[0,'切り札で出撃する姿が、機械の見た目になる']]}
+   tr:[[-1,'コストの回復が遅い(0.8倍)'],[1,'コストの上限が少し多い(+30)'],[0,'機械を操る。専用カード「配管」「警報部屋」が使える'],[0,'切り札で出撃すると「スタンライフル」を使える。構えサークルで狙って撃つと、当たった生存者は0.6秒痺れて動けず、少しダメージを受け、残り時間も0.6秒減る(ブレなし。装填はやや遅い)'],[0,'切り札の視界は広く、見えている場所は通常どおり、障害物や煙の向こうは計器のような画面で映る。「封鎖」ボタン(1回だけ)で自分のいる部屋を15秒閉じ、感染者が2体湧く'],[0,'「パーティタイム」「巨躯」「紅の霧」は手札に来ない'],[0,'施設に、カードキー(Lv1〜3)と、そのレベルのカードが必要なドアが最大2つ置かれる。カードキーは何度でも使え、自分以下のレベルのドアを開けられる'],[0,'破裂しないダミーの配管が、壁ぎわにいくつか置かれる'],[0,'切り札で出撃する姿が、機械の見た目になる']]}
 ];
 function trLi(t){var l=t[0],n=Math.min(2,Math.abs(l));if(!n)return '<li>'+esc(t[1])+'</li>';return '<li class="'+(l>0?'up':'dn')+'"><i class="ar">'+new Array(n+1).join(l>0?'▲':'▼')+'</i>'+esc(t[1])+'</li>'}
 function charName(c){return c.title+c.name}
@@ -3043,8 +3043,8 @@ function pUpdate(p,dt){
   s.zs.forEach(function(z){var dd=Math.hypot(z.x-p.x,z.y-p.y);if(dd<3.2)nz++;if(dd<7)close=true});
   p.calm=(nz>0||close)?0:p.calm+dt;
   if(nz>0)p.me-=Math.min(nz,4)*3.5*dt;else if(p.calm>=4.5)p.me+=34*dt;
-  if(p.cs&&p.cs.aimMe&&(inp.ah||inp.f)&&!p.ws[p.wi].melee&&!p.hold)p.me-=p.cs.aimMe*dt;
-  if(p.cs&&p.cs.healMe&&p.heal&&!HD[p.heal.id].mgain&&!HD[p.heal.id].mrest)p.me-=p.cs.healMe*dt;
+  if(p.cs&&p.cs.aimMe&&(inp.ah||inp.f)&&!p.ws[p.wi].melee&&!p.hold){p.me-=p.cs.aimMe*dt;p.calm=0}
+  if(p.cs&&p.cs.healMe&&p.heal&&!HD[p.heal.id].mgain&&!HD[p.heal.id].mrest){p.me-=p.cs.healMe*dt;p.calm=0}
   p.me=Math.max(0,Math.min(p.meMax,p.me));
   var mr=p.me/p.meBase;p.mm=mr>.5?1:mr>.25?1.35:mr>0?1.9:2.6;
   updateHeal(p,dt);
@@ -5289,7 +5289,7 @@ function masterUpdate(z,dt){
   }
 }
 /* ---- ギアの切り札: スタンライフル(構え→射撃)と封鎖 ---- */
-var GEAR_CD=.9,GEAR_RANGE=16;
+var GEAR_CD=1.3,GEAR_RANGE=16;
 function gearAct(z,dt,inp){
   if(z.gcd>0)z.gcd-=dt;
   if(z.zap&&(z.zap.t-=dt)<=0)z.zap=null;
@@ -5304,16 +5304,16 @@ function gearShoot(z){
   s.ps.forEach(function(p){
     if(!p||p.st!=='ok')return;
     var dx=p.x-z.x,dy=p.y-z.y,al=dx*ca+dy*sa;if(al<.3||al>GEAR_RANGE)return;
-    if(Math.abs(-dx*sa+dy*ca)>.42)return;
+    if(Math.abs(-dx*sa+dy*ca)>.68)return;
     if(!los(z.x,z.y,p.x,p.y))return;
     if(al<bd){bd=al;best=p}
   });
   var len=best?bd:rayWall(z.x,z.y,ca,sa,GEAR_RANGE).d;
   z.zap={x1:z.x+ca*.9,y1:z.y+sa*.9,x2:z.x+ca*len,y2:z.y+sa*len,t:.18};
   if(best){
-    best.stunT=1;best.heal=null;
-    G.rem=Math.max(1,G.rem-1);showTD(-1);broadcast({t:'td',d:-1});
-    s_fx(['T',r2(best.x),r2(best.y-.7),'痺れ −1秒','#8fdcff']);say(best,'痺れて動けない!');
+    best.stunT=.6;best.heal=null;hurtP(best,12);
+    G.rem=Math.max(1,G.rem-.6);showTD(-.6);broadcast({t:'td',d:-.6});
+    s_fx(['T',r2(best.x),r2(best.y-.7),'痺れ −0.6秒','#8fdcff']);say(best,'痺れて動けない!');
   }
 }
 function gearRoomOf(z){for(var i=0;i<G.rooms.length;i++)if(inRoom(G.rooms[i],z.x,z.y))return i;return -1}
