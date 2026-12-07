@@ -314,12 +314,13 @@ body.ig .cd .art{padding:2px 6px 0}
 .fxring{position:fixed;z-index:310;pointer-events:none;border-radius:50%}
 .fxtxt{position:fixed;z-index:320;pointer-events:none;font:900 18px var(--f-body);text-shadow:0 2px 4px #000}
 
-.vh{display:flex;gap:10px;align-items:center}.vh .nic{width:54px;height:36px;flex:none}.vh small{display:block}.modl{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;line-height:1.55}.modl li.up .ar{color:#8cd96a}.modl li.dn .ar{color:#ff8a78}.modl .ar{font-style:normal;margin-right:6px}.modl small{opacity:.7}.modnew{margin-top:8px;padding:6px 8px;border:1px dashed var(--line);border-radius:6px}.pcs{display:grid;grid-template-columns:repeat(auto-fill,141px);justify-content:start;gap:10px;margin:12px 0;width:100%}@media(max-width:640px){.pcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vh{display:flex;gap:10px;align-items:center}.vh .nic{width:54px;height:36px;flex:none}.vh small{display:block}.modl{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;line-height:1.55}.modl li.up .ar{color:#8cd96a}.modl li.dn .ar{color:#ff8a78}.modl .ar{font-style:normal;margin-right:6px}.modl small{opacity:.7}.modnew{margin-top:8px;padding:6px 8px;border:1px dashed var(--line);border-radius:6px}.pcs{display:grid;grid-template-columns:repeat(auto-fill,210px);justify-content:start;gap:10px;margin:12px 0;width:100%}@media(max-width:640px){.pcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pcc{text-align:left;padding:12px;border:2px solid var(--line);border-left:6px solid var(--cc);border-radius:10px;background:var(--panel-2);color:var(--fg);display:block}
 .pcc.on{border-color:var(--cc);box-shadow:0 0 0 2px var(--cc),0 0 18px -4px var(--cc);background:#1a2226}
 .pcn{display:block;font-size:20px;font-weight:800}.pcn small{font-size:13px;color:var(--cc);margin-right:2px}.pcn i{font-size:11px;font-style:normal;color:var(--dim);margin-left:8px}
 .pcc ul{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;line-height:1.5}
 .pcc li{padding-left:0}
+.pcs~.btnrow{position:sticky;bottom:0;z-index:5;background:var(--panel,#161d20);padding:10px 0;margin-top:0;box-shadow:0 -8px 10px -6px rgba(0,0,0,.6)}
 .pcc li.up .ar{color:#8cd96a}.pcc li.dn .ar{color:#ff8a78}.pcc li .ar{font-style:normal;display:inline-block;min-width:2.2em;letter-spacing:-.1em;font-size:.85em}
 .pst{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 
@@ -1764,7 +1765,7 @@ window.__shin={drawGear:function(c,o){return drawGear(c,o)},mapClick:function(x,
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.79 · 2026-12-07 08:40';
+var BUILD='v0.81 · 2026-12-07 10:30';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BASEBY={};
 CAT.forEach(function(i){if(i.id==='objective'){i.name='バッテリー';i.note='作戦の目標。マップの奥に置かれている。これを持って昇降機(脱出口)に入らないと脱出できない。持っている間は動きが遅くなる。'}});
@@ -1920,7 +1921,7 @@ var CARDS={
   gun:{name:'銃撃者',cost:45,col:'#9aa86a',ch:'銃',w:1.5,d:'銃を持った感染者を1体置く(構えて撃つ。精度は低く、あまり動かない)',tool:'gun'},
   brute:{name:'巨躯',cost:110,col:'#4f9e78',ch:'大',w:1,d:'変異大男を1体置く(タックルする)',tool:'brute'},
   dark:{name:'暗転',cost:60,col:'#6b7fd6',ch:'暗',w:1.6,d:'停電させる。発電機を直すか30秒で復旧',inst:1},
-  fog:{name:'紅の霧',cost:45,col:'#d9473a',ch:'霧',w:1.6,d:'CAMの部屋をタップ。そこから霧が満ち、中の感染者を強化',tool:'fog'},
+  fog:{name:'紅の霧',cost:45,col:'#d9473a',ch:'霧',w:1.6,d:'一部屋を選んでタップ。そこから霧が満ち、中の感染者を強化',tool:'fog'},
   lock:{name:'閉ざす',cost:LOCKCOST,col:'#e5533d',ch:'鍵',w:2.6,d:'ドアを施錠する(解除は準備中のみ)',tool:'lock'},
   master:{name:'切り札',cost:0,col:'#d94a8a',ch:'主',w:0,special:1,d:'一度きり。自分で操作して出撃(コスト不要)',tool:'master'},
   party:{name:'パーティタイム',cost:PARTYCOST,col:'#e58fd0',ch:'祭',w:1.5,d:'タップした付近に変異種を3体置く',tool:'party'}
@@ -1928,8 +1929,8 @@ var CARDS={
 CARTS.master='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30c0-12 8-20 18-20s18 8 18 20c0 6-2 9-4 11v9H18v-9c-2-2-4-5-4-11z" fill="currentColor" fill-opacity=".2"/><path d="M16 14L8 4M48 14l8-10"/><path d="M22 28l8 4M42 28l-8 4" stroke-width="4"/><path d="M24 44l4 4 4-4 4 4 4-4"/></svg>';
 CARTS.gun='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="34" r="9" fill="currentColor" fill-opacity=".2"/><path d="M30 30h24v7H34v6h-6z" fill="currentColor" fill-opacity=".35"/><path d="M54 28v5M10 20l6 4M8 34h5M12 48l5-5"/></svg>';
 CARDS.party.not='mech';CARDS.brute.not='mech';CARDS.fog.not='mech';
-CARDS.pipe={name:'配管',cost:35,col:'#5ec4e8',ch:'管',w:2.2,only:'mech',d:'CAMの部屋の、壁や障害物のすぐそばをタップして置く。生存者が近くを通ると破裂して、ガスが広がる',tool:'pipe'};
-CARDS.alarm={name:'警報部屋',cost:70,col:'#ffb43a',ch:'警',w:1.7,only:'mech',d:'CAMの部屋をタップして仕掛ける。生存者が入って0.5秒後にシャッターが降り、警報が鳴り、感染者が湧く。15秒たつか全滅させるとシャッターが戻る',tool:'alarm'};
+CARDS.pipe={name:'配管',cost:35,col:'#5ec4e8',ch:'管',w:2.2,only:'mech',d:'一部屋を選び、壁や障害物のすぐそばをタップして置く。生存者が近くを通ると破裂して、ガスが広がる',tool:'pipe'};
+CARDS.alarm={name:'警報部屋',cost:70,col:'#ffb43a',ch:'警',w:1.7,only:'mech',d:'一部屋を選んで仕掛ける。生存者が入って0.5秒後にシャッターが降り、警報が鳴り、感染者が湧く。15秒たつか全滅させるとシャッターが戻る',tool:'alarm'};
 CARTS.pipe='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40h14v-14h18v14h12" /><rect x="6" y="36" width="8" height="10" fill="currentColor" fill-opacity=".3"/><rect x="50" y="36" width="8" height="10" fill="currentColor" fill-opacity=".3"/><circle cx="33" cy="26" r="6" fill="currentColor" fill-opacity=".2"/><path d="M33 14v6M27 12c-3-4 3-5 0-9M39 12c3-4-3-5 0-9"/></svg>';
 CARTS.alarm='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 46V32a14 14 0 0 1 28 0v14z" fill="currentColor" fill-opacity=".22"/><path d="M12 52h40M32 10v-4M10 18l-4-3M54 18l4-3M12 32H6M58 32h-6"/><path d="M26 34a6 6 0 0 1 6-6" /></svg>';
 (function(){for(var k in CARTS)CARDS[k].art=CARTS[k]})();
@@ -5350,7 +5351,7 @@ function ejectFromDoors(list){
 }
 function playInstant(card){
   var inf=G.inf,def=CARDS[card];
-  if(card==='fog'&&G.cam==null){notify('紅の霧は、CAMを選んでから使います','warn');return false}
+  if(card==='fog'&&G.cam==null){notify('紅の霧は、部屋を選んでから使います','warn');return false}
   if(card==='dark'&&(G.phase!=='play'||!G.sim)){notify('暗転は本編中だけ使えます','warn');return false}
   if(card==='fog'&&G.phase!=='play'&&G.phase!=='prep')return false;
   if(inf.cost<def.cost)return false;
@@ -5416,8 +5417,14 @@ function mapClick(tx,ty){
   if(G.tool==='pipe'){
     var pd=CARDS.pipe;if(inf.cost<pd.cost)return;
     var TM=pl?MV.map:lv.map,PL0=G.sim?G.sim.pipes:inf.pipes,bestC=null,bestD=1e9;
-    /* タップした場所の近く(3マス以内)で、壁や障害物に接している置ける床を探す */
-    for(var dy2=-3;dy2<=3;dy2++)for(var dx2=-3;dx2<=3;dx2++){
+    /* 壁や障害物そのものをタップしたら、その壁に接する床に置く */
+    if(TM[ty][tx]===1||TM[ty][tx]===2)[[0,1],[0,-1],[1,0],[-1,0]].forEach(function(d){
+      var fx=tx+d[0],fy=ty+d[1];if(bestC||fx<0||fy<0||fx>=lv.W||fy>=lv.H||TM[fy][fx]!==0||!placeable(fx,fy)||roomAt(fx,fy)!==G.cam)return;
+      if(PL0.some(function(q){return Math.hypot(q.cx-fx-.5,q.cy-fy-.5)<1.2}))return;
+      bestC=[fx,fy,[-d[0],-d[1]]];
+    });
+    /* 床をタップしたら、近く(3マス以内)で壁や障害物に接している置ける床を探す */
+    if(!bestC)for(var dy2=-3;dy2<=3;dy2++)for(var dx2=-3;dx2<=3;dx2++){
       var cx2=tx+dx2,cy2=ty+dy2,dd2=Math.hypot(dx2,dy2);if(dd2>3.2||dd2>=bestD)continue;
       if(cx2<0||cy2<0||cx2>=lv.W||cy2>=lv.H||TM[cy2][cx2]!==0||!placeable(cx2,cy2)||roomAt(cx2,cy2)!==G.cam)continue;
       var nd3=null;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var v=TM[cy2+d[1]]&&TM[cy2+d[1]][cx2+d[0]];if(!nd3&&(v===1||v===2))nd3=d});
@@ -5495,7 +5502,7 @@ function paintInfected(){
   if(G.cam==null&&!G.tool)hint='マップ全体は、部屋の位置が分かる程度にしか見えません。部屋のカメラ(CAM)を選ぶと、その部屋の中を詳しく見られます。';
   else if(!G.tool)hint='カードの束をタップして広げ、使うカードを選びます。置くカードは、選んでから床(ドアは扉)をタップします。';
   else if(G.tool==='master')hint='切り札が出る場所を決めます。CAMの部屋に切り替えて、床をタップしてください。出陣後はスティックで移動、「攻撃」と「掴む」ボタンで操作します。';
-  else if(G.tool==='pipe')hint='壁か障害物のすぐそばの床をタップして、配管を置きます。生存者が近づくと破裂してガスが出ます。';
+  else if(G.tool==='pipe')hint='壁や障害物をタップすると、その壁に接して配管を置きます。生存者が近づくと破裂してガスが出ます。';
   else if(G.tool==='alarm')hint='警報を仕掛ける部屋の中をタップします。生存者が入って0.5秒後にシャッターが降りて、感染者が湧きます。';
   else if(G.tool==='fog')hint='霧を広げたい場所をタップします。そこから部屋いっぱいに霧が満ち、いま部屋にいる感染者が強化されます。';
   else if(G.phase==='prep')hint=(G.tool==='lock'?'ドアをタップして施錠します。もう一度タップすると解除します。':'部屋の床をタップして置きます。置いた物をもう一度タップすると取り除いて、コストが戻ります。オレンジの円の中は置けません。');
@@ -5557,7 +5564,12 @@ function drawOverview(c,ts){
   var lv=G.lv,bd=lv.bld;
   if(G.sim&&G.sim.blackout){c.fillStyle='#ffd27a';c.font='700 '+Math.round(ts*.7)+'px sans-serif';c.textAlign='left';c.textBaseline='bottom';c.fillText('停電中',bd.x*ts,bd.y*ts-4)}
   c.strokeStyle='#26363b';c.lineWidth=2;c.strokeRect(bd.x*ts,bd.y*ts,bd.w*ts,bd.h*ts);
-  if(G.sim&&G.sim.fogs)G.sim.fogs.forEach(function(f){var r=G.rooms[f.r];if(r){c.fillStyle='rgba(205,40,35,.28)';c.fillRect(r.x0*ts,r.y0*ts,(r.x1-r.x0+1)*ts,(r.y1-r.y0+1)*ts)}});
+  var fogR={};if(G.sim&&G.sim.fogs)G.sim.fogs.forEach(function(f){fogR[f.r]=1});((G.inf&&G.inf.fogFx)||[]).forEach(function(f){fogR[f.room]=1});
+  Object.keys(fogR).forEach(function(k){var r=G.rooms[k];if(r){c.fillStyle='rgba(205,40,35,.28)';c.fillRect(r.x0*ts,r.y0*ts,(r.x1-r.x0+1)*ts,(r.y1-r.y0+1)*ts);c.fillStyle='rgba(255,120,110,.95)';c.font='900 '+Math.round(ts*.55)+'px sans-serif';c.textAlign='left';c.textBaseline='top';c.fillText('霧',r.x0*ts+4,r.y0*ts+3)}});
+  ((G.inf&&G.inf.alarms)||[]).forEach(function(a){var r=G.rooms[a.r];if(!r)return;var on=a.st===1,col=on?'rgba(255,70,60,.95)':'rgba(255,180,58,.95)';
+    c.fillStyle=on?'rgba(255,70,60,.22)':'rgba(255,180,58,.18)';c.fillRect(r.x0*ts,r.y0*ts,(r.x1-r.x0+1)*ts,(r.y1-r.y0+1)*ts);
+    c.save();c.strokeStyle=col;c.lineWidth=2;c.setLineDash([6,5]);c.strokeRect(r.x0*ts+1,r.y0*ts+1,(r.x1-r.x0+1)*ts-2,(r.y1-r.y0+1)*ts-2);c.restore();
+    c.fillStyle=col;c.font='900 '+Math.round(ts*.55)+'px sans-serif';c.textAlign='left';c.textBaseline='top';c.fillText(a.st===2?'警(済)':'警',r.x0*ts+4,r.y0*ts+3)});
   if(lv.porch){var pc=lv.porch;c.fillStyle='#16242a';c.fillRect(pc.x0*ts,pc.y0*ts,(pc.x1-pc.x0+1)*ts,(pc.y1-pc.y0+1)*ts);c.strokeStyle='#3f5e68';c.lineWidth=2;c.strokeRect(pc.x0*ts+1,pc.y0*ts+1,(pc.x1-pc.x0+1)*ts-2,(pc.y1-pc.y0+1)*ts-2)}
   G.rooms.forEach(function(r){
     var x=r.x0*ts,y=r.y0*ts,w=(r.x1-r.x0+1)*ts,h=(r.y1-r.y0+1)*ts;
