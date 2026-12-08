@@ -1771,7 +1771,7 @@ window.__shin={packetFor:function(i){return packetFor(i)},fireFlareT:function(p,
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.92 · 2026-12-08 12:10';
+var BUILD='v0.96 · 2026-12-08 13:35';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BASEBY={};
 CAT.forEach(function(i){if(i.id==='objective'){i.name='バッテリー';i.note='作戦の目標。マップの奥に置かれている。これを持って昇降機(脱出口)に入らないと脱出できない。持っている間は動きが遅くなる。'}});
@@ -1871,6 +1871,57 @@ function playIntro(info){
     if(ev>0){c.save();c.translate(w*.5,h*.5);c.scale(pul*(.4+.6*ev),pul*(.4+.6*ev));c.globalAlpha=ev;c.textAlign='center';c.textBaseline='middle';c.font='900 '+Math.round(Math.min(w,h)*.2)+'px sans-serif';c.lineWidth=8;c.strokeStyle='#05080a';c.strokeText('VS',0,0);c.fillStyle='#e5533d';c.fillText('VS',0,0);c.restore()}
     var fo=t>2.8?Math.min(1,(t-2.8)/.4):0;if(fo>0){c.fillStyle='rgba(5,8,10,'+fo+')';c.fillRect(0,0,w,h)}
     if(t*1000<DUR+150)requestAnimationFrame(frame);else end();
+  }
+  requestAnimationFrame(frame);
+}
+/* 昇降機が閉まって上の階へ向かう演出(試合開始時以外・全端末) */
+function playElev(r){
+  if(document.getElementById('elevfx'))return;
+  var el=document.createElement('div');el.id='elevfx';el.style.cssText='position:fixed;inset:0;z-index:890;background:#05080a;touch-action:none';
+  var cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';el.appendChild(cv);document.body.appendChild(el);
+  var dpr=Math.min(2,window.devicePixelRatio||1),w=innerWidth,h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  var T0=performance.now(),DUR=4600,done=false,f0=FN[fiOf(r)]||'',f1=FN[fiOf(r+1)]||'';
+  function end(){if(done)return;done=true;el.remove()}
+  el._end=end;setTimeout(end,DUR+100);
+  function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+  function frame(now){
+    if(done)return;var t=(now-T0)/1000;c.clearRect(0,0,w,h);
+    var sh=t>1.1?(Math.sin(t*38)*1.2+Math.sin(t*23)*.8)*Math.min(1,(t-1.1)/.5):0;
+    c.save();c.translate(sh*.6,sh);
+    /* 内装 */
+    var bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#2b2a24');bg.addColorStop(1,'#14130f');c.fillStyle=bg;c.fillRect(-10,-10,w+20,h+20);
+    var cw=Math.min(w*.7,h*1.1),ch=h*.78,cx=w/2-cw/2,cy=h*.14;
+    c.fillStyle='#0b0d0c';c.fillRect(cx-8,cy-8,cw+16,ch+16);
+    /* 扉の向こう: 上昇する縦線 */
+    c.save();c.beginPath();c.rect(cx,cy,cw,ch);c.clip();
+    c.fillStyle='#10181a';c.fillRect(cx,cy,cw,ch);
+    var sp=Math.max(0,t-1)*h*1.2;
+    c.strokeStyle='rgba(180,210,200,.25)';c.lineWidth=2;
+    for(var i=0;i<14;i++){var xx=cx+((i*97)%101)/101*cw,ln=40+((i*53)%70);var yy=((((i*131)%200)/200*h+sp*(.6+(i%4)*.25))%(ch+ln))-ln;c.beginPath();c.moveTo(xx,cy+ch-yy);c.lineTo(xx,cy+ch-yy-ln);c.stroke()}
+    c.restore();
+    /* 閉まる扉 */
+    var d=ease(t/.9),pw=cw/2*d;
+    var dg=c.createLinearGradient(0,cy,cw,cy);dg.addColorStop(0,'#6d7377');dg.addColorStop(.5,'#8d9498');dg.addColorStop(1,'#6d7377');
+    c.fillStyle='#7c8387';c.fillRect(cx,cy,pw,ch);c.fillRect(cx+cw-pw,cy,pw,ch);
+    c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=3;c.strokeRect(cx,cy,pw,ch);c.strokeRect(cx+cw-pw,cy,pw,ch);
+    c.fillStyle='rgba(255,255,255,.08)';c.fillRect(cx+pw*.15,cy,pw*.12,ch);c.fillRect(cx+cw-pw*.85,cy,pw*.12,ch);
+    /* 閉じた扉を、階の明かりが下へ流れていく(上昇している表現) */
+    if(t>1){c.save();c.beginPath();c.rect(cx,cy,cw,ch);c.clip();
+      for(var k=0;k<3;k++){var by=((t-1)*h*.55+k*ch/3)%(ch+80)-40,bg2=c.createLinearGradient(0,cy+by-40,0,cy+by+40);bg2.addColorStop(0,'rgba(255,230,160,0)');bg2.addColorStop(.5,'rgba(255,230,160,.22)');bg2.addColorStop(1,'rgba(255,230,160,0)');c.fillStyle=bg2;c.fillRect(cx,cy+by-40,cw,80)}
+      c.restore()}
+    /* 階数表示 */
+    var sw=Math.min(240,w*.42),sx=w/2-sw/2,sy=cy-Math.min(60,h*.1);
+    c.fillStyle='#050706';c.fillRect(sx,sy-4,sw,Math.min(64,h*.11));
+    var cur=t>2.7?f1:f0,fs=Math.round(Math.min(52,h*.085));
+    c.font='900 '+fs+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=t>1?'#ff9a3c':'#7a5a38';
+    c.fillText((t>1?'▲ ':'')+cur,w/2,sy-4+Math.min(64,h*.11)/2);
+    c.restore();
+    /* 文言 */
+    c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e7e2d3';c.font='700 '+Math.round(Math.max(14,Math.min(26,h*.04)))+'px sans-serif';
+    c.globalAlpha=Math.min(1,Math.max(0,t-.6));c.fillText(t<2.7?'昇降機が閉まり、上の階へ向かう…':f1+' に到着',w/2,h*.94);c.globalAlpha=1;
+    var fo=t>DUR/1000-.4?Math.min(1,(t-(DUR/1000-.4))/.4):0;if(fo>0){c.fillStyle='rgba(5,8,10,'+fo+')';c.fillRect(0,0,w,h)}
+    requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
@@ -2325,6 +2376,7 @@ function stopLoop(){if(tGame){clearInterval(tGame);tGame=null}if(tSimI){clearInt
 function endPrep(){if(!G||G.phase!=='prep')return;G.phase='play';simStart();if(G.sim&&G.sim.fogs.length)sendFog();dirty=true;sendPhase();L('準備終了 → 本編 '+Math.round(G.rem)+'秒')}
 function nextRound(){
   if(!G||G.phase==='prep')return;
+  var ef=document.getElementById('elevfx');if(ef&&ef._end)ef._end();
   if(G.round>=CFG.rounds){G.phase='end';dirty=true;sendPhase();return}
   G.round++;G.players.forEach(function(p){p.money+=CFG.moneyR});
   setupRound();sendPhase();
@@ -2519,6 +2571,8 @@ function clientMsg(d){
       V.round=d.round;V.phase=d.phase;V.rem=d.rem;V.fn=d.fn;if(d.me)V.me=d.me;V.pickst=d.pickst||null;V.rd=d.rd||[0,0,0];V.hr=d.hr||0;if(d.intro)playIntro(d.intro);
       if(np)setupView();
       V.win=d.win||null;V.why=d.why||'';
+      if(d.phase==='result'&&d.win==='surv'&&d.round<CFG.rounds)playElev(d.round);
+      else if(d.phase!=='result'){var ef=document.getElementById('elevfx');if(ef&&ef._end)ef._end()}
     }
     else if(d.t==='tm'){if(V.phase==='prep'||V.phase==='pick')V.rem=d.rem}
     else if(d.t==='me'){V.me=d.me;if(d.me&&d.me.msg)notify(d.me.msg,'bad');if(PKS.open)paintBag()}
@@ -3562,6 +3616,7 @@ function endRound(win,why){
   var s=G.sim;if(!s||s.res)return;
   if(win==='surv')G.carryRem=Math.max(0,G.rem);
   s.res=win;s.resT=5;G.phase='result';G.win=win;G.why=why;dirty=true;sendPhase();
+  if(win==='surv'&&G.round<CFG.rounds)playElev(G.round);
   notifyAll(win==='surv'?'バッテリーを昇降機に運びました!':('感染者の勝ち: '+why),win==='surv'?'good':'bad');
 }
 function finishRound(){
@@ -3603,7 +3658,20 @@ function simStep(){
   if(s.res){s.resT-=dt;if(s.resT<=0){finishRound();return}}
   else{
     if(!(s.exitT>0))G.rem-=dt;
-    if(G.rem<=0){G.rem=0;endRound('inf','時間切れ');}
+    if(G.rem<=0||s.odOn){
+      G.rem=0;
+      /* 時間切れ: 即敗北ではなく、紫のガスが充満してダメージ(数回ごとに倍) */
+      if(!s.odOn){s.odOn=1;if(!s.od){s.od=0;s.odT=3;s.odN=0}notifyAll('時間切れ — 紫のガスが充満し始めた','bad')}
+      if(!(s.exitT>0)){
+        s.od+=dt;s.odT-=dt;
+        if(s.odT<=0){
+          s.odT=2;var odm=2*Math.pow(2,Math.floor(s.odN/4));s.odN++;
+          s.ps.forEach(function(q){if(q&&q.st==='ok'){
+            var oe=G.players[q.i]&&G.players[q.i].eq,of=1;if(oe){if(oe.head==='gasmask')of*=.85;if(oe.body==='hazmat')of*=.85}
+            var od2=Math.round(odm*of*10)/10;hurtP(q,od2,true);s.fx.push(['T',r2(q.x),r2(q.y-.7),'-'+od2,'#c27bff'])}});
+        }
+      }
+    }
   }
   s.fdT-=dt;
   if(s.fdT<=0){
@@ -3630,7 +3698,7 @@ function simStep(){
       var za=s.zs[a],zb=s.zs[b],ddx=zb.x-za.x,ddy=zb.y-za.y,dd=Math.hypot(ddx,ddy),mn=za.r+zb.r;
       if(dd>0&&dd<mn){var push=(mn-dd)/2/dd;moveE(za,-ddx*push,-ddy*push,za.r);moveE(zb,ddx*push,ddy*push,zb.r)}
     }
-    s.zs.forEach(function(z){if(z.hp<=0&&!z.bonus&&!s.res){z.bonus=1;var bn=4+Math.random();G.rem=Math.min(s.remCap||G.rem,G.rem+bn);showTD(bn);broadcast({t:'td',d:Math.round(bn*10)/10});s.fx.push(['T',r2(z.x),r2(z.y-.5),'+'+bn.toFixed(1)+'秒','#8cd96a'])}});
+    s.zs.forEach(function(z){if(z.hp<=0&&!z.bonus&&!s.res){z.bonus=1;if(s.odOn)return;var bn=4+Math.random();G.rem=Math.min(s.remCap||G.rem,G.rem+bn);showTD(bn);broadcast({t:'td',d:Math.round(bn*10)/10});s.fx.push(['T',r2(z.x),r2(z.y-.5),'+'+bn.toFixed(1)+'秒','#8cd96a'])}});
     s.zs=s.zs.filter(function(z){return z.hp>0});
     if(G.master&&G.master.on&&s.zs.indexOf(G.master.z)<0){G.master.on=false;notify('切り札が倒れました','bad');dirty=true}
   }
@@ -3700,7 +3768,7 @@ function packetFor(i){
   pk.nd=[];s.nades.forEach(function(n){if(seeOK(vw,n.x,n.y,R+2))pk.nd.push([r2(n.x),r2(n.y),THR[n.id].k,r2(n.t),n.hop>0?1:0])});
   pk.pp=[];(s.pipes||[]).forEach(function(q){if(seeOK(vw,q.cx,q.cy,R+1))pk.pp.push([q.x,q.y,q.nx,q.ny,q.done?1:0])});
   pk.cl=[];s.clouds.forEach(function(c){if(Math.hypot(c.x-vw.x,c.y-vw.y)<R+c.r+1)pk.cl.push([r2(c.x),r2(c.y),r2(c.r),r2(c.t)])});
-  pk.es=[s.elRep?1:0,s.elGo?1:0,s.elAll?1:0,(s.elN||[0,0])[0],(s.elN||[0,0])[1]];
+  pk.og=s.odOn?Math.min(1,.15+s.od/60):0;pk.es=[s.elRep?1:0,s.elGo?1:0,s.elAll?1:0,(s.elN||[0,0])[0],(s.elN||[0,0])[1]];
   pk.fe=s.flares.map(function(c){return [r2(c.x),r2(c.y),r2(c.t)]});pk.fl=[];s.flares.forEach(function(c){if(Math.hypot(c.x-vw.x,c.y-vw.y)<R+c.R+1)pk.fl.push([r2(c.x),r2(c.y),r2(c.R),r2(c.t)])});
   if(me){
     var w=me.ws[me.wi],res=w.ammo?(G.players[i].inv[w.ammo]||0):0;
@@ -4569,6 +4637,11 @@ function drawPlay(now){
   /* 見える範囲の外側を暗く */
   var g=c.createRadialGradient(w/2,h/2,R*ts*.55,w/2,h/2,R*ts*1.15);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=g;c.fillRect(0,0,w,h);
+  if(st.og>0){
+    var og=st.og,gr=Math.max(w,h)*(.95-.6*og),gg=c.createRadialGradient(w/2,h/2,gr*.35,w/2,h/2,gr*1.25);
+    gg.addColorStop(0,'rgba(150,60,210,'+(.06+.16*og)+')');gg.addColorStop(1,'rgba(120,30,190,'+(.35+.4*og)+')');
+    c.fillStyle=gg;c.fillRect(0,0,w,h);
+  }
   var m=st.m;
   if(m&&m[17]>0&&m[2]===0){var mrr=m[16]/100;if(mrr<.5){var al=Math.min(.7,(.5-mrr)*1.3)*(.85+.15*Math.sin(now/200)),g4=c.createRadialGradient(w/2,h*.44,Math.min(w,h)*.22,w/2,h*.44,Math.max(w,h)*.7);g4.addColorStop(0,'rgba(60,20,90,0)');g4.addColorStop(1,'rgba(60,20,90,'+al+')');c.fillStyle=g4;c.fillRect(0,0,w,h)}}
   if(m&&m[22]>0){c.fillStyle='rgba(255,255,255,'+Math.min(.95,m[22]*1.4)+')';c.fillRect(0,0,w,h)}
@@ -4673,7 +4746,7 @@ function paintHud(){
   (function(){var pw=$('#pvw');if(pw){pw.classList.toggle('dwn',!!(m&&m[2]===1));pw.style.setProperty('--bl',st.bl||0)}})();
   if(V.phase==='prep')h+='<div class="lobn"><b>準備完了 — 昇降機の中で待機中</b><span>アイテムの受け渡しができます(射撃・投擲・使用は不可)。全員そろうか時間になると扉が開きます</span><button class="btn line small" data-act="sready">準備を取り消す</button></div>';
   var tm=Math.max(0,Math.ceil(V.rem||0));
-  h+='<div class="htime'+(tm<=20?' low':'')+'">'+mmss(tm)+'</div>';
+  h+='<div class="htime'+(tm<=20||st.og>0?' low':'')+'">'+(st.og>0?'ガス':mmss(tm))+'</div>';
   var obj='バッテリーを探せ';
   if(st.es&&st.es[0]){var en=st.es;obj=en[2]?'全員乗った! 昇降機が閉まる…':en[1]?'昇降機が閉まる! 急いで乗れ':'昇降機が復旧 → 乗った人 '+en[3]+'/'+en[4]+'(全員でなければ「次の階へ」)'}
   if(st.xp>0)obj=(st.es&&st.es[1]?'昇降機が閉まる… ':'昇降機で脱出中… ')+st.xp+'%';
@@ -5802,7 +5875,7 @@ function paintInfected(){
   h+='</span><span class="gsp"></span>';
   if(G.phase==='play'||G.phase==='result')h+='<span class="chip">'+esc(batNote())+'</span>';
   else if(G.phase==='end')h+='<span class="chip good">'+(G.win==='surv'?'生存者の勝ち':'あなたの勝ち')+'</span>';
-  h+='<span class="cs num">コスト <b>'+Math.floor(inf.cost)+'</b>/'+inf.max+'</span><span class="cs num tmc">'+label+' <b>'+(pr||G.phase==='play'?mmss(G.rem):'—')+'</b></span>';
+  h+='<span class="cs num">コスト <b>'+Math.floor(inf.cost)+'</b>/'+inf.max+'</span><span class="cs num tmc">'+(G.sim&&G.sim.odOn?'時間切れ':label)+' <b>'+(G.sim&&G.sim.odOn?'ガス':pr||G.phase==='play'?mmss(G.rem):'—')+'</b></span>';
   if(pr){var wt=0;G.players.forEach(function(p,i){var sl=S.sl[i];if(p.in&&sl&&sl.up&&!sl.dummy&&!p.ready)wt++});
     h+='<span class="chip'+(wt?'':' good')+'">生存者 '+(wt?wt+'人待ち':'全員準備完了')+'</span><button class="btn inf" data-act="prepok">'+(G.hready?'準備完了を取り消す':'準備完了')+'</button>'}
   if(G.phase==='play'&&!G.masterUsed&&!G.master&&G.sim&&G.sim.t<MASTER_T&&!isDbg()){h+='<span class="chip">切り札のカードまで '+Math.ceil(MASTER_T-G.sim.t)+'秒</span>'}
