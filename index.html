@@ -169,6 +169,8 @@ button[disabled]{cursor:default}
 .pvw canvas{position:absolute;left:0;top:0;display:block}
 .hud{position:absolute;inset:0;pointer-events:none;color:#e7e2d3;font-size:13px}
 .hud>div{position:absolute}
+.lobn{left:50%;top:64px;transform:translateX(-50%);text-align:center;background:rgba(10,14,16,.78);border:1px solid rgba(140,217,106,.6);border-radius:10px;padding:8px 14px;pointer-events:none;max-width:78%}
+.lobn b{display:block;color:#b8f08c;font-size:14px}.lobn span{display:block;font-size:11px;opacity:.85;margin:2px 0 6px}.lobn button{pointer-events:auto}
 .htime{top:6px;left:50%;transform:translateX(-50%);font:900 44px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.6);padding:2px 18px;border-radius:6px;text-shadow:0 0 6px #000}
 .tmc b{font-size:30px!important}
 .tdp{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:9999;pointer-events:none;font:900 56px/1 system-ui,sans-serif;padding:4px 22px;border-radius:10px;background:rgba(0,0,0,.55);text-shadow:0 0 8px #000;animation:tdp 2.2s ease-out forwards}
@@ -1764,12 +1766,12 @@ setInterval(function(){
 setInterval(function(){if(S.view==='room'){paintRoster();paintNet()}paintLog();paintNotice()},500);
 window.addEventListener('pagehide',function(){if(S.host)broadcast({t:'bye'});else send(S.ctl,{t:'bye'});stopAll(false)});
 
-window.__shin={get CHARS(){return CHARS},los:los,smokeCap:smokeCap,seeOK:seeOK,drawGear:function(c,o){return drawGear(c,o)},mapClick:function(x,y){return mapClick(x,y)},drawPipe:function(){return drawPipe.apply(null,arguments)},drawDoorT:function(){return drawDoorT.apply(null,arguments)},drawMaster:function(c,o){return drawMaster(c,o)},masterSpawn:function(x,y){return masterSpawn(x,y)},modRows:function(m){return modRows(m)},hostMsg:function(i,d){return hostMsg(i,d)},setV:function(v){V=v},pickHtml:function(){return pickHtml()},MVg:function(){return MV},hurtP:function(p,d,s){return hurtP(p,d,s)},doorPush:function(e,a,b,dt,c){return doorPush(e,a,b,dt,c)},drawMutant:function(c,o){return drawMutant(c,o)},meleeStrike:function(p,w){return meleeStrike(p,w)},drawSurvivor:function(c,o){return drawSurvivor(c,o)},showTD:function(d){return showTD(d)},endPick:function(){return endPick()},zHear:function(p,w){return zHear(p,w)},dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){return crateHit(c,d,p)},itemIcon:function(a,b){return itemIcon(a,b)},openBag:function(o){return openBag(o)},paintBag:function(){return paintBag()},V:function(){return V},S:S,startGame:startGame,clientMsg:clientMsg,hostMsg:hostMsg,mapClick:mapClick,nextRound:nextRound,endPrep:function(){if(G&&G.phase==='pick')endPick();return endPrep()},hostInput:function(i,d){return hostInput(i,d)},get CT(){return CT},simSpawn:function(u){return simSpawn(u)},clientState:function(d){return clientState(d)},simStep:function(){return simStep()},bfsFrom:function(x,y,t){return bfsFrom(x,y,t)},get MV(){return MV},get G(){return G},get V(){return V}};
+window.__shin={packetFor:function(i){return packetFor(i)},fireFlareT:function(p,id){return fireFlare(p,id)},get CHARS(){return CHARS},los:los,smokeCap:smokeCap,seeOK:seeOK,drawGear:function(c,o){return drawGear(c,o)},mapClick:function(x,y){return mapClick(x,y)},drawPipe:function(){return drawPipe.apply(null,arguments)},drawDoorT:function(){return drawDoorT.apply(null,arguments)},drawMaster:function(c,o){return drawMaster(c,o)},masterSpawn:function(x,y){return masterSpawn(x,y)},modRows:function(m){return modRows(m)},hostMsg:function(i,d){return hostMsg(i,d)},setV:function(v){V=v},pickHtml:function(){return pickHtml()},MVg:function(){return MV},hurtP:function(p,d,s){return hurtP(p,d,s)},doorPush:function(e,a,b,dt,c){return doorPush(e,a,b,dt,c)},drawMutant:function(c,o){return drawMutant(c,o)},meleeStrike:function(p,w){return meleeStrike(p,w)},drawSurvivor:function(c,o){return drawSurvivor(c,o)},showTD:function(d){return showTD(d)},endPick:function(){return endPick()},zHear:function(p,w){return zHear(p,w)},dropAll:function(p){return dropAll(p)},crateHit:function(c,d,p){return crateHit(c,d,p)},itemIcon:function(a,b){return itemIcon(a,b)},openBag:function(o){return openBag(o)},paintBag:function(){return paintBag()},V:function(){return V},S:S,startGame:startGame,clientMsg:clientMsg,hostMsg:hostMsg,mapClick:mapClick,nextRound:nextRound,endPrep:function(){if(G&&G.phase==='pick')endPick();return endPrep()},hostInput:function(i,d){return hostInput(i,d)},get CT(){return CT},simSpawn:function(u){return simSpawn(u)},clientState:function(d){return clientState(d)},simStep:function(){return simStep()},bfsFrom:function(x,y,t){return bfsFrom(x,y,t)},get MV(){return MV},get G(){return G},get V(){return V}};
 /* ================= ゲーム本編(研究施設) =================
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.87 · 2026-12-07 16:10';
+var BUILD='v0.91 · 2026-12-08 11:40';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BASEBY={};
 CAT.forEach(function(i){if(i.id==='objective'){i.name='バッテリー';i.note='作戦の目標。マップの奥に置かれている。これを持って昇降機(脱出口)に入らないと脱出できない。持っている間は動きが遅くなる。'}});
@@ -2187,6 +2189,7 @@ function levelInfo(lv){
     }
     spawn={x:bx+.5,y:by+.5};
   }
+  var ed=(lv.eRooms||[]).filter(function(e){return e.kind==='down'})[0];if(ed)spawn={x:ed.cx+.5,y:ed.cy+.5};
   return {up:up,down:down,goal:goal,spawn:spawn};
 }
 function mapPack(){return G.lvs.map(function(lv){return {W:lv.W,H:lv.H,r:lv.map.map(function(r){return r.join('')})}})}
@@ -2222,13 +2225,67 @@ function setupRound(){
   G.inf={max:CFG.costMax+(G.round-1)*CFG.costR+((ICHARS[G.hch]&&ICHARS[G.hch].cmax)||0),cost:0,units:[],locks:{},nid:1,hand:[],drawT:0,fogFx:[],fresh:0,pipes:[],alarms:[]};G.hsel=-1;G.handOpen=false;
   G.inf.hand.push(['mut','run','lock'][Math.floor(Math.random()*3)]);while(G.inf.hand.length<HANDMAX)G.inf.hand.push(drawCard(G.inf));G.inf.fresh=G.inf.hand.length;
   G.inf.cost=G.inf.max;
-  G.master=null;G.glock=null;G.players.forEach(function(p){p.ready=false});G.hready=false;G.phase='prep';G.rem=CFG.prep;G.tool=null;G.hsel=-1;G.sim=null;G.ents=[];G.win=null;G.why='';MV=null;dirty=true;
+  G.master=null;G.glock=null;G.players.forEach(function(p){p.ready=false});G.hready=false;G.phase='prep';G.rem=CFG.prep;G.tool=null;G.hsel=-1;G.sim=null;G.ents=[];G.win=null;G.why='';MV=null;G.lob={ps:[null,null,null],loot:[],seq:0,tk:0};dirty=true;
+}
+/* 昇降機: 外側5×5・中身3×3の小部屋を作る(扉は1か所)。階段の位置に近い空きに置く */
+function elevBfs(map,W,H,sx,sy){
+  var seen=new Uint8Array(W*H),q=[sy*W+sx];seen[q[0]]=1;
+  for(var h=0;h<q.length;h++){var c=q[h],cx=c%W,cy=(c-cx)/W;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=cx+d[0],ny=cy+d[1];if(nx<0||ny<0||nx>=W||ny>=H||seen[ny*W+nx])return;var v=map[ny][nx];if(v===1||v===2)return;seen[ny*W+nx]=1;q.push(ny*W+nx)})}
+  return seen;
+}
+function carveElev(lv,st,kind){
+  var W=lv.W,H=lv.H,map=lv.map,bd=lv.bld,rx=Math.floor(lv.start[0][0]),ry=Math.floor(lv.start[0][1]);
+  var occ=[];(lv.loot||[]).forEach(function(l){occ.push([l[2],l[3]])});(lv.enemies||[]).forEach(function(e){occ.push([e[1],e[2]])});
+  (lv.stairs||[]).forEach(function(t){if(t!==st)occ.push([t.x,t.y])});(lv.start||[]).forEach(function(t){occ.push([t[0],t[1]])});
+  (lv.eRooms||[]).forEach(function(e){occ.push([e.cx+.5,e.cy+.5])});
+  var before=elevBfs(map,W,H,rx,ry),cands=[];
+  for(var cy=bd.y+3;cy<bd.y+bd.h-3;cy++)for(var cx=bd.x+3;cx<bd.x+bd.w-3;cx++){
+    var ok=true,wl=0;
+    for(var dy=-2;dy<=2&&ok;dy++)for(var dx=-2;dx<=2;dx++){var v=map[cy+dy][cx+dx];if(v===3||v===4||v===5||v===6){ok=false;break}if(v===1)wl++}
+    if(!ok||wl>7)continue;
+    if(occ.some(function(o){return Math.abs(o[0]-(cx+.5))<=3.2&&Math.abs(o[1]-(cy+.5))<=3.2}))continue;
+    cands.push([Math.hypot(cx+.5-st.x,cy+.5-st.y),cx,cy]);
+  }
+  cands.sort(function(a,b){return a[0]-b[0]});
+  var SIDES=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(var ci=0;ci<cands.length&&ci<400;ci++){
+    var cx2=cands[ci][1],cy2=cands[ci][2];
+    for(var si=0;si<4;si++){
+      var sd=SIDES[si],ox=cx2+sd[0]*3,oy=cy2+sd[1]*3;
+      if(map[oy][ox]!==0||before[oy*W+ox]!==1)continue;
+      var save=[];for(var y=-2;y<=2;y++)for(var x=-2;x<=2;x++)save.push([cx2+x,cy2+y,map[cy2+y][cx2+x]]);
+      for(var y2=-2;y2<=2;y2++)for(var x2=-2;x2<=2;x2++)map[cy2+y2][cx2+x2]=(Math.abs(x2)===2||Math.abs(y2)===2)?1:0;
+      var dxx=cx2+sd[0]*2,dyy=cy2+sd[1]*2;map[dyy][dxx]=5;
+      var after=elevBfs(map,W,H,rx,ry),good=after[oy*W+ox]===1&&after[dyy*W+dxx]===1;
+      for(var k=0;good&&k<W*H;k++){
+        if(before[k]!==1||after[k]===1)continue;
+        var kx=k%W,ky=(k-kx)/W;if(Math.abs(kx-cx2)<=2&&Math.abs(ky-cy2)<=2)continue;
+        good=false;
+      }
+      if(good){
+        st.x=cx2+.5;st.y=cy2+.5;(lv.eRooms=lv.eRooms||[]).push({kind:kind,cx:cx2,cy:cy2,door:[dxx,dyy],dir:sd});
+        return true;
+      }
+      save.forEach(function(q){map[q[1]][q[0]]=q[2]});
+    }
+  }
+  return false;
+}
+function carveAllElev(lvs){
+  lvs.forEach(function(lv){
+    var up=null,down=null;(lv.stairs||[]).forEach(function(t){if(t.to===lv.fi-1)up=t;if(t.to===lv.fi+1)down=t});
+    if(up)carveElev(lv,up,'up');
+    if(down)carveElev(lv,down,'down');
+    else{var si=levelInfo(lv);carveElev(lv,{x:si.spawn.x,y:si.spawn.y},'down')}
+  });
 }
 function startGame(){
   if(!canStart()||G)return;
   var seed=(Math.floor(Math.random()*4294967295))>>>0;
   G={seed:seed,round:1,phase:'prep',rem:CFG.prep,players:[],lvs:LG.gen(seed,CFG.diff)};
   for(var i=0;i<3;i++){var p=newPlayer();p.in=!!(S.sl[i]&&S.sl[i].up);G.players.push(p)}
+  carveAllElev(G.lvs);
   setupRound();
   G.masterUsed=false;G.phase='pick';G.rem=CFG.pickT;G.hok=false;G.hch=-1;G.players.forEach(function(p){p.ch=-1;p.chOk=false});
   G.chk=mapSum(G.lvs[fiOf(1)]);
@@ -2269,7 +2326,7 @@ function nextRound(){
 /* 生存者からの操作 */
 function hostMsg(idx,d){
   if(!G||!d)return;var p=G.players[idx];if(!p)return;
-  if(d.t==='ready'){if(G.phase==='prep'){p.ready=!!d.v;sendPhase();dirty=true;prepCheck()}return}
+  if(d.t==='ready'){if(G.phase==='prep'){p.ready=!!d.v;if(p.ready)lobbyEnter(idx);else lobbyLeave(idx);sendPhase();dirty=true;prepCheck()}return}
   if(d.t==='hchar'){if(G.phase==='pick'&&!G.hok&&document.getElementById('dbgwrap')&&d.v>=0&&d.v<ICHARS.length){G.hch=d.v;if(d.ok)G.hok=true;sendPhase();dirty=true;paintGame()}return}
   if(d.t==='char'){if(G.phase==='pick'&&d.c>=0&&d.c<CHARS.length&&!p.chOk){p.ch=d.c;if(d.ok)p.chOk=true;sendPhase();dirty=true}return}
   if(d.t==='mod'&&G.phase==='prep'){
@@ -2327,20 +2384,21 @@ function hostMsg(idx,d){
       else p.msg='そこには置けません';
     }
     sendMe(idx);dirty=true;
-  }else if(d.t==='pdrop'&&G.phase==='play'&&G.sim&&G.sim.ps[idx]&&G.sim.ps[idx].st==='ok'){
-    var sp0=G.sim.ps[idx],pi3=-1;p.pack.items.forEach(function(x,q){if(x.uid===d.uid)pi3=q});
+  }else if(d.t==='pdrop'&&lobCtx(idx)){
+    var XC=lobCtx(idx),sp0=XC.sp,pi3=-1;p.pack.items.forEach(function(x,q){if(x.uid===d.uid)pi3=q});
     if(pi3>=0){
       var it3=p.pack.items[pi3],did=it3.id,cnt3=Math.max(1,Math.min(it3.n,(d.n|0)||it3.n));
       it3.n-=cnt3;if(it3.n<=0)p.pack.items.splice(pi3,1);
       syncInv(p);
       var ang3=Math.random()*6.2832,lx=sp0.x+Math.cos(ang3)*.5,ly=sp0.y+Math.sin(ang3)*.5;
-      if(blk(Math.floor(lx),Math.floor(ly))){lx=sp0.x;ly=sp0.y}
-      G.sim.loot.push({uid:uidN++,id:did,n:cnt3,x:lx,y:ly});
+      if(XC.play&&blk(Math.floor(lx),Math.floor(ly))){lx=sp0.x;ly=sp0.y}
+      if(!XC.play){var cc0=XC.c;lx=Math.max(cc0.x-1.2,Math.min(cc0.x+1.2,lx));ly=Math.max(cc0.y-1.2,Math.min(cc0.y+1.2,ly))}
+      XC.loot.push({uid:uidN++,id:did,n:cnt3,x:lx,y:ly});
       say(sp0,BYID[did].name+'を足元に置いた');
     }
     sendMe(idx);
-  }else if(d.t==='ppick'&&G.phase==='play'&&G.sim&&G.sim.ps[idx]&&G.sim.ps[idx].st==='ok'){
-    var sp1=G.sim.ps[idx],lt=G.sim.loot,li1=-1;lt.forEach(function(x,q){if(x.uid===d.uid)li1=q});
+  }else if(d.t==='ppick'&&lobCtx(idx)){
+    var XC2=lobCtx(idx),sp1=XC2.sp,lt=XC2.loot,li1=-1;lt.forEach(function(x,q){if(x.uid===d.uid)li1=q});
     if(li1>=0&&Math.hypot(lt[li1].x-sp1.x,lt[li1].y-sp1.y)<=2.3){
       var lo=lt[li1],cl2=p.pack.items.map(function(x){return Object.assign({},x)}),prw2=prows(p.eq.bag),left2;
       if(d.x!=null&&poverlaps(cl2,prw2,null,lo.id,d.x|0,d.y|0,(d.r|0)&1)&&!poverlaps(cl2,prw2,null,lo.id,d.x|0,d.y|0,(d.r|0)&1).length){
@@ -2374,6 +2432,42 @@ function hostMsg(idx,d){
     if(cur&&padd(tr,rw,cur,1)>0){p.msg='持ち物に入りきりません。先にマスを空けてください';sendMe(idx);return}
     p.pack.items=tr;p.eq[slot]=nid;syncInv(p);if(G.phase==='play')refreshGear(idx);sendMe(idx);dirty=true;
   }
+}
+/* ---------- 昇降機のロビー: 準備完了にした生存者は、始まるまで昇降機の中で待つ ---------- */
+function lobCtx(idx){
+  if(G.phase==='play'&&G.sim&&G.sim.ps[idx]&&G.sim.ps[idx].st==='ok')return {play:true,sp:G.sim.ps[idx],loot:G.sim.loot};
+  if(G.phase==='prep'&&!G.sim&&G.lob&&G.lob.ps[idx]){var er=elevRoom('down');return er?{play:false,sp:G.lob.ps[idx],loot:G.lob.loot,c:{x:er.cx+.5,y:er.cy+.5}}:null}
+  return null;
+}
+function elevRoom(kind){return (G.lv.eRooms||[]).filter(function(e){return e.kind===kind})[0]}
+function lobbyEnter(i){
+  var sl=S.sl[i];if(!G.lob||G.sim||!sl||!sl.up||sl.dummy||!sl.str)return;var er=elevRoom('down');if(!er)return;
+  var off=[[-.9,-.7],[.9,-.7],[0,.8]][i]||[0,0];
+  G.lob.ps[i]={x:er.cx+.5+off[0],y:er.cy+.5+off[1],face:0,moving:0,say:'',sayT:0,inp:{mx:0,my:0}};
+}
+function lobbyLeave(i){if(G.lob&&G.lob.ps[i]){G.lob.ps[i]=null;sendMe(i)}}
+function lobbyStep(dt){
+  var L=G.lob,er=elevRoom('down');if(!er)return;var cx=er.cx+.5,cy=er.cy+.5;L.tk++;
+  L.ps.forEach(function(q,i){
+    if(!q)return;var mx=q.inp.mx,my=q.inp.my,mag=Math.min(1,Math.hypot(mx,my));
+    if(q.sayT>0)q.sayT-=dt;
+    q.moving=mag>.15?1:0;
+    if(q.moving){var k=2.6*mag*dt/Math.hypot(mx,my);q.x+=mx*k;q.y+=my*k;q.face=Math.atan2(my,mx)}
+  });
+  var live=L.ps.filter(Boolean);
+  for(var a=0;a<live.length;a++)for(var b=a+1;b<live.length;b++){var dx=live[b].x-live[a].x,dy=live[b].y-live[a].y,d=Math.hypot(dx,dy);if(d>0&&d<.6){var pu=(.6-d)/2/d;live[a].x-=dx*pu;live[a].y-=dy*pu;live[b].x+=dx*pu;live[b].y+=dy*pu}}
+  live.forEach(function(q){q.x=Math.max(cx-1.2,Math.min(cx+1.2,q.x));q.y=Math.max(cy-1.2,Math.min(cy+1.2,q.y))});
+  if(L.tk%2===0)L.ps.forEach(function(q,i){if(q&&S.sl[i]&&S.sl[i].str)send(S.sl[i].str,lobbyPacket(i))});
+}
+function lobbyPacket(i){
+  var L=G.lob,me=L.ps[i],pl=G.players[i],er=elevRoom('down'),ws=mkWeapons(pl.eq),w=ws[0];
+  var pk={t:'S',n:++L.seq,tm:Math.round(G.rem*10)/10,v:[r2(me.x),r2(me.y)],p:[],z:[],f:[],bc:-1,r:8,lob:1,ld:er?er.door:null,zn:[],tl:[],cr:[],bx:[],nd:[],pp:[],cl:[],fe:[],fl:[],es:[0,0,0,0,0]};
+  L.ps.forEach(function(q,j){if(!q)return;var wj=mkWeapons(G.players[j].eq)[0];
+    pk.p.push([j,r2(q.x),r2(q.y),100,0,r2(q.face),0,0,wj.id,0,q.moving?1:0,0,0,0,0,0,0,0,0,0,(G.players[j].ch)|0,0])});
+  pk.lt=L.loot.map(function(l){return [l.uid,l.id,l.n,r2(l.x),r2(l.y)]});
+  pk.m=[100,100,0,0,0,w.mag,w.ammo?(pl.inv[w.ammo]||0):0,0,0,w.name,me.say&&me.sayT>0?me.say:'',w.melee?1:0,0,100,100,0,100,100,0,w.melee?w.range:Math.min(w.range,9),0,'',0,pl.inv.revive||0];
+  pk.ws=ws.map(function(x){return x.name});
+  return pk;
 }
 function refreshGear(i){
   var sp=G.sim&&G.sim.ps[i],pl=G.players[i];if(!sp||!pl)return;
@@ -2415,6 +2509,7 @@ function clientMsg(d){
   }else if(V){
     if(d.t==='ph'){
       var np=(d.phase==='prep'&&(V.phase!=='prep'||V.round!==d.round));
+      if(np||d.phase!=='prep'){V.lobOn=false;V.lobD=0}
       V.round=d.round;V.phase=d.phase;V.rem=d.rem;V.fn=d.fn;if(d.me)V.me=d.me;V.pickst=d.pickst||null;V.rd=d.rd||[0,0,0];V.hr=d.hr||0;if(d.intro)playIntro(d.intro);
       if(np)setupView();
       V.win=d.win||null;V.why=d.why||'';
@@ -2553,6 +2648,10 @@ function simStart(){
   MV={W:W,H:H,map:map};
   var sim={t:0,seq:0,dhp:{},dst:{},zs:[],ps:[null,null,null],fx:[],fd:new Int16Array(W*H).fill(32767),fdT:0,nid:1,nades:[],clouds:[],flares:[],boxes:[],crates:[],loot:[],res:null,resT:0,bat:{x:0,y:0,by:-1,cd:0},pipes:G.inf.pipes.slice(),alm:G.inf.alarms,cdoor:{},shut:{}};
   G.sim=sim;G.win=null;G.why='';
+  /* 昇降機で着いた: 最初は扉が閉まっていて、少しして開く */
+  (function(){var er=(lv.eRooms||[]).filter(function(e){return e.kind==='down'})[0];if(!er)return;
+    var k=er.door[1]*W+er.door[0];map[er.door[1]][er.door[0]]=4;sim.shut[k]=1;sim.dhp[k]=SHUT_HP;sim.elOpen={k:k,t:1.6}})();
+  if(G.lob){G.lob.loot.forEach(function(l){sim.loot.push(l)});G.lob=null}
   /* 出発点の近くの床に3人を並べる */
   var sp=G.info.spawn,stx=Math.floor(sp.x),sty=Math.floor(sp.y);
   var d0=bfsFrom(stx,sty),cells=[];
@@ -2728,6 +2827,7 @@ function seenBySurv(x,y){
   return G.sim.ps.some(function(p){return p&&p.st==='ok'&&Math.hypot(p.x-x,p.y-y)<=p.R&&los(p.x,p.y,x,y)});
 }
 function hostInput(idx,d){
+  if(G&&!G.sim&&G.lob&&G.lob.ps[idx]){var li=G.lob.ps[idx].inp;li.mx=+d.mx||0;li.my=+d.my||0;return}
   var s=G&&G.sim;if(!s||!s.ps[idx])return;var i=s.ps[idx].inp;
   i.mx=+d.mx||0;i.my=+d.my||0;i.f=d.f?1:0;i.a=+d.a||0;i.ah=d.ah?1:0;
   i.s=d.s|0;i.r=d.r|0;i.d=d.d|0;i.ch=d.ch|0;i.cv=d.cv|0;i.fd=+d.fd||0;i.sr=d.sr|0;i.mc=d.mc|0;
@@ -3092,7 +3192,7 @@ function pUpdate(p,dt){
     else if(p.rel<=0&&w.mag>=w.max)say(p,'マガジンは満タン');
     else{p.hold=null;startReload(p,w)}
   }
-  if(inp.d!==c.d){c.d=inp.d;dropBat(p)}
+  if(inp.d!==c.d){c.d=inp.d;if(s.elRep&&!s.elGo&&!p.carry&&p.st==='ok'&&elZone(p))elRequest(p);else dropBat(p)}
   p.cool=Math.max(0,p.cool-dt);
   if(p.rel>0){p.rel-=dt;p.raise=2.5;if(p.rel<=0)finishReload(p,w)}
   var relE=p.fPrev&&!inp.f;if(inp.f)p.fdLatch=inp.fd;
@@ -3106,7 +3206,7 @@ function pUpdate(p,dt){
     if(want&&p.cool<=0&&p.rel<=0&&p.swT<=0&&!p.heal)fire(p,w);
   }
   /* バッテリーを拾う */
-  if(s.bat.by<0&&s.bat.cd<=0&&Math.hypot(p.x-s.bat.x,p.y-s.bat.y)<.9){
+  if(s.bat.by<0&&!s.elRep&&s.bat.cd<=0&&Math.hypot(p.x-s.bat.x,p.y-s.bat.y)<.9){
     s.bat.by=p.i;p.carry=1;say(p,'バッテリーを拾った! 昇降機へ運ぼう');
     broadcast({t:'ev',m:(p.i+1)+'Pがバッテリーを拾いました'});
   }
@@ -3125,12 +3225,13 @@ function throwNade(p,id,fd){
   takeInv(p,id);
 }
 /* 信号弾: 構えた方向へ撃つ。当たった所が燃え、煙に撃ち込むと大きく燃える */
+var FLARE_HIT=120,FLARE_AREA=70,FLARE_DOOR=40;
 function fireFlare(p,id){
   var s=G.sim,dx=Math.cos(p.aim),dy=Math.sin(p.aim),ox=p.x+dx*.5,oy=p.y+dy*.5;
   var wl=rayWall(ox,oy,dx,dy,13),d=wl.d,hit=null;
   s.zs.forEach(function(z){var t=rayCircle(ox,oy,dx,dy,z.x,z.y,z.r+.1);if(t>=0&&t<d){d=t;hit=z}});
   var ix=ox+dx*Math.max(0,d-.06),iy=oy+dy*Math.max(0,d-.06),gas=!!inCloud(ix,iy);
-  var R=gas?5.6:3.0,stun=gas?2.4:1.1,dps=gas?14:5,dur=gas?6:4;
+  var R=gas?5.6:3.0,stun=gas?2.4:1.1,dps=gas?8:3,dur=gas?6:4;
   s.flares.push({x:ix,y:iy,t:gas?9:7,R:R});
   s.fx.push(['t',r2(ox),r2(oy),r2(ix),r2(iy),0,.3,1]);
   s.fx.push(['b',r2(ix),r2(iy),r2(gas?R:R*.7),2]);
@@ -3138,8 +3239,16 @@ function fireFlare(p,id){
     var dd=Math.hypot(z.x-ix,z.y-iy);
     if(dd>R+z.r&&z!==hit)return;
     if(z.holding)endGrab(z.holding,true);
+    /* 着弾の衝撃: 直撃は大ダメージ、近いほど大きい。そのあと弱い継続ダメージ */
+    var ddz=Math.hypot(z.x-ix,z.y-iy),fz=z===hit?1:Math.max(.3,1-ddz/(R+z.r)*.7);
+    if(z===hit||nLos(ix,iy,z.x,z.y)){z.hp-=(z===hit?FLARE_HIT:FLARE_AREA)*fz*(gas?1.3:1);z.hurtT=.2;
+      if(!z.master&&!z.holding&&z.hp>0){var kf=z.et.tough?.2:z.et.big?.4:z.et.armor?.7:1,ux=(z.x-ix)/(ddz||1),uy=(z.y-iy)/(ddz||1);moveE(z,ux*.9*fz*kf,uy*.9*fz*kf,z.r)}}
     z.stun=Math.max(z.stun||0,stun);z.burnT=Math.max(z.burnT||0,dur);z.burnDps=Math.max(z.burnDps||0,z===hit?dps*1.6:dps);z.burnAcc=0;
   });
+  /* ドアや鍵付きドアにも大きなダメージ(当たったドアと、近くのドア) */
+  (function(){var W=MV.W,dk={};if(wl.tx>=0)dk[wl.ty*W+wl.tx]=FLARE_DOOR;
+    for(var yy=Math.floor(iy-2);yy<=Math.floor(iy+2);yy++)for(var xx=Math.floor(ix-2);xx<=Math.floor(ix+2);xx++){var v=MV.map[yy]&&MV.map[yy][xx];if((v===3||v===4)&&Math.hypot(xx+.5-ix,yy+.5-iy)<=1.9&&dk[yy*W+xx]==null)dk[yy*W+xx]=FLARE_DOOR*.6}
+    Object.keys(dk).forEach(function(k){damageDoor(k%W,Math.floor(k/W),dk[k])})})();
   p.holdT=.6;p.raise=2.5;p.cool=Math.max(p.cool,.4);
   say(p,'信号弾を撃った');
   takeInv(p,id);
@@ -3454,7 +3563,30 @@ function finishRound(){
   if(win==='surv'&&G.round<CFG.rounds){nextRound();return}
   G.phase='end';dirty=true;sendPhase();
 }
+function elZone(p){var g=G.info.goal;return Math.abs(p.x-g.x)<=1.5&&Math.abs(p.y-g.y)<=1.5}
+function elRequest(p){
+  var s=G.sim;if(!s.elRep||s.elGo||s.res)return;
+  s.elGo=true;s.exitT=.01;say(p,'次の階へ!');
+  notifyAll('昇降機が'+EXIT_T+'秒後に閉まります! 乗っていない人は死亡します','bad');
+}
+/* 昇降機が閉まる: 外にいた生存者は死亡。持ち物をすべて失って、次のラウンドを始める */
+function elClose(){
+  var s=G.sim;if(s.res)return;
+  var inn=s.ps.filter(function(q){return q&&q.st!=='dead'&&elZone(q)});
+  if(!inn.length){endRound('inf','昇降機に誰も乗れなかった');return}
+  (function(){var er=(G.lv.eRooms||[]).filter(function(e){return e.kind==='up'})[0];if(!er)return;
+    var k=er.door[1]*MV.W+er.door[0];ejectFromDoors([[er.door[0],er.door[1]]]);MV.map[er.door[1]][er.door[0]]=4;s.shut[k]=1;s.dhp[k]=SHUT_HP;broadcast({t:'tile',k:k,v:4});sendSp()})();
+  s.ps.forEach(function(q){
+    if(!q||q.st==='dead'||elZone(q))return;
+    var pl=G.players[q.i];
+    q.carry=0;q.st='dead';q.dropped=true;
+    if(pl){pl.pack.items=[];['main','sub','melee','head','body','bag','g1','g2'].forEach(function(k){pl.eq[k]=null});syncInv(pl);sendMe(q.i)}
+    notifyAll((q.i+1)+'Pは昇降機に乗れず死亡しました(持ち物を失いました)','bad');
+  });
+  endRound('surv','');
+}
 function simStep(){
+  if(S.host&&G&&!G.sim&&G.phase==='prep'&&G.lob){lobbyStep(.05);return}
   if(!S.host||!G||!G.sim||(G.phase!=='play'&&G.phase!=='result'))return;
   if(S.sl[0]&&S.sl[0].dummy){var dp=G.sim.ps[0];if(dp&&dp.st==='ok'){dp.dm=(dp.dm||0)-.05;if(dp.dm<=0){dp.dm=2+Math.random()*3;var an=Math.random()*6.28,mv=Math.random()<.35?0:1;dp.inp.mx=Math.cos(an)*mv*.6;dp.inp.my=Math.sin(an)*mv*.6}}}
   var nowT=performance.now(),dt=Math.min(.1,Math.max(.01,(nowT-(simLast||nowT))/1000));simLast=nowT;
@@ -3496,13 +3628,28 @@ function simStep(){
     s.zs=s.zs.filter(function(z){return z.hp>0});
     if(G.master&&G.master.on&&s.zs.indexOf(G.master.z)<0){G.master.on=false;notify('切り札が倒れました','bad');dirty=true}
   }
-  if(s.bat.by>=0){
-    var cp=s.ps[s.bat.by];
-    if(cp){s.bat.x=cp.x;s.bat.y=cp.y;
-      var gl=G.info.goal;
-      if(!s.res&&cp.st==='ok'&&Math.hypot(cp.x-gl.x,cp.y-gl.y)<1.4){s.exitT=(s.exitT||0)+dt;if(s.exitT>=EXIT_T)endRound('surv','');else if(!s.exitSay){s.exitSay=1;say(cp,'脱出まで'+EXIT_T+'秒…')}}else{s.exitT=0;s.exitSay=0}}
-  else s.exitT=0;
-  }
+  if(s.elOpen){s.elOpen.t-=dt;if(s.elOpen.t<=0){var ek=s.elOpen.k,ex2=ek%MV.W,ey2=Math.floor(ek/MV.W);s.elOpen=null;delete s.shut[ek];delete s.dhp[ek];delete s.dst[ek];MV.map[ey2][ex2]=5;broadcast({t:'tile',k:ek,v:5});sendSp();s.fx.push(['d',r2(ex2+.5),r2(ey2+.5)])}}
+  /* 昇降機(小部屋): バッテリーを運ぶと自動で落として復旧。全員が乗れば時間を止めて3カウント。全員でなければ「次の階へ」 */
+  (function(){
+    var gl=G.info.goal;
+    if(s.bat.by>=0){
+      var cp=s.ps[s.bat.by];
+      if(cp){s.bat.x=cp.x;s.bat.y=cp.y;
+        if(!s.res&&!s.elRep&&cp.st==='ok'&&elZone(cp)){
+          s.elRep=true;cp.carry=0;s.bat.by=-1;s.bat.x=gl.x;s.bat.y=gl.y;s.bat.cd=1e9;
+          say(cp,'バッテリーをセットした!');notifyAll('昇降機が復旧しました!','good');s.fx.push(['T',r2(gl.x),r2(gl.y-1.2),'昇降機 復旧!','#8cd96a']);
+        }}
+    }
+    var alive=s.ps.filter(function(q){return q&&q.st!=='dead'}),inn=alive.filter(elZone);
+    s.elN=[inn.length,alive.length];
+    s.elAll=!!(s.elRep&&alive.length&&inn.length===alive.length&&inn.some(function(q){return q.st==='ok'}));
+    if(!s.res&&s.elRep){
+      if(s.elGo||s.elAll){
+        s.exitT=(s.exitT||0)+dt;
+        if(s.exitT>=EXIT_T)elClose();
+      }else s.exitT=0;
+    }else if(!s.elRep)s.exitT=0;
+  })();
   if(!s.res){
     var ok=0;s.ps.forEach(function(p){if(p&&(p.st==='ok'||(p.st==='down'&&(G.players[p.i].inv.revive||0)>0)))ok++});
     if(ok===0)endRound('inf','生存者が全滅');
@@ -3547,7 +3694,8 @@ function packetFor(i){
   pk.nd=[];s.nades.forEach(function(n){if(seeOK(vw,n.x,n.y,R+2))pk.nd.push([r2(n.x),r2(n.y),THR[n.id].k,r2(n.t),n.hop>0?1:0])});
   pk.pp=[];(s.pipes||[]).forEach(function(q){if(seeOK(vw,q.cx,q.cy,R+1))pk.pp.push([q.x,q.y,q.nx,q.ny,q.done?1:0])});
   pk.cl=[];s.clouds.forEach(function(c){if(Math.hypot(c.x-vw.x,c.y-vw.y)<R+c.r+1)pk.cl.push([r2(c.x),r2(c.y),r2(c.r),r2(c.t)])});
-  pk.fl=[];s.flares.forEach(function(c){if(Math.hypot(c.x-vw.x,c.y-vw.y)<R+c.R+1)pk.fl.push([r2(c.x),r2(c.y),r2(c.R),r2(c.t)])});
+  pk.es=[s.elRep?1:0,s.elGo?1:0,s.elAll?1:0,(s.elN||[0,0])[0],(s.elN||[0,0])[1]];
+  pk.fe=s.flares.map(function(c){return [r2(c.x),r2(c.y),r2(c.t)]});pk.fl=[];s.flares.forEach(function(c){if(Math.hypot(c.x-vw.x,c.y-vw.y)<R+c.R+1)pk.fl.push([r2(c.x),r2(c.y),r2(c.R),r2(c.t)])});
   if(me){
     var w=me.ws[me.wi],res=w.ammo?(G.players[i].inv[w.ammo]||0):0;
     pk.m=[Math.round(me.hp),me.max,me.st==='ok'?0:me.st==='down'?1:2,Math.round(me.downT),Math.round(me.rev*100),w.mag,res,me.wi,me.rel>0?Math.max(1,Math.round(100*(1-me.rel/me.relMax))):0,w.name,me.say&&me.sayT>0?me.say:'',w.melee?1:0,me.hurtT>0?1:0,Math.round(me.sta),me.stMax,me.exh?1:0,Math.round(me.me),Math.round(me.meMax),Math.round(curSpread(me,w)*10)/10,w.melee?w.range:Math.min(w.range,9),me.dash?1:0,me.hold||'',Math.round(me.blind*100)/100,G.players[i].inv.revive||0];
@@ -3929,8 +4077,13 @@ function setupView(){
   V.exp=new Uint8Array(lv.W*lv.H);V.vis=new Uint8Array(lv.W*lv.H);
   V.st=null;V.fx=[];V.fog={};V.dsp=null;V.el=null;V.lastN=-1;V.win=null;V.why='';V.dhp={};
 }
+function pvOn(){return !!V&&(V.phase==='play'||(V.phase==='prep'&&!!V.lobOn&&!!V.rd&&!!V.rd[S.slot]))}
 function clientState(d){
   if(!V||!V.map)return;
+  if(d.lob){
+    if(V.phase==='prep'&&!V.lobOn){V.lobOn=true;paintGame()}
+    if(d.ld&&!V.lobD){V.lobD=1;var lk=d.ld[1]*V.W+d.ld[0];V.map[d.ld[1]][d.ld[0]]=4;V.sp=V.sp||{c:{},s:{}};V.sp.s[lk]=1}
+  }
   if(typeof d.n==='number'){if(d.n<V.lastN&&V.lastN-d.n<1000)return;V.lastN=d.n}
   V.st=d;if(d.tm!=null)V.rem=d.tm;
   (d.f||[]).forEach(function(f){V.fx.push({a:f,t:0})});
@@ -3955,7 +4108,7 @@ function pvInit(){
   }
   cv.addEventListener('contextmenu',function(e){e.preventDefault()});
   cv.addEventListener('pointerdown',function(e){
-    if(!V||V.phase!=='play'||!V.lay)return;e.preventDefault();
+    if(!V||!pvOn()||!V.lay)return;e.preventDefault();
     if(V.st&&V.st.gb)return;
     var L=V.lay,p=loc(e),x=p.x,y=p.y,m=V.st&&V.st.m;
     if(m&&m[2]===1&&m[23]>0){if(Math.hypot(x-L.fire.x,y-L.fire.y)<=L.fire.r*1.3)cnt.sr++;return}
@@ -3966,7 +4119,7 @@ function pvInit(){
     function cap(){try{cv.setPointerCapture(e.pointerId)}catch(_){}}
     if(dw<=L.swap.r*1.3){dropId('swap');CT.ids.swap=e.pointerId;CT.sw={t0:performance.now(),open:false,sel:-1};cap();return}
     if(Math.hypot(x-L.rel.x,y-L.rel.y)<=L.rel.r*1.3){cnt.r++;return}
-    if(V.st&&V.st.bc===S.slot&&Math.hypot(x-L.drop.x,y-L.drop.y)<=L.drop.r*1.3){cnt.d++;return}
+    if(((V.st&&V.st.bc===S.slot)||elBtnOn())&&Math.hypot(x-L.drop.x,y-L.drop.y)<=L.drop.r*1.3){cnt.d++;return}
     var kind=null;
     if(ds<=L.stick.r*1.7)kind='stick';
     else if(df<=L.fire.r*1.05)kind='fire';
@@ -4003,7 +4156,7 @@ function pvInit(){
 }
 window.addEventListener('keydown',function(e){
   if(S.host||S.view!=='game')return;var k=e.key.toLowerCase();KEYS[k]=1;
-  if((k==='e'||k==='f')&&V&&V.phase==='play'){var nl3=nearestLoot();if(nl3)send(S.ctl,{t:'ppick',uid:nl3[0]})}
+  if((k==='e'||k==='f')&&V&&pvOn()){var nl3=nearestLoot();if(nl3)send(S.ctl,{t:'ppick',uid:nl3[0]})}
   if(k==='r')cnt.r++;else if(k==='q'||k==='tab'){cnt.s++;e.preventDefault()}
   else if(k==='1'){cnt.cv=0;cnt.ch++}else if(k==='3'){cnt.cv=1;cnt.ch++}else if(k==='2'){cnt.cv=2;cnt.ch++}
   else if(k==='g')cnt.d++;
@@ -4021,7 +4174,7 @@ document.addEventListener('pointerdown',function(e){
   cnt.mc++;
 },true);
 function sendInput(){
-  if(S.host||!V||V.phase!=='play'||!S.str)return;
+  if(S.host||!V||!pvOn()||!S.str)return;
   var v=inputVec(),fh=!!(CT.fireHeld||KEYS[' ']||KEYS.j);
   if(KEYS[' ']&&!CT.aimHeld&&(v[0]||v[1]))CT.aim=Math.atan2(v[1],v[0]);
   send(S.str,{t:'i',fd:Math.round(CT.fd*100)/100,mx:v[0],my:v[1],f:fh?1:0,a:Math.round(CT.aim*100)/100,ah:(CT.aimHeld||fh)?1:0,s:cnt.s,r:cnt.r,d:cnt.d,ch:cnt.ch,cv:cnt.cv,sr:cnt.sr,mc:cnt.mc});
@@ -4033,7 +4186,7 @@ function startClientLoops(){
 function rafLoop(t){
   if(!tGame&&!S.host&&S.view!=='game'){rafOn=false;return}
   if(CT.sw&&!CT.sw.open&&performance.now()-CT.sw.t0>=320)CT.sw.open=true;
-  try{if(!S.host&&S.view==='game'&&V&&(V.phase==='play'||V.phase==='result'))drawPlay(t)}catch(e){}
+  try{if(!S.host&&S.view==='game'&&V&&(pvOn()||V.phase==='result'))drawPlay(t)}catch(e){}
   requestAnimationFrame(rafLoop);
 }
 
@@ -4120,6 +4273,9 @@ function drawDoorT(c,x,y,v,vert,ratio,kind){
 }
 function lerpA(o,t,k){if(o==null)return t;return o+angDiff(t,o)*k}
 function dmove(o,x,y,k){if(!o)return [x,y];if(Math.hypot(o[0]-x,o[1]-y)>4)return [x,y];return [o[0]+(x-o[0])*k,o[1]+(y-o[1])*k]}
+function elIn(x,y){var e=V.el;return !!e&&Math.abs(x-e[0])<=1.5&&Math.abs(y-e[1])<=1.5}
+/* 昇降機が復旧していて、全員は乗っていないとき、中にいる人に「次の階へ」を出す */
+function elBtnOn(){var st=V&&V.st;if(!st||!st.es||!st.es[0]||st.es[1]||st.es[2]||!st.v||st.bc===S.slot)return false;return elIn(st.v[0],st.v[1])}
 function drawPlay(now){
   var cv=$('#pc');if(!cv||!V||!V.map||!V.st)return;
   var wrap=cv.parentNode,w=wrap.clientWidth,h=wrap.clientHeight;if(w<50||h<50)return;
@@ -4259,14 +4415,21 @@ function drawPlay(now){
       else if(bq[3]){c.strokeStyle='rgba(216,69,58,'+(.25+.25*pu2)+')';c.lineWidth=2;c.beginPath();c.arc(bx2,by2,bu*.55+pu2*3,0,6.2832);c.stroke()}
     }
   }
-  /* 昇降機 */
+  /* 昇降機(小部屋): 3×3の床の枠。復旧すると緑、動くときは扉が閉まっていく */
   if(V.el){
     var ex=V.el[0],ey=V.el[1];
     if(V.exp[Math.floor(ex)+Math.floor(ey)*W]){
-      var pc=Math.sin(now/300)*.5+.5,bat=st.bc>=0;
-      c.beginPath();c.arc(X(ex),Y(ey),ts*.62,0,6.2832);c.fillStyle=bat?'rgba(140,193,82,'+(.35+pc*.4)+')':'rgba(140,193,82,.28)';c.fill();
-      c.lineWidth=2;c.strokeStyle='#8cc152';c.stroke();
-      c.fillStyle='#e7e2d3';c.font='bold '+Math.floor(ts*.5)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('昇',X(ex),Y(ey)+1);
+      var es=st.es||[0,0,0,0,0],rep=!!es[0],pc=Math.sin(now/300)*.5+.5,col=rep?'#8cc152':'#c0584d',x0=ex-1.5,y0=ey-1.5;
+      for(var ty=0;ty<3;ty++)for(var tx=0;tx<3;tx++){
+        var tX=Math.floor(x0+tx+.0001),tY=Math.floor(y0+ty+.0001),tv=vTile(tX,tY);if(tv===1)continue;
+        c.fillStyle=rep?'rgba(46,70,44,.55)':'rgba(52,40,40,.55)';c.fillRect(X(x0+tx),Y(y0+ty),ts+1,ts+1);
+      }
+      c.strokeStyle=col;c.lineWidth=3;c.strokeRect(X(x0)+1,Y(y0)+1,ts*3-2,ts*3-2);
+      c.lineWidth=1.5;c.strokeStyle='rgba(231,226,211,.35)';c.beginPath();for(var q=1;q<3;q++){c.moveTo(X(x0+q),Y(y0));c.lineTo(X(x0+q),Y(y0+3));c.moveTo(X(x0),Y(y0+q));c.lineTo(X(x0+3),Y(y0+q))}c.stroke();
+      var pr=0;
+      c.fillStyle=col;c.beginPath();c.arc(X(ex),Y(y0)-ts*.2,ts*(.12+(rep?0:pc*.05)),0,6.2832);c.fill();
+      c.fillStyle='#e7e2d3';c.font='bold '+Math.floor(ts*.42)+'px '+FONTC;c.textAlign='center';c.textBaseline='middle';
+      if(pr<.85)c.fillText(rep?'昇降機 '+es[3]+'/'+es[4]:'昇降機 停止中',X(ex),Y(ey)+1);
     }
   }
   /* バッテリー */
@@ -4319,6 +4482,20 @@ function drawPlay(now){
     var gx=X(q[0]),gy=Y(q[1]),gg=c.createRadialGradient(gx,gy,0,gx,gy,ts*1.1);
     gg.addColorStop(0,'rgba(230,50,40,'+(.38*a).toFixed(3)+')');gg.addColorStop(1,'rgba(230,50,40,0)');
     c.fillStyle=gg;c.beginPath();c.arc(gx,gy,ts*1.1,0,6.2832);c.fill();
+  });
+  /* 信号弾の着弾位置: 画面内は強い輪で、画面の外なら画面の端に矢印と距離を出す */
+  (st.fe||[]).forEach(function(q,i){
+    var fx=X(q[0]),fy=Y(q[1]),pu=.5+.5*Math.sin(now/160),m=34;
+    if(fx>=m&&fx<=w-m&&fy>=m&&fy<=h-m){
+      c.strokeStyle='rgba(255,70,50,'+(.55+.4*pu)+')';c.lineWidth=3;c.beginPath();c.arc(fx,fy,ts*(.5+.35*pu),0,6.2832);c.stroke();
+      c.strokeStyle='rgba(255,210,90,.9)';c.lineWidth=2;c.beginPath();c.arc(fx,fy,ts*.22,0,6.2832);c.stroke();
+    }else{
+      var cx=w/2,cy=h/2,dx=fx-cx,dy=fy-cy,k=Math.min((w/2-m)/Math.abs(dx||1e-6),(h/2-m)/Math.abs(dy||1e-6)),ex=cx+dx*k,ey=cy+dy*k,an=Math.atan2(dy,dx),dist=Math.round(Math.hypot(q[0]-D.c[0],q[1]-D.c[1]));
+      c.save();c.translate(ex,ey);c.rotate(an);c.fillStyle='rgba(255,70,50,'+(.75+.25*pu)+')';c.strokeStyle='#fff';c.lineWidth=2;
+      c.beginPath();c.moveTo(18,0);c.lineTo(-10,-14);c.lineTo(-4,0);c.lineTo(-10,14);c.closePath();c.fill();c.stroke();c.restore();
+      c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.8)';c.lineWidth=3;c.font='800 13px '+FONTC;c.textAlign='center';c.textBaseline='middle';
+      var tx=ex-Math.cos(an)*30,ty=ey-Math.sin(an)*30;c.strokeText('信号弾 '+dist+'m',tx,ty);c.fillText('信号弾 '+dist+'m',tx,ty);
+    }
   });
   /* 変異種(現れる・消えるときは、すっと濃くなる/薄くなる) */
   var ZF=D.zf||(D.zf={}),zseen={},zl=[];
@@ -4430,7 +4607,11 @@ function drawControls(c,L,m,now){
   if(rel){c.strokeStyle='#f2c230';c.lineWidth=4;c.beginPath();c.arc(rl.x,rl.y,rl.r*.82,-Math.PI/2,-Math.PI/2+Math.PI*2*(rel/100));c.stroke()}
   c.fillStyle=ok?'#f2e2a0':'rgba(231,226,211,.4)';c.font='700 '+Math.round(rl.r*.5)+'px '+FONTC;c.fillText('装填',rl.x,rl.y);
   /* バッテリーを持っているときだけ「落とす」 */
-  if(V.st&&V.st.bc===S.slot){
+  if(elBtnOn()){
+    var dn=L.drop;c.fillStyle='rgba(16,52,28,.88)';c.beginPath();c.arc(dn.x,dn.y,dn.r,0,Math.PI*2);c.fill();
+    c.strokeStyle='#8cd96a';c.lineWidth=2.5;c.stroke();c.fillStyle='#b8f08c';c.font='700 '+Math.round(dn.r*.36)+'px '+FONTC;c.textAlign='center';c.textBaseline='middle';
+    c.fillText('次の',dn.x,dn.y-dn.r*.2);c.fillText('階へ',dn.x,dn.y+dn.r*.24);
+  }else if(V.st&&V.st.bc===S.slot){
     var dr=L.drop;c.fillStyle='rgba(60,48,8,.8)';c.beginPath();c.arc(dr.x,dr.y,dr.r,0,Math.PI*2);c.fill();
     c.strokeStyle='#f5c828';c.lineWidth=2;c.stroke();c.fillStyle='#f5c828';c.font='700 '+Math.round(dr.r*.46)+'px '+FONTC;c.fillText('落とす',dr.x,dr.y);
   }
@@ -4481,13 +4662,15 @@ function drawControls(c,L,m,now){
 }
 function paintHud(){
   var st=V.st,m=st.m,hud=$('#hud'),ov=$('#ovl');if(!hud)return;
-  if(PKS.open&&(V.phase!=='play'||!(m&&m[2]===0)))openBag(false);
+  if(PKS.open&&(!pvOn()||!(m&&m[2]===0)))openBag(false);
   var h='';
   (function(){var pw=$('#pvw');if(pw){pw.classList.toggle('dwn',!!(m&&m[2]===1));pw.style.setProperty('--bl',st.bl||0)}})();
+  if(V.phase==='prep')h+='<div class="lobn"><b>準備完了 — 昇降機の中で待機中</b><span>アイテムの受け渡しができます(射撃・投擲・使用は不可)。全員そろうか時間になると扉が開きます</span><button class="btn line small" data-act="sready">準備を取り消す</button></div>';
   var tm=Math.max(0,Math.ceil(V.rem||0));
   h+='<div class="htime'+(tm<=20?' low':'')+'">'+mmss(tm)+'</div>';
   var obj='バッテリーを探せ';
-  if(st.xp>0)obj='昇降機で脱出中… '+st.xp+'%';
+  if(st.es&&st.es[0]){var en=st.es;obj=en[2]?'全員乗った! 昇降機が閉まる…':en[1]?'昇降機が閉まる! 急いで乗れ':'昇降機が復旧 → 乗った人 '+en[3]+'/'+en[4]+'(全員でなければ「次の階へ」)'}
+  if(st.xp>0)obj=(st.es&&st.es[1]?'昇降機が閉まる… ':'昇降機で脱出中… ')+st.xp+'%';
   if(st.bc>=0){
     var el=V.el,v=st.v,dx=el?el[0]-v[0]:0,dy=el?el[1]-v[1]:0,ang=Math.atan2(dy,dx),dist=Math.round(Math.hypot(dx,dy));
     var arrows=['→','↘','↓','↙','←','↖','↑','↗'],ai=arrows[(Math.round(ang/(Math.PI/4))+8)%8];
@@ -5151,7 +5334,7 @@ function paintSurvivor(){
   if(shop)shop.style.gridTemplateColumns=V.phase==='pick'?'minmax(0,1fr)':'';
   var pvEl=$('#pv');
   if(V.phase==='pick'){pvEl.style.display='none';document.body.classList.remove('pvon');shop.style.display='';stl.style.display='';mine.style.display='none';setKeep(stl,pickHtml());return}
-  if(V.phase!=='prep'){
+  if(V.phase!=='prep'||(V.lobOn&&V.rd&&V.rd[S.slot])){
     if(V.phase==='end'){
       pvEl.style.display='none';document.body.classList.remove('pvon');shop.style.display='block';stl.style.display='';
       var wl=V.win==='surv'?'生存者の勝利! 3つの階を登り切り、脱出しました。':'感染者の勝利。'+(V.why?'('+V.why+')':'');
@@ -5886,7 +6069,7 @@ function gameClick(a,b,e){
     if(cd){if(cd.inst){if(playInstant(ck)){eatCard(ci,canvasPt());G.inf.hand.splice(ci,1);G.hsel=-1;G.tool=null;G.handOpen=false;refillHand()}}else if(G.hsel===ci){G.hsel=-1;G.tool=null}else{G.hsel=ci;G.tool=cd.tool;G.handOpen=false}dirty=true;paintGame()}}}
   else if(a==='cam'){if(G){var v=b.getAttribute('data-v');G.cam=(v===''||v==null)?null:+v;dirty=true;paintGame()}}
   else if(a==='prepok'){if(G&&G.phase==='prep'){G.hready=!G.hready;sendPhase();dirty=true;prepCheck();paintGame()}}
-  else if(a==='sready'){if(V&&V.phase==='prep'){var rv=!(V.rd&&V.rd[S.slot]);V.rd=V.rd||[0,0,0];V.rd[S.slot]=rv?1:0;send(S.ctl,{t:'ready',v:rv?1:0});paintGame()}}
+  else if(a==='sready'){if(V&&V.phase==='prep'){var rv=!(V.rd&&V.rd[S.slot]);if(!rv)V.lobOn=false;V.rd=V.rd||[0,0,0];V.rd[S.slot]=rv?1:0;send(S.ctl,{t:'ready',v:rv?1:0});paintGame()}}
   else if(a==='nextround')nextRound();
 }
 function canvasClick(e){
