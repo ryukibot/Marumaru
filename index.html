@@ -345,6 +345,83 @@ body.mc .mapbox .hand{display:none}
 
 .cd.sp{animation:spg 1.4s ease-in-out infinite}
 @keyframes spg{0%,100%{box-shadow:0 0 0 2px #d94a8a,0 0 8px 0 #d94a8a}50%{box-shadow:0 0 0 2px #fff,0 0 22px 4px #d94a8a}}
+
+/* ---- タイトル画面: 昇降機の扉と、深さを示す階数表示 ---- */
+body.tt .brand{display:none}
+body.tt #main>*+*{margin-top:12px}
+/* タイトル: 少し錆びた研究所の、非常用昇降機 */
+.tt-hero{--rust:#b4521f;--rust-d:#6e2f14;--amber:#f0b34a;position:relative;overflow:hidden;isolation:isolate;border:1px solid #3d2c23;border-top:0;
+  background:radial-gradient(ellipse at 76% 62%,rgba(183,217,74,.16),transparent 48%),linear-gradient(180deg,#1d1815 0%,#13100e 100%);
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(14px,4vw,40px);align-items:center;padding:clamp(40px,6vw,58px) clamp(16px,5vw,44px) clamp(24px,4vw,36px);min-height:350px}
+/* 壁のつなぎ目と、錆びの流れ跡 */
+.tt-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+   linear-gradient(180deg,rgba(180,82,31,.55),rgba(180,82,31,0) 62%) 9% 0/16px 70% no-repeat,
+   linear-gradient(180deg,rgba(140,60,22,.5),rgba(140,60,22,0) 70%) 31% 0/10px 46% no-repeat,
+   linear-gradient(180deg,rgba(180,82,31,.4),rgba(180,82,31,0) 70%) 58% 0/22px 60% no-repeat,
+   linear-gradient(180deg,rgba(120,50,18,.5),rgba(120,50,18,0) 70%) 88% 0/12px 52% no-repeat,
+   repeating-linear-gradient(90deg,transparent 0 142px,rgba(0,0,0,.38) 142px 144px,rgba(255,255,255,.035) 144px 146px),
+   repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 5px)}
+/* 天井の古いパイプと、ちらつく蛍光灯 */
+.tt-hero::after{content:"";position:absolute;left:0;right:0;top:0;height:30px;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,#2b2623 0,#4a3b32 22%,#8a4a26 38%,#a9552a 50%,#6a3418 68%,#241d19 100%);border-bottom:2px solid #0d0a09;
+  box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.tt-lamp{position:absolute;left:clamp(14px,6vw,70px);top:30px;z-index:1;width:clamp(70px,16vw,150px);height:6px;background:#e9edc8;border-radius:0 0 4px 4px;box-shadow:0 0 22px 6px rgba(233,237,200,.45),0 40px 70px 20px rgba(233,237,200,.07);animation:ttFlick 7s steps(1) infinite}
+@keyframes ttFlick{0%,41%,45%,47%,100%{opacity:1}42%,46%{opacity:.25}43%{opacity:.8}}
+.tt-copy{position:relative;z-index:2;min-width:0;display:flex;flex-direction:column;gap:10px}
+.tt-en{margin:0;font:600 12px var(--f-mono);letter-spacing:.42em;color:var(--amber)}
+.tt-title{margin:0;display:flex;flex-direction:column;font:900 clamp(62px,14vw,128px)/.98 var(--f-body);letter-spacing:.05em;
+  background:linear-gradient(180deg,#f1dfbd 6%,#d9894a 38%,#a9501f 66%,#5c2a14 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #0b0807) drop-shadow(0 0 18px rgba(180,82,31,.25))}
+.tt-title span:nth-child(2){padding-left:.7em}
+.tt-sub{margin:4px 0 0;padding-left:12px;border-left:3px solid var(--rust);color:#c9bfae;font-size:clamp(13px,2.4vw,16px);line-height:1.8}
+.tt-route{display:flex;align-items:center;gap:8px;font:700 13px var(--f-mono);letter-spacing:.14em;color:#d8cdb8}
+.tt-route b{padding:2px 8px;border:1px solid #5a4638;background:#1a1411}
+.tt-route b:last-child{border-color:var(--inf);color:var(--inf)}
+.tt-route i{flex:0 0 22px;height:2px;background:repeating-linear-gradient(90deg,#8d7a66 0 4px,transparent 4px 7px)}
+.tt-ver{margin:2px 0 0;color:#7d6f62;font-size:11px;letter-spacing:.1em}
+/* 非常用昇降機: 錆びた扉が少しだけ開いて、奥の明かりが漏れる */
+.tt-lift{position:relative;z-index:2;justify-self:center;width:min(100%,260px);display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.tt-disp{align-self:center;position:relative;width:110px;height:44px;background:#070504;border:3px solid #3a2f28;border-radius:3px;box-shadow:inset 0 0 12px #000,0 0 0 1px #0b0807;overflow:hidden}
+.tt-disp span{position:absolute;inset:0;display:grid;place-items:center;font:900 28px var(--f-mono);letter-spacing:.08em;color:var(--amber);text-shadow:0 0 10px rgba(240,179,74,.8);opacity:0;animation:ttFloor 6s steps(1) infinite}
+.tt-disp span:nth-child(2){animation-delay:2s}.tt-disp span:nth-child(3){animation-delay:4s;color:var(--inf);text-shadow:0 0 10px rgba(183,217,74,.8)}
+.tt-disp span::before{content:"▲";font-size:13px;margin-right:6px;animation:ttBlink 1s steps(1) infinite}
+@keyframes ttFloor{0%{opacity:1}33.3%,100%{opacity:0}}
+@keyframes ttBlink{50%{opacity:.15}}
+.tt-frame{position:relative;aspect-ratio:3/4;border:9px solid #2d2622;border-top-width:12px;background:#0b0a09;overflow:hidden;box-shadow:0 0 0 2px #0a0807,inset 0 0 24px #000}
+.tt-glow{position:absolute;inset:0;background:linear-gradient(90deg,transparent 38%,rgba(183,217,74,.55) 48%,rgba(233,245,170,.85) 50%,rgba(183,217,74,.55) 52%,transparent 62%);animation:ttGlow 6s ease-in-out infinite alternate}
+@keyframes ttGlow{from{opacity:.45}to{opacity:1}}
+.tt-frame .d{position:absolute;top:0;bottom:0;width:50%;background:
+   radial-gradient(circle at 12% 7%,#2a1a12 0 2px,transparent 3px) 0 0/100% 24px,
+   linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(60,24,8,.7)),
+   repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 6px),
+   linear-gradient(90deg,#6c6f6c,#8a8a82 40%,#7a5b43 70%,#8b4a25);
+  box-shadow:inset 0 0 22px rgba(60,24,8,.8);animation-duration:6s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+.tt-frame .d.l{left:0;border-right:2px solid #14100d;animation-name:ttDL}
+.tt-frame .d.r{right:0;border-left:2px solid #14100d;background-position:0 0,0 0,0 0,0 0;animation-name:ttDR;transform:scaleX(-1)}
+@keyframes ttDL{from{transform:translateX(-4%)}to{transform:translateX(-26%)}}
+@keyframes ttDR{from{transform:scaleX(-1) translateX(-4%)}to{transform:scaleX(-1) translateX(-26%)}}
+.tt-frame .d::after{content:"";position:absolute;left:18%;top:20%;width:46%;height:34%;border:2px solid rgba(20,10,5,.5);background:linear-gradient(135deg,transparent 45%,rgba(20,10,5,.35) 46% 48%,transparent 49%)}
+.tt-plate{align-self:center;padding:3px 12px;background:repeating-linear-gradient(-45deg,var(--haz) 0 9px,#1a1411 9px 18px);color:#fff;font:800 11px var(--f-mono);letter-spacing:.24em}
+.tt-plate span{display:inline-block;background:#1a1411;padding:1px 8px}
+@media (max-width:640px){.tt-hero{grid-template-columns:1fr;min-height:0}.tt-lift{width:150px}.tt-title{font-size:clamp(60px,22vw,100px)}}
+@media (prefers-reduced-motion:reduce){.tt-lamp,.tt-glow,.tt-frame .d,.tt-disp span{animation:none}.tt-disp span:first-child{opacity:1}}
+.tt-roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tt-role{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(150,64,26,.10),transparent 40%),var(--panel);border:1px solid var(--line);border-left:6px solid var(--pc);padding:18px 18px 18px 20px;display:flex;flex-direction:column;gap:10px;min-height:250px;--pc:var(--inf)}
+.tt-role.surv{--pc:var(--haz)}
+.tt-role h2{margin:0;font:900 clamp(34px,6vw,50px)/1 var(--f-body);letter-spacing:.08em}
+.tt-role p{margin:0;color:var(--dim);font-size:14px;line-height:1.7}
+.tt-role .btn{margin-top:auto;width:100%;min-height:60px;font-size:17px}
+.tt-no{position:absolute;right:12px;top:-6px;font-size:84px;font-weight:600;line-height:1;color:var(--pc);opacity:.12;letter-spacing:-.04em}
+.tt-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tt-tool{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);min-height:76px;justify-content:center}
+.tt-tool b{font-size:17px;letter-spacing:.06em}.tt-tool small{color:var(--dim);font-size:12.5px}
+.tt-tool:active,.tt-role .btn:active{transform:translateY(1px)}
+.tt-dbg{border:1px dashed var(--line);padding:6px 14px;color:var(--dim)}
+.tt-dbg summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font:600 12px var(--f-mono);letter-spacing:.16em}
+.tt-dbg[open]{padding-bottom:14px}.tt-dbg .note{margin:6px 0 10px}
+@media (max-width:640px){.tt-roles,.tt-tools{grid-template-columns:1fr}.tt-role{min-height:0}.tt-hero{min-height:260px;padding-top:30px}.tt-no{font-size:64px}}
+@media (prefers-reduced-motion:reduce){.tt-gauge i{animation:none;top:50%}}
 </style>
 </head>
 <body>
@@ -1357,22 +1434,32 @@ function resetMeters(){for(var k in meters)delete meters[k]}
 
 /* ---------- 画面 ---------- */
 function go(v){
-  S.view=v;document.body.classList.toggle('ig',v==='game');document.body.classList.toggle('sv',v==='game'&&!S.host);if(v!=='game'){document.body.classList.remove('logon','pvon')}var m=$('#main');m.__h=null;
+  S.view=v;document.body.classList.toggle('ig',v==='game');document.body.classList.toggle('tt',v==='title');document.body.classList.toggle('sv',v==='game'&&!S.host);if(v!=='game'){document.body.classList.remove('logon','pvon')}var m=$('#main');m.__h=null;
   if(v==='title'){
     m.innerHTML=
-    '<section class="roles">'+
-      '<article class="panel role inf"><span class="eyebrow">INFECTED</span><h2>感染者</h2>'+
-      '<p>親機になって部屋をつくります。監視カメラから施設を見張り、罠と感染者で時間を稼ぎ、生存者を全滅させれば勝ちです。</p>'+
+    '<section class="tt-hero"><i class="tt-lamp"></i>'+
+      '<div class="tt-copy"><p class="tt-en">DEEP LAYER ESCAPE</p>'+
+      '<h1 class="tt-title"><span>深層</span><span>脱出</span></h1>'+
+      '<p class="tt-sub">錆びついた研究施設の最深部から、地上へ。<br>1人の感染者と、3人の生存者。</p>'+
+      '<div class="tt-route" aria-hidden="true"><b>B2</b><i></i><b>B1</b><i></i><b>1F</b></div>'+
+      '<p class="tt-ver num" id="ver2"></p></div>'+
+      '<div class="tt-lift" aria-hidden="true"><div class="tt-disp"><span>B2</span><span>B1</span><span>1F</span></div>'+
+      '<div class="tt-frame"><div class="tt-glow"></div><i class="d l"></i><i class="d r"></i></div>'+
+      '<div class="tt-plate"><span>非常用昇降機</span></div></div></section>'+
+    '<section class="tt-roles">'+
+      '<article class="tt-role inf"><span class="tt-no num">01</span><span class="eyebrow">INFECTED · 1台</span><h2>感染者</h2>'+
+      '<p>親機になって部屋をつくる。監視カメラで施設を見張り、罠と感染者で時間を稼いで生存者を全滅させる。</p>'+
       '<button class="btn inf" data-act="host">部屋をつくる</button></article>'+
-      '<article class="panel role sv"><span class="eyebrow">SURVIVOR</span><h2>生存者</h2>'+
-      '<p>3人で施設の最深部から地上を目指します。感染者の画面に出る4桁の番号で、その部屋に入ります。</p>'+
+      '<article class="tt-role surv"><span class="tt-no num">02</span><span class="eyebrow">SURVIVOR · 3台</span><h2>生存者</h2>'+
+      '<p>3人で最深部から地上を目指す。感染者の画面に出る4桁の番号で、その部屋に入る。</p>'+
       '<button class="btn sv" data-act="join">部屋に入る</button></article>'+
-    '</section><section class="panel" style="--pc:var(--line)"><span class="eyebrow">DEBUG · 1人で出撃</span>'+
-      '<p class="note">1台だけで動作確認するための入口です。部屋をつくり、そのまま出撃します。</p>'+
-      '<div class="btnrow"><button class="btn line" data-act="dbgInfStart">感染者として出撃(ダミー生存者)</button>'+
-      '<button class="btn line" data-act="dbgSurvStart">生存者として出撃(感染者は待機)</button></div></section>'+
-    '<section class="panel" style="--pc:var(--line)"><span class="eyebrow">ITEMS</span><p class="note">ゲームに出てくる武器・防具・道具の一覧です。タップすると詳しく見られます。</p><button class="btn line" data-act="catalog">アイテム表を見る</button></section>'+
-    '<section class="panel" style="--pc:var(--line)"><span class="eyebrow">CHARACTERS &amp; CARDS</span><p class="note">生存者のキャラ、感染者のキャラ、感染者のカードの一覧です。姿と性能、効果を見られます。</p><button class="btn line" data-act="roster">キャラ・カード表を見る</button></section>'+
+    '</section>'+
+    '<section class="tt-tools"><button class="tt-tool" data-act="catalog"><span class="eyebrow">ITEMS</span><b>アイテム表</b><small>武器・防具・道具</small></button>'+
+      '<button class="tt-tool" data-act="roster"><span class="eyebrow">CHARACTERS &amp; CARDS</span><b>キャラ・カード表</b><small>姿・性能・効果</small></button></section>'+
+    '<details class="tt-dbg"><summary>DEBUG · 1人で出撃</summary>'+
+      '<p class="note">1台だけで動作確認するための入口です。部屋をつくり、そのまま出撃します。足りない生存者はダミーが入ります。</p>'+
+      '<div class="btnrow"><button class="btn line" data-act="dbgInfStart">感染者として出撃(ダミー生存者3人)</button>'+
+      '<button class="btn line" data-act="dbgSurvStart">生存者として出撃(感染者はダミー)</button></div></details>'+
     '<p class="note" id="hint"></p><div><button class="btn line small" id="relaybtn" data-act="relay"></button></div>';
   }else if(v==='join'){
     m.innerHTML=
@@ -1409,7 +1496,7 @@ function paintTitle(){
     :'4台とも、このページを同じURLで開いてください。感染者は1台だけが「部屋をつくる」を押します。';
   if(S.err)h.innerHTML+='<br><b style="color:var(--bad)">'+esc(S.err)+'</b>';
   var rb=$('#relaybtn');if(rb)rb.textContent='診断: 中継のみで接続 ['+(S.relay?'オン':'オフ')+']';
-  var b=document.querySelectorAll('.role .btn');for(var i=0;i<b.length;i++)b[i].disabled=miss||S.busy;
+  var v2=$('#ver2');if(v2)v2.textContent=BUILD;var b=document.querySelectorAll('.tt-role .btn');for(var i=0;i<b.length;i++)b[i].disabled=miss||S.busy;
 }
 function paintJoin(){var m=$('#joinmsg');if(m)m.textContent=S.err}
 function readyCount(){var n=0;for(var i=0;i<3;i++)if(S.ro[i]&&S.ro[i].on&&S.ro[i].rd)n++;return n}
@@ -1423,7 +1510,7 @@ function paintCtl(){
       '<button class="btn '+(canStart()?'inf':'line')+'" data-act="start"'+(canStart()?'':' disabled')+'>ゲーム開始</button>'+
       '<button class="btn line" data-act="leave">部屋を閉じる</button></div>'+
       '<span class="eyebrow">DEBUG · 1人用</span><div class="btnrow"><button class="btn line" data-act="dbgsurv">'+(document.getElementById('dbgwrap')?'生存者の画面を閉じる':'この画面に生存者も出す')+'</button>'+
-      '<button class="btn line" data-act="dummy">ダミー生存者1人で開始</button></div>'+
+      '<button class="btn line" data-act="dummy">ダミー生存者で開始(足りない分を補って3人)</button></div>'+
       '<p class="note">「この画面に生存者も出す」: 同じ端末の右半分に生存者の画面が自動で参加します(1人で感染者と生存者を両方動かせます)。「ダミー生存者」: 生存者の端末なしで、ランダムに歩くダミーを相手に感染者側だけ試せます。</p>'+
       '<p class="note">生存者は1〜3人で始められます。参加している全員が「準備OK」を押すと、開始できます。参加 '+joinedCount()+'人 / 準備OK '+readyCount()+'人。</p>';
   }else if(S.slot>=0){
@@ -1573,7 +1660,7 @@ function makeHost(tries){
     done=true;S.host=true;S.code=code;S.link='open';S.busy=false;S.err='';
     S.sl=[null,null,null];S.ro=[{on:0},{on:0},{on:0}];S.test=false;
     go('room');
-    if(S.dbgAuto==='inf')setTimeout(function(){var n0=performance.now();S.sl[0]={dummy:true,up:true,rd:true,ctl:null,str:null,rtt:0,id:'dummy',t0:n0,last:n0+1e12};startGame()},300);
+    if(S.dbgAuto==='inf')setTimeout(function(){fillDummies();startGame()},300);
     else if(S.dbgAuto==='surv')setTimeout(function(){dbgSurv()},300);
   });
   p.on('connection',hostIncoming);
@@ -1723,7 +1810,7 @@ document.addEventListener('click',function(e){
   if(a==='catalog'){openCatalog();return}
   if(a==='roster'){openRoster();return}
   if(a==='host'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=null;paint();makeHost(6)}
-  else if(a==='dbgInfStart'||a==='dbgSurvStart'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=a==='dbgInfStart'?'inf':'surv';paint();makeHost(6)}
+  else if(a==='dbgInfStart'||a==='dbgSurvStart'){if(S.busy)return;S.busy=true;S.err='';S.dbgAuto=a==='dbgInfStart'?'inf':'surv';S.infAI=a==='dbgSurvStart';paint();makeHost(6)}
   else if(a==='join'){S.err='';go('join')}
   else if(a==='back')go('title');
   else if(a==='entercode'){
@@ -1736,7 +1823,7 @@ document.addEventListener('click',function(e){
   else if(a==='test')toggleTest();
   else if(a==='dbgsurv')dbgSurv();
   else if(a==='dummy'){
-    if(joinedIdx().length===0){var n0=performance.now();S.sl[0]={dummy:true,up:true,rd:true,ctl:null,str:null,rtt:0,id:'dummy',t0:n0,last:n0+1e12}}
+    fillDummies();
     startGame();
   }
   else if(a==='relay'){S.relay=!S.relay;paint()}
@@ -1773,7 +1860,8 @@ window.__shin={itemIcon:function(i,r){return itemIcon(i,r)},BYID:function(){retu
    親機(感染者)がすべての状態を持つ。生存者は操作を送り、結果を受け取って描く。
    ラウンドr(1〜3)の階は、最深部から上へ B2 → B1 → 1F。 */
 var LG=window.LabGen;
-var BUILD='v0.99 · 2026-12-08 18:10';
+var G0infAI=false;
+var BUILD='v1.09 · 2026-12-09 22:40';
 try{var vEl=document.getElementById('ver');if(vEl)vEl.textContent=BUILD}catch(_e){}
 var CAT=LG.CATALOG,BASEBY={};
 CAT.forEach(function(i){if(i.id==='objective'){i.name='バッテリー';i.note='作戦の目標。マップの奥に置かれている。これを持って昇降機(脱出口)に入らないと脱出できない。持っている間は動きが遅くなる。'}});
@@ -1795,23 +1883,23 @@ var EXIT_T=3;
 var CHAR0={hp:1,sta:1,me:1,spr:1,mel:1,heal:1,gen:1,cut:1};
 var CHARS=[
   {title:'臆病な',name:'ユウト',sex:'男',col:'#e8c27a',hp:1,sta:.7,me:.45,spr:.65,mel:1,heal:1,gen:1,cut:1,items:[['flashlight',1]],
-   tr:[[1,'懐中電灯を最初から持っている'],[1,'射撃の精度が高い'],[-1,'スタミナが低い'],[-2,'メンタルがかなり低い']]},
+   tr:[[1,'懐中電灯を持って開始'],[1,'射撃の精度が高い'],[-1,'スタミナが低い'],[-2,'メンタルがかなり低い']]},
   {title:'強靭な',name:'ゴウ',sex:'男',col:'#e5533d',hp:1.2,sta:1.2,me:1.2,spr:1,mel:1.2,heal:1,gen:1.8,cut:1.8,items:[],
-   tr:[[1,'体力が高い'],[1,'スタミナが高い'],[1,'メンタルが高い'],[1,'近接攻撃力が高い'],[-1,'機械が苦手: 発電機の修理と、鍵付きドアの鎖切りに時間がかかる(ドアを壊す速さは変わらない)']]},
+   tr:[[1,'体力・スタミナ・メンタルが高い'],[1,'近接攻撃が強い'],[-1,'発電機の修理と鎖切りが遅い(ドアを壊す速さは普通)']]},
   {title:'看護師の',name:'ミサキ',sex:'女',col:'#e58fd0',hp:.88,sta:1,me:1.15,spr:.85,mel:.85,heal:.8,gen:1,cut:1,items:[['bandage',2]],
-   tr:[[1,'包帯(低級)を2つ持っている'],[1,'回復に使う時間が短い'],[1,'射撃の精度が高い'],[1,'メンタルが高い'],[-1,'体力が低い'],[-1,'近接攻撃力が低い']]},
+   tr:[[1,'包帯(低級)を2つ持って開始'],[1,'回復が速い'],[1,'射撃の精度が高い'],[1,'メンタルが高い'],[-1,'体力が低い'],[-1,'近接攻撃が弱い']]},
   {title:'元軍人の',name:'ジン',sex:'男',col:'#8fa05a',hp:1.1,sta:1.1,me:1.1,spr:.4,mel:1.1,heal:1,gen:1,cut:1,items:[],allyMe:14,aimMe:2.2,healMe:5,
-   tr:[[2,'射撃の精度がかなり高い'],[1,'近接攻撃力が高い'],[1,'体力が高い'],[1,'スタミナが高い'],[1,'メンタルが高い'],[-1,'味方が攻撃を受けるとメンタルが大きく減る'],[-1,'銃を構えている間、メンタルが減り続ける'],[-1,'回復アイテムを使っている間、メンタルが大きく減る']]}
+   tr:[[2,'射撃の精度がかなり高い'],[1,'近接攻撃が強い'],[1,'体力・スタミナ・メンタルが高い'],[-1,'味方が攻撃を受けるとメンタルが大きく減る'],[-1,'銃を構えている間、メンタルが減り続ける'],[-1,'回復中、メンタルが大きく減る']]}
 ];
 var ICHARS=[
-  {title:'飢えた',name:'ヴァルド',sex:'—',col:'#7ac24a',regen:1.2,tr:[[1,'コストの回復が速い(1.2倍)'],[0,'ほかは標準の感染者のままです'],[0,'ラウンド開始から60秒後、3ラウンドで一度だけ「主人」として自分で出撃できます']]},
+  {title:'飢えた',name:'ヴァルド',sex:'—',col:'#7ac24a',regen:1.2,tr:[[1,'コストの回復が速い(1.2倍)'],[0,'専用カード「切り札」: 開始60秒後から、3ラウンドで一度だけ「主人」で自ら出撃できる'],[0,'出撃中は「殴り」と「掴み」ができる']]},
   {title:'ひ弱な',name:'ギア',sex:'—',col:'#5ec4e8',regen:.8,cmax:30,mech:1,
-   tr:[[-1,'コストの回復が遅い(0.8倍)'],[1,'コストの上限が少し多い(+30)'],[0,'機械を操る。専用カード「配管」「警報部屋」が使える'],[0,'切り札で出撃すると「スタンライフル」を使える。構えサークルで狙って撃つと、当たった生存者は0.6秒痺れて動けず、少しダメージを受け、残り時間も0.6秒減る(ブレなし。装填はやや遅い)'],[0,'切り札の視界は広く、見えている場所は通常どおり、障害物や煙の向こうは計器のような画面で映る。「封鎖」ボタン(1回だけ)で自分のいる部屋を15秒閉じ、感染者が2体湧く'],[0,'「パーティタイム」「巨躯」「紅の霧」は手札に来ない'],[0,'施設に、カードキー(Lv1〜3)と、そのレベルのカードが必要なドアが最大2つ置かれる。カードキーは何度でも使え、自分以下のレベルのドアを開けられる'],[0,'破裂しないダミーの配管が、壁ぎわにいくつか置かれる'],[0,'切り札で出撃する姿が、機械の見た目になる']]}
+   tr:[[-1,'コストの回復が遅い(0.8倍)'],[1,'コストの上限が多い(+30)'],[0,'専用カード「配管」: 壁ぎわに置く。生存者が近くを通るとガスが広がる'],[0,'専用カード「警報部屋」: 生存者が入るとシャッターが降り、感染者が湧く'],[0,'専用カード「切り札」: 機械の姿で出撃。スタンライフルを撃て、「封鎖」を1回使える']]}
 ];
 function trLi(t){var l=t[0],n=Math.min(2,Math.abs(l));if(!n)return '<li>'+esc(t[1])+'</li>';return '<li class="'+(l>0?'up':'dn')+'"><i class="ar">'+new Array(n+1).join(l>0?'▲':'▼')+'</i>'+esc(t[1])+'</li>'}
 function charName(c){return c.title+c.name}
 function pickState(){return {c:G.players.map(function(p){return p.ch}),o:G.players.map(function(p){return p.chOk?1:0}),in:G.players.map(function(p){return p.in?1:0}),h:G.hok?1:0,hc:G.hch}}
-function pickDone(){var all=true,any=false;G.players.forEach(function(p){if(p.in){any=true;if(!p.chOk)all=false}});return any&&all&&G.hok}
+function pickDone(){var all=true,any=false;G.players.forEach(function(p,i){if(p.in){any=true;if(!p.chOk&&!isDummy(i))all=false}});return any&&all&&G.hok}
 function applyChar(p){
   var cs=CHARS[p.ch];if(!cs)return;
   (cs.items||[]).forEach(function(it){padd(p.pack.items,prows(p.eq.bag),it[0],it[1])});
@@ -1824,7 +1912,8 @@ function prepCheck(){
 }
 function endPick(){
   if(!G||G.phase!=='pick')return;
-  G.players.forEach(function(p){if(p.ch<0||p.ch>=CHARS.length)p.ch=Math.floor(Math.random()*CHARS.length);applyChar(p)});
+  var taken={};G.players.forEach(function(p){if(p.ch>=0&&p.ch<CHARS.length)taken[p.ch]=1});
+  G.players.forEach(function(p){if(p.ch<0||p.ch>=CHARS.length){var fr=[];CHARS.forEach(function(c,k){if(!taken[k])fr.push(k)});p.ch=fr.length?fr[Math.floor(Math.random()*fr.length)]:Math.floor(Math.random()*CHARS.length);taken[p.ch]=1}applyChar(p)});
   if(G.hch==null||G.hch<0)G.hch=0;
   if(G.inf){G.inf.max=CFG.costMax+(G.round-1)*CFG.costR+((ICHARS[G.hch]&&ICHARS[G.hch].cmax)||0);G.inf.cost=G.inf.max;
     G.inf.hand=G.inf.hand.map(function(k){return cardOK(k)?k:drawCard(G.inf)})}
@@ -2288,46 +2377,49 @@ function elevBfs(map,W,H,sx,sy){
   return seen;
 }
 function carveElev(lv,st,kind){
+  /* 部屋の壁の向こう側に5×5の小部屋を作り、扉をその壁に置く(扉の先が部屋になる) */
   var W=lv.W,H=lv.H,map=lv.map,bd=lv.bld,rx=Math.floor(lv.start[0][0]),ry=Math.floor(lv.start[0][1]);
   var occ=[];(lv.loot||[]).forEach(function(l){occ.push([l[2],l[3]])});(lv.enemies||[]).forEach(function(e){occ.push([e[1],e[2]])});
   (lv.stairs||[]).forEach(function(t){if(t!==st)occ.push([t.x,t.y])});(lv.start||[]).forEach(function(t){occ.push([t[0],t[1]])});
   (lv.eRooms||[]).forEach(function(e){occ.push([e.cx+.5,e.cy+.5])});
-  var before=elevBfs(map,W,H,rx,ry),cands=[];
-  for(var cy=bd.y+3;cy<bd.y+bd.h-3;cy++)for(var cx=bd.x+3;cx<bd.x+bd.w-3;cx++){
-    var ok=true,wl=0;
-    for(var dy=-2;dy<=2&&ok;dy++)for(var dx=-2;dx<=2;dx++){var v=map[cy+dy][cx+dx];if(v===3||v===4||v===5||v===6){ok=false;break}if(v===1)wl++}
-    if(!ok||wl>7)continue;
-    if(occ.some(function(o){return Math.abs(o[0]-(cx+.5))<=3.2&&Math.abs(o[1]-(cy+.5))<=3.2}))continue;
-    cands.push([Math.hypot(cx+.5-st.x,cy+.5-st.y),cx,cy]);
+  var before=elevBfs(map,W,H,rx,ry),rr0=calcRooms(lv);
+  var inEl=function(x,y){return (lv.eRooms||[]).some(function(e){return Math.abs(x-e.cx)<=3&&Math.abs(y-e.cy)<=3})};
+  var realRoom=function(x,y){var n=rr0.id[y*W+x];return n>=0&&!inEl(x,y)&&rr0.list.some(function(r){return r.n===n})};
+  var SIDES=[[1,0],[-1,0],[0,1],[0,-1]],cands=[];
+  for(var wy=bd.y;wy<bd.y+bd.h;wy++)for(var wx=bd.x;wx<bd.x+bd.w;wx++){
+    if(map[wy][wx]!==1)continue;
+    for(var si=0;si<4;si++){
+      var d=SIDES[si],fx=wx-d[0],fy=wy-d[1],cx=wx+d[0]*2,cy=wy+d[1]*2;
+      if(fx<0||fy<0||fx>=W||fy>=H||map[fy][fx]!==0||before[fy*W+fx]!==1||!realRoom(fx,fy))continue;
+      if(cx-2<1||cy-2<1||cx+2>W-2||cy+2>H-2)continue;
+      var ok=true,fl=0;
+      for(var dy=-2;dy<=2&&ok;dy++)for(var dx=-2;dx<=2;dx++){
+        var v=map[cy+dy][cx+dx];if(v===3||v===4||v===5||v===6){ok=false;break}
+        if(v===0||v===2)fl++;
+        if(Math.abs(cx+dx-wx)+Math.abs(cy+dy-wy)===0)continue;
+      }
+      if(!ok)continue;
+      if(occ.some(function(o){return Math.abs(o[0]-(cx+.5))<=3.2&&Math.abs(o[1]-(cy+.5))<=3.2}))continue;
+      cands.push([fl*10+Math.hypot(cx+.5-st.x,cy+.5-st.y),cx,cy,wx,wy,d]);
+    }
   }
   cands.sort(function(a,b){return a[0]-b[0]});
-  var SIDES=[[1,0],[-1,0],[0,1],[0,-1]];
-  /* 扉の先が本物の部屋(他の昇降機の中は除く)で、背面が壁に接する置き方を優先する */
-  var rr0=calcRooms(lv),inEl=function(x,y){return (lv.eRooms||[]).some(function(e){return Math.abs(x-e.cx)<=2&&Math.abs(y-e.cy)<=2})};
-  var realRoom=function(x,y){var n=rr0.id[y*W+x];return n>=0&&!inEl(x,y)&&rr0.list.some(function(r){return r.n===n})};
-  for(var pass=0;pass<3;pass++)
-  for(var ci=0;ci<cands.length&&ci<400;ci++){
-    var cx2=cands[ci][1],cy2=cands[ci][2];
-    for(var si=0;si<4;si++){
-      var sd=SIDES[si],ox=cx2+sd[0]*3,oy=cy2+sd[1]*3;
-      if(map[oy][ox]!==0||before[oy*W+ox]!==1)continue;
-      if(pass<2&&!realRoom(ox,oy))continue;
-      if(pass<1){var bx2=cx2-sd[0]*3,by2=cy2-sd[1]*3;if(map[by2]&&map[by2][bx2]!==undefined&&map[by2][bx2]!==1)continue}
-      var save=[];for(var y=-2;y<=2;y++)for(var x=-2;x<=2;x++)save.push([cx2+x,cy2+y,map[cy2+y][cx2+x]]);
-      for(var y2=-2;y2<=2;y2++)for(var x2=-2;x2<=2;x2++)map[cy2+y2][cx2+x2]=(Math.abs(x2)===2||Math.abs(y2)===2)?1:0;
-      var dxx=cx2+sd[0]*2,dyy=cy2+sd[1]*2;map[dyy][dxx]=5;
-      var after=elevBfs(map,W,H,rx,ry),good=after[oy*W+ox]===1&&after[dyy*W+dxx]===1;
-      for(var k=0;good&&k<W*H;k++){
-        if(before[k]!==1||after[k]===1)continue;
-        var kx=k%W,ky=(k-kx)/W;if(Math.abs(kx-cx2)<=2&&Math.abs(ky-cy2)<=2)continue;
-        good=false;
-      }
-      if(good){
-        st.x=cx2+.5;st.y=cy2+.5;(lv.eRooms=lv.eRooms||[]).push({kind:kind,cx:cx2,cy:cy2,door:[dxx,dyy],dir:sd});
-        return true;
-      }
-      save.forEach(function(q){map[q[1]][q[0]]=q[2]});
+  for(var ci=0;ci<cands.length&&ci<500;ci++){
+    var c=cands[ci],cx2=c[1],cy2=c[2],wx2=c[3],wy2=c[4],dd=c[5];
+    var save=[];for(var y=-2;y<=2;y++)for(var x=-2;x<=2;x++)save.push([cx2+x,cy2+y,map[cy2+y][cx2+x]]);
+    for(var y2=-2;y2<=2;y2++)for(var x2=-2;x2<=2;x2++)map[cy2+y2][cx2+x2]=(Math.abs(x2)===2||Math.abs(y2)===2)?1:0;
+    map[wy2][wx2]=5;
+    var after=elevBfs(map,W,H,rx,ry),good=after[(wy2-dd[1])*W+(wx2-dd[0])]===1&&after[wy2*W+wx2]===1;
+    for(var k=0;good&&k<W*H;k++){
+      if(before[k]!==1||after[k]===1)continue;
+      var kx=k%W,ky=(k-kx)/W;if(Math.abs(kx-cx2)<=2&&Math.abs(ky-cy2)<=2)continue;
+      good=false;
     }
+    if(good){
+      st.x=cx2+.5;st.y=cy2+.5;(lv.eRooms=lv.eRooms||[]).push({kind:kind,cx:cx2,cy:cy2,door:[wx2,wy2],dir:[-dd[0],-dd[1]]});
+      return true;
+    }
+    save.forEach(function(q){map[q[1]][q[0]]=q[2]});
   }
   return false;
 }
@@ -2341,8 +2433,10 @@ function carveAllElev(lvs){
 }
 function startGame(){
   if(!canStart()||G)return;
+  if(S.fill||S.dbgAuto)fillDummies();
+  G0infAI=!!S.infAI;
   var seed=(Math.floor(Math.random()*4294967295))>>>0;
-  G={seed:seed,round:1,phase:'prep',rem:CFG.prep,players:[],lvs:LG.gen(seed,CFG.diff)};
+  G={seed:seed,round:1,phase:'prep',rem:CFG.prep,players:[],lvs:LG.gen(seed,CFG.diff),infAI:G0infAI};
   for(var i=0;i<3;i++){var p=newPlayer();p.in=!!(S.sl[i]&&S.sl[i].up);G.players.push(p)}
   carveAllElev(G.lvs);
   setupRound();
@@ -2895,6 +2989,123 @@ function hostInput(idx,d){
   var s=G&&G.sim;if(!s||!s.ps[idx])return;var i=s.ps[idx].inp;
   i.mx=+d.mx||0;i.my=+d.my||0;i.f=d.f?1:0;i.a=+d.a||0;i.ah=d.ah?1:0;
   i.s=d.s|0;i.r=d.r|0;i.d=d.d|0;i.ch=d.ch|0;i.cv=d.cv|0;i.fd=+d.fd||0;i.sr=d.sr|0;i.mc=d.mc|0;
+}
+
+
+/* ---------- ダミー(自動で動く生存者と感染者) ---------- */
+function isDummy(i){return !!(S&&S.sl&&S.sl[i]&&S.sl[i].dummy)}
+function fillDummies(){
+  var n0=performance.now();
+  for(var i=0;i<3;i++)if(!(S.sl[i]&&S.sl[i].up))S.sl[i]={dummy:true,up:true,rd:true,ctl:null,str:null,rtt:0,id:'dummy'+i,t0:n0,last:n0+1e12};
+}
+/* 目標までの道のり(距離の地図)を作る。目標が変わるときだけ作り直す */
+/* ダミー用の道のり: ふつうの扉は押せば開くので通れる。鍵つき・シャッターだけ通れない */
+function bfsAI(sx,sy){
+  var W=MV.W,H=MV.H,d=new Int16Array(W*H).fill(32767),q=[sx+sy*W];d[sx+sy*W]=0;
+  for(var h=0;h<q.length;h++){
+    var k=q[h],x=k%W,y=(k-x)/W;
+    for(var j=0;j<4;j++){
+      var nx=x+(j===0?1:j===1?-1:0),ny=y+(j===2?1:j===3?-1:0);
+      if(nx<0||ny<0||nx>=W||ny>=H)continue;
+      var nk=nx+ny*W;if(d[nk]!==32767)continue;var tv=tileAt(nx,ny);if(tv===1||tv===2||tv===4)continue;
+      d[nk]=d[k]+1;q.push(nk);
+    }
+  }
+  return d;
+}
+function aiField(ai,tx,ty){
+  var key=tx+','+ty;if(ai.fk===key&&ai.fd)return ai.fd;
+  ai.fk=key;ai.fd=bfsAI(tx,ty);return ai.fd;
+}
+function aiStep(p,ai,fd,tx,ty,spd){
+  var W=MV.W,cx=Math.floor(p.x),cy=Math.floor(p.y),best=fd[cx+cy*W],bx=-1,by=-1;
+  for(var j=0;j<4;j++){
+    var nx=cx+(j===0?1:j===1?-1:0),ny=cy+(j===2?1:j===3?-1:0);
+    if(nx<0||ny<0||nx>=W||ny>=MV.H)continue;
+    var d=fd[nx+ny*W];if(d<best){best=d;bx=nx;by=ny}
+  }
+  var gx=bx<0?tx+.5:bx+.5,gy=by<0?ty+.5:by+.5,dx=gx-p.x,dy=gy-p.y,dd=Math.hypot(dx,dy)||1;
+  /* 次のマスの真ん中へ。曲がり角では少し手前から向きを変える */
+  p.inp.mx=dx/dd*spd;p.inp.my=dy/dd*spd;
+}
+function dummyAI(p,dt){
+  var s=G.sim,inp=p.inp,ai=p.ai||(p.ai={t:0,ig:{},lx:p.x,ly:p.y,lt:0,fl:0,ex:null});
+  ai.t+=dt;inp.mx=0;inp.my=0;inp.f=0;inp.ah=0;
+  var pl=G.players[p.i],w=p.ws&&p.ws[p.wi],g=G.info.goal;
+  /* 1) 近くの感染者を見つけたら戦う: 撃つ・弾切れなら装填・近づかれたら下がる */
+  var tz=null,td=99;
+  s.zs.forEach(function(z){if(z.hp>0){var d=Math.hypot(z.x-p.x,z.y-p.y);if(d<td&&d<11&&los(p.x,p.y,z.x,z.y)){td=d;tz=z}}});
+  if(tz&&w){
+    var an=Math.atan2(tz.y-p.y,tz.x-p.x),res=pl.inv[w.ammo]||0,canShoot=w.melee||w.mag>0||res>0||nearBox(p);
+    inp.a=an;
+    if(w.melee){
+      if(td<1.8){inp.ah=1;ai.fl^=1;inp.f=ai.fl}
+      else{inp.mx=Math.cos(an)*.7;inp.my=Math.sin(an)*.7}
+    }else if(canShoot){
+      if(w.mag<=0){if(!(p.rel>0))inp.r=(inp.r|0)+1}
+      else{inp.ah=1;ai.fl^=1;inp.f=w.auto?1:ai.fl}
+      if(td<3.4){inp.mx=-Math.cos(an)*.75;inp.my=-Math.sin(an)*.75}
+    }else{inp.mx=-Math.cos(an)*.8;inp.my=-Math.sin(an)*.8}
+    return;
+  }
+  /* 2) 目的地を決める: バッテリーを運ぶ → 昇降機で待つ → 落ちているバッテリー → 近くの落とし物 → 探索 */
+  var tx=-1,ty=-1,kind='';
+  if(p.carry){tx=Math.floor(g.x);ty=Math.floor(g.y);kind='goal'}
+  else if(s.elRep){tx=Math.floor(g.x);ty=Math.floor(g.y);kind='wait'}
+  else if(s.bat&&s.bat.by<0&&!(ai.nb>ai.t)){tx=Math.floor(s.bat.x);ty=Math.floor(s.bat.y);kind='bat'}
+  else{
+    var bl=null,bd=14;
+    s.loot.forEach(function(l){if((ai.ig[l.uid]||0)>ai.t)return;var d=Math.hypot(l.x-p.x,l.y-p.y);if(d<bd){bd=d;bl=l}});
+    if(bl){
+      if(bd<=1.6){hostMsg(p.i,{t:'ppick',uid:bl.uid});if(s.loot.indexOf(bl)>=0)ai.ig[bl.uid]=ai.t+40;return}
+      tx=Math.floor(bl.x);ty=Math.floor(bl.y);kind='loot';ai.lu=bl.uid;
+    }
+  }
+  if(kind==='wait'&&elZone(p)){p.inp.mx=0;p.inp.my=0;return}
+  if(!kind){
+    /* 探索: 部屋の中をひとつずつ見て回る */
+    if(!ai.ex||Math.hypot(ai.ex[0]+.5-p.x,ai.ex[1]+.5-p.y)<1.2||ai.t>ai.exT){
+      /* いまいる場所から実際に歩いて行ける場所を、ランダムに選ぶ */
+      var dm0=bfsAI(Math.floor(p.x),Math.floor(p.y)),W0=MV.W,pick=null;
+      for(var tr=0;tr<80&&!pick;tr++){
+        var rx=1+Math.floor(Math.random()*(W0-2)),ry=1+Math.floor(Math.random()*(MV.H-2)),dv=dm0[rx+ry*W0];
+        if(dv>=8&&dv<90&&tileAt(rx,ry)===0)pick=[rx,ry];
+      }
+      if(pick){ai.ex=pick;ai.exT=ai.t+35}
+    }
+    if(ai.ex){tx=ai.ex[0];ty=ai.ex[1];kind='ex'}
+  }
+  if(tx<0)return;
+  var fd=aiField(ai,tx,ty);
+  if(fd[Math.floor(p.x)+Math.floor(p.y)*MV.W]>=32000){   /* たどり着けない目的地はあきらめる */
+    if(kind==='loot')ai.ig[ai.lu]=ai.t+40;if(kind==='ex')ai.ex=null;if(kind==='bat')ai.nb=ai.t+20;ai.fk=null;return;
+  }
+  aiStep(p,ai,fd,tx,ty,kind==='ex'?.7:1);
+  /* 引っかかったら、その目的地をいったんあきらめる */
+  if(ai.t-ai.lt>1.5){
+    if(Math.hypot(p.x-ai.lx,p.y-ai.ly)<.2){if(kind==='loot')ai.ig[ai.lu]=ai.t+40;if(kind==='ex')ai.ex=null;ai.fk=null}
+    ai.lx=p.x;ai.ly=p.y;ai.lt=ai.t;
+  }
+}
+/* 感染者ダミー: コストがたまったら、生存者から見えない場所に感染者を出す */
+function infAI(s,dt){
+  var inf=G.inf;if(!inf||G.phase!=='play')return;
+  s.iaT=(s.iaT==null?6:s.iaT)-dt;if(s.iaT>0)return;
+  s.iaT=3+Math.random()*4;
+  var live=0;s.zs.forEach(function(z){if(z.hp>0)live++});if(live>=14)return;
+  var cands=[['mut',5],['run',3],['gun',2],['brute',live<6&&G.round>1?1:0]].filter(function(c){return c[1]>0&&inf.cost>=UNITS[c[0]].cost+8});
+  if(!cands.length)return;
+  var tot=0;cands.forEach(function(c){tot+=c[1]});var rr=Math.random()*tot,k=cands[0][0];
+  for(var i=0;i<cands.length;i++){rr-=cands[i][1];if(rr<=0){k=cands[i][0];break}}
+  var alive=s.ps.filter(function(q){return q&&q.st!=='dead'});if(!alive.length)return;
+  var base=alive[Math.floor(Math.random()*alive.length)];
+  for(var t=0;t<50;t++){
+    var an=Math.random()*6.2832,d=9+Math.random()*8,x=base.x+Math.cos(an)*d,y=base.y+Math.sin(an)*d,tx=Math.floor(x),ty=Math.floor(y);
+    if(tx<1||ty<1||tx>=MV.W-1||ty>=MV.H-1||MV.map[ty][tx]!==0)continue;
+    if(s.ps.some(function(q){return q&&q.st!=='dead'&&(Math.hypot(q.x-x-.5,q.y-y-.5)<8||los(q.x,q.y,x+.5,y+.5))}))continue;
+    var g=G.info.goal;if(Math.abs(x-g.x)<3.5&&Math.abs(y-g.y)<3.5)continue;
+    simSpawn({k:k,x:x+.5,y:y+.5});inf.cost-=UNITS[k].cost;return;
+  }
 }
 
 /* ---------- 生存者の行動 ---------- */
@@ -3660,9 +3871,10 @@ function elClose(){
 function simStep(){
   if(S.host&&G&&!G.sim&&G.phase==='prep'&&G.lob){lobbyStep(.05);return}
   if(!S.host||!G||!G.sim||(G.phase!=='play'&&G.phase!=='result'))return;
-  if(S.sl[0]&&S.sl[0].dummy){var dp=G.sim.ps[0];if(dp&&dp.st==='ok'){dp.dm=(dp.dm||0)-.05;if(dp.dm<=0){dp.dm=2+Math.random()*3;var an=Math.random()*6.28,mv=Math.random()<.35?0:1;dp.inp.mx=Math.cos(an)*mv*.6;dp.inp.my=Math.sin(an)*mv*.6}}}
   var nowT=performance.now(),dt=Math.min(.1,Math.max(.01,(nowT-(simLast||nowT))/1000));simLast=nowT;
   var s=G.sim;
+  s.ps.forEach(function(q,qi){if(q&&q.st==='ok'&&S.sl[qi]&&S.sl[qi].dummy&&!s.res)dummyAI(q,dt)});
+  if(G.infAI&&!s.res)infAI(s,dt);
   if(s.slow){s.slow.t-=dt;dt*=.22}
   if(G.master&&G.master.z){var mz0=G.master.z;mz0.ox=mz0.x;mz0.oy=mz0.y}
   mSimT=nowT;
@@ -4346,7 +4558,11 @@ function drawDoorT(c,x,y,v,vert,ratio,kind){
     var kl=+kind.charAt(1)||1,kc=['#5fae4a','#4a8fe0','#e0523f'][kl-1];
     c.fillStyle='#2f4350';c.fillRect(x,y,1,1);c.fillStyle='#4d6c7e';
     if(vert)c.fillRect(x+.18,y+.04,.64,.92);else c.fillRect(x+.04,y+.18,.92,.64);
+    c.fillStyle=kc;c.globalAlpha=.3;c.fillRect(x+.04,y+.04,.92,.92);c.globalAlpha=1;c.strokeStyle=kc;c.lineWidth=.07;c.strokeRect(x+.04,y+.04,.92,.92);
     c.fillStyle='#161d22';c.fillRect(x+.36,y+.34,.28,.32);c.fillStyle=kc;c.fillRect(x+.42,y+.4,.16,.07);for(var q=0;q<kl;q++){c.fillStyle='#f0d070';c.fillRect(x+.4+q*.08,y+.54,.06,.06)}c.fillStyle=kc;if(vert)c.fillRect(x+.18,y+.04,.06,.92);else c.fillRect(x+.04,y+.18,.92,.06);
+    /* レベルの札: 色つきの丸に大きく「Lv数字」 */
+    c.fillStyle='#0f1417';c.beginPath();c.arc(x+.5,y+.5,.33,0,6.2832);c.fill();c.strokeStyle=kc;c.lineWidth=.07;c.stroke();
+    c.fillStyle='#fff';c.font='900 .3px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Lv'+kl,x+.5,y+.52);
     if(ratio<1)c.fillStyle='rgba(0,0,0,0)';return}
   if(kind==='s'&&v===4){
     c.fillStyle='#454d52';c.fillRect(x,y,1,1);c.fillStyle='#7d8a91';
@@ -4619,7 +4835,7 @@ function drawPlay(now){
     var em0=q[9]||0;
     c.save();c.globalAlpha=Math.max(0,Math.min(1,zf.a*ea*(em0>0?Math.max(.15,(1-em0)*1.4):1)));c.translate(-ox,-oy);c.scale(ts,ts);
     if(em0>0)emergeFx(c,p[0],p[1],ZR[kc],em0,now/1000);
-    (kc===3?drawMaster:drawMutant)(c,{x:p[0],y:p[1],face:D.fa['z'+q[0]]=lerpA(D.fa['z'+q[0]],q[5]||0,k),r:ZR[kc],col:ZC[kc],spd:[1.45,3,1.15,2.4,1.3][kc],big:kc===2||kc===3,gun:kc===4,t:now/1000,sd:q[0]*3.7,hurt:false,em:em0,st:q[7]|0,mech:q[10]===1});
+    (q[10]===1&&kc===3?drawGearZ:kc===3?drawMaster:drawMutant)(c,{sp:false,x:p[0],y:p[1],face:D.fa['z'+q[0]]=lerpA(D.fa['z'+q[0]],q[5]||0,k),r:ZR[kc],col:ZC[kc],spd:[1.45,3,1.15,2.4,1.3][kc],big:kc===2||kc===3,gun:kc===4,t:now/1000,sd:q[0]*3.7,hurt:false,em:em0,st:q[7]|0,mech:q[10]===1});
     if(q[8]){c.fillStyle='rgba(225,45,35,.38)';c.beginPath();c.arc(p[0],p[1],ZR[kc]+.1,0,6.2832);c.fill()}
     if(q[7]===1||q[7]===2||q[7]===4||q[7]===5){c.fillStyle=(q[7]===2||q[7]===5)?'#ff5a3c':'#ffd24a';c.font='900 .6px '+FONTC;c.textAlign='center';c.textBaseline='alphabetic';c.fillText('!',p[0],p[1]-ZR[kc]-.35)}
     if(q[4]<100){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(p[0]-.4,p[1]-ZR[kc]-.22,.8,.09);c.fillStyle='#e5533d';c.fillRect(p[0]-.4,p[1]-ZR[kc]-.22,.8*q[4]/100,.09)}
@@ -5028,7 +5244,32 @@ ICO.sparrow=function(c,W,H){
   c.fillStyle='#d3dade';c.fillRect(.96,1.02,.04,.14);
   c.restore();
 };
-ICO.hornet=function(c,W,H){gunIcon(c,W,H,{bl:W*.58,bh:.22,th:.06,gx:.6,gw:.16,gh:.3,mag:[.3,.13,.5,0],cy:.36})};
+ICO.hornet=function(c,W,H){
+  /* 機関拳銃: 角ばった短いレシーバー + 銃口まわりのシュラウド + 長い直線マガジン */
+  dshadow(c,W/2,H*.92,W*.4,.06);
+  c.save();c.translate(.02,.04);
+  c.strokeStyle='#5d666d';c.lineWidth=.05;c.lineCap='round';c.lineJoin='round';
+  c.beginPath();c.moveTo(.66,.6);c.lineTo(.2,.56);c.lineTo(.2,.9);c.lineTo(.62,.86);c.stroke();   /* ワイヤーストック */
+  rrect(c,.14,.5,.1,.46,.03);fillk(c,'#3a4147',.016);                                          /* 肩当て */
+  rrect(c,1.9,.62,.95,.2,.05);fillk(c,pl(c,.62,.82),.026);                                      /* シュラウド */
+  c.fillStyle='#0b0d0e';for(var vx=2.02;vx<2.7;vx+=.14){c.beginPath();c.ellipse(vx,.72,.034,.05,0,0,6.3);c.fill()}   /* 放熱孔 */
+  rrect(c,2.8,.66,.12,.12,.03);fillk(c,'#1c2124',.014);                                         /* 銃口 */
+  poly(c,[[1.86,.82],[2.06,.82],[2.04,1.18],[1.88,1.18]],pl(c,.82,1.18),.024);                  /* 前部グリップ */
+  c.fillStyle='rgba(255,255,255,.12)';for(var fy=.9;fy<1.14;fy+=.08)c.fillRect(1.9,fy,.12,.02);
+  rrect(c,.62,.46,1.34,.46,.07);fillk(c,mt(c,.46,.92),.03);                                     /* レシーバー */
+  c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=.016;c.beginPath();c.moveTo(.7,.5);c.lineTo(1.9,.5);c.stroke();
+  rrect(c,1.2,.54,.38,.1,.02);fillk(c,'#0f1214',.012);                                          /* 排莢口 */
+  rrect(c,.7,.38,.28,.1,.03);fillk(c,'#1c2124',.014);                                           /* 後部照門 */
+  rrect(c,1.78,.36,.06,.12,.015);fillk(c,'#1c2124',.012);                                       /* 照星 */
+  rrect(c,.9,.4,.12,.07,.02);fillk(c,'#aab2b8',.012);                                           /* コッキングノブ */
+  c.fillStyle='#d3dade';c.beginPath();c.arc(.78,.7,.035,0,6.3);c.fill();                        /* セレクター */
+  poly(c,[[1.08,.92],[1.56,.92],[1.5,1.72],[1.0,1.72]],lgrad(c,1,0,1.56,0,[[0,'#2f353a'],[1,'#14171a']]),.028);   /* グリップ + 直線マガジン */
+  c.fillStyle='rgba(255,255,255,.1)';for(var gy=1.0;gy<1.55;gy+=.1)c.fillRect(1.12,gy,.3,.025);
+  rrect(c,.96,1.7,.62,.1,.03);fillk(c,'#3a4147',.018);                                          /* マガジンベース */
+  c.strokeStyle='#15181a';c.lineWidth=.04;c.beginPath();c.moveTo(1.6,.92);c.quadraticCurveTo(1.6,1.18,1.82,1.14);c.quadraticCurveTo(1.88,1.04,1.84,.92);c.stroke();   /* トリガーガード */
+  c.fillStyle='#d3dade';c.fillRect(1.66,.94,.04,.14);
+  c.restore();
+};
 ICO.jackal=function(c,W,H){
   /* ソードオフ: 短く切った水平二連 + 切り詰めたグリップ */
   dshadow(c,W/2,H*.9,W*.4,.06);
@@ -5046,10 +5287,103 @@ ICO.jackal=function(c,W,H){
   c.fillStyle='#15181a';c.fillRect(1.1,1.0,.04,.14);
   c.restore();
 };
-ICO.breacher=function(c,W,H){gunIcon(c,W,H,{stock:W*.26,bl:W*.34,bh:.21,th:.1,tube:1,hg:.85,gx:.3,gw:.15,gh:.26,cy:.4})};
-ICO.hunter=function(c,W,H){gunIcon(c,W,H,{stock:W*.28,bl:W*.36,bh:.19,th:.06,wood:1,hg:.8,scope:1,gx:.3,gw:.14,gh:.24,cy:.52})};
-ICO.bison=function(c,W,H){gunIcon(c,W,H,{stock:W*.26,bl:W*.4,bh:.23,th:.06,hg:.7,mag:[.3,.15,.5,.08],scope:1,gx:.62,gw:.15,gh:.28,cy:.5})};
-ICO.bronco=function(c,W,H){gunIcon(c,W,H,{stock:W*.26,bl:W*.4,bh:.23,th:.06,hg:.7,mag:[.34,.15,.5,.1],gx:.62,gw:.15,gh:.28,cy:.5})};
+ICO.breacher=function(c,W,H){
+  /* ポンプ式の短砲身ショットガン: 破壊用の溝つきマズル + ヒートシールド + サイドサドル */
+  dshadow(c,W/2,H*.9,W*.4,.06);
+  c.save();c.translate(0,.1);
+  poly(c,[[.1,.82],[.5,.74],[.96,.72],[.96,1.0],[.5,1.12],[.1,1.24]],pl(c,.72,1.24),.03);               /* ポリマーストック */
+  rrect(c,.08,.84,.07,.36,.02);fillk(c,'#1c2124',.014);
+  c.fillStyle='#b8281e';for(var q=0;q<4;q++){rrect(c,.36+q*.1,.9+q*.0,.07,.2,.015);fillk(c,'#c83a2c',.01)}   /* サイドサドルの装弾 */
+  rrect(c,1.52,.9,1.1,.1,.04);fillk(c,mt(c,.9,1.0),.024);                                              /* チューブマガジン */
+  rrect(c,1.52,.74,1.2,.14,.04);fillk(c,mt(c,.74,.88),.026);                                           /* 銃身 */
+  rrect(c,1.56,.62,.95,.1,.03);fillk(c,pl(c,.62,.72),.022);                                            /* ヒートシールド */
+  c.fillStyle='#0b0d0e';for(var vx=1.66;vx<2.46;vx+=.13){c.beginPath();c.ellipse(vx,.67,.03,.03,0,0,6.3);c.fill()}
+  poly(c,[[2.66,.7],[2.9,.66],[2.9,.9],[2.66,.88]],pl(c,.66,.9),.026);                                  /* ブリーチングマズル */
+  c.fillStyle='#0b0d0e';c.fillRect(2.78,.67,.05,.07);c.fillRect(2.78,.82,.05,.07);                     /* 溝 */
+  rrect(c,1.8,.98,.62,.22,.06);fillk(c,pl(c,.98,1.2),.026);                                            /* ポンプ */
+  c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=.02;for(var gx=1.9;gx<2.4;gx+=.09){c.beginPath();c.moveTo(gx,1.0);c.lineTo(gx,1.18);c.stroke()}
+  rrect(c,.9,.66,.72,.34,.06);fillk(c,mt(c,.66,1.0),.03);                                               /* レシーバー */
+  rrect(c,1.1,.76,.3,.09,.02);fillk(c,'#0f1214',.012);                                                 /* 排莢口 */
+  poly(c,[[1.0,.98],[1.26,.98],[1.2,1.5],[.96,1.5]],pl(c,.98,1.5),.028);                               /* ピストルグリップ */
+  c.strokeStyle='#15181a';c.lineWidth=.04;c.beginPath();c.moveTo(1.3,1.0);c.quadraticCurveTo(1.34,1.22,1.52,1.16);c.quadraticCurveTo(1.58,1.08,1.54,1.0);c.stroke();
+  rrect(c,2.6,.6,.05,.08,.01);fillk(c,'#1c2124',.01);
+  c.restore();
+};
+ICO.hunter=function(c,W,H){
+  /* ボルトアクション・ライフル: 長い木製ストック + 細く長い銃身 + スコープ */
+  dshadow(c,W/2,H*.9,W*.42,.06);
+  c.save();c.translate(0,.12);
+  poly(c,[[.1,.8],[.52,.72],[1.04,.7],[1.04,1.0],[.6,1.04],[.34,1.2],[.1,1.14]],wd(c,.7,1.2),.03);   /* ストック(チークピース) */
+  rrect(c,.08,.78,.07,.38,.02);fillk(c,'#2b2f33',.014);                                              /* バットパッド */
+  c.strokeStyle='rgba(255,230,180,.18)';c.lineWidth=.016;c.beginPath();c.moveTo(.2,.84);c.lineTo(.98,.76);c.stroke();
+  rrect(c,1.38,.84,1.1,.17,.05);fillk(c,wd(c,.84,1.01),.026);                                         /* フォアエンド */
+  rrect(c,1.4,.74,1.5,.09,.025);fillk(c,mt(c,.74,.83),.022);                                          /* 長い銃身 */
+  rrect(c,2.86,.72,.07,.13,.02);fillk(c,'#1c2124',.012);                                              /* 銃口 */
+  rrect(c,2.74,.66,.05,.08,.01);fillk(c,'#1c2124',.01);                                               /* 照星 */
+  rrect(c,.98,.64,.5,.28,.05);fillk(c,mt(c,.64,.92),.028);                                            /* レシーバー */
+  rrect(c,1.14,.7,.2,.08,.02);fillk(c,'#0f1214',.012);                                                /* 排莢口 */
+  c.strokeStyle='#aab2b8';c.lineWidth=.045;c.lineCap='round';c.beginPath();c.moveTo(1.1,.76);c.lineTo(.96,.98);c.stroke();   /* ボルトハンドル */
+  c.fillStyle='#cfd6da';c.beginPath();c.arc(.95,1.0,.05,0,6.3);c.fill();
+  rrect(c,1.1,.92,.3,.12,.03);fillk(c,pl(c,.92,1.04),.02);                                            /* 内蔵マガジン */
+  c.strokeStyle='#15181a';c.lineWidth=.035;c.beginPath();c.moveTo(.98,1.02);c.quadraticCurveTo(1.04,1.2,1.22,1.1);c.stroke();   /* トリガーガード */
+  rrect(c,1.1,.34,1.26,.13,.05);fillk(c,pl(c,.34,.47),.024);                                          /* スコープ筒 */
+  rrect(c,1.0,.3,.22,.21,.05);fillk(c,pl(c,.3,.51),.022);                                             /* 接眼部 */
+  rrect(c,2.26,.3,.24,.21,.05);fillk(c,pl(c,.3,.51),.022);                                            /* 対物レンズ部 */
+  c.fillStyle='rgba(120,190,230,.8)';c.beginPath();c.ellipse(2.5,.405,.02,.09,0,0,6.3);c.fill();
+  rrect(c,1.3,.45,.07,.28,.015);fillk(c,'#2a2f33',.014);rrect(c,2.0,.45,.07,.28,.015);fillk(c,'#2a2f33',.014);   /* マウント */
+  rrect(c,1.6,.28,.1,.07,.02);fillk(c,'#3a4147',.012);                                                /* 倍率ダイヤル */
+  c.restore();
+};
+ICO.bison=function(c,W,H){
+  /* 突撃銃(新式・黒): ドットサイト + 垂直フォアグリップ + まっすぐな箱型マガジン + フラッシュハイダー */
+  dshadow(c,W/2,H*.9,W*.42,.06);
+  c.save();c.translate(0,.06);
+  rrect(c,.46,.74,.5,.1,.03);fillk(c,pl(c,.74,.84),.02);                                               /* バッファチューブ */
+  poly(c,[[.1,.6],[.54,.64],[.54,1.02],[.1,1.08]],pl(c,.6,1.08),.03);                                 /* 伸縮ストック */
+  c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=.02;for(var sx=.18;sx<.5;sx+=.08){c.beginPath();c.moveTo(sx,.7);c.lineTo(sx,1.0);c.stroke()}
+  rrect(c,.06,.62,.06,.44,.02);fillk(c,'#14171a',.012);
+  rrect(c,.9,.62,1.0,.26,.05);fillk(c,mt(c,.62,.88),.03);                                              /* アッパー */
+  rrect(c,.9,.86,.8,.17,.04);fillk(c,pl(c,.86,1.03),.026);                                             /* ロワー */
+  rrect(c,1.36,.7,.28,.07,.02);fillk(c,'#0f1214',.012);                                                /* 排莢口 */
+  rrect(c,.96,.54,.92,.07,.015);fillk(c,'#2a2f33',.014);                                               /* ピカティニーレール */
+  c.fillStyle='rgba(255,255,255,.2)';for(var rx=1.0;rx<1.84;rx+=.07)c.fillRect(rx,.55,.025,.05);
+  rrect(c,1.04,.3,.62,.22,.05);fillk(c,pl(c,.3,.52),.026);                                             /* 光学サイト */
+  c.fillStyle='rgba(120,190,230,.55)';c.beginPath();c.ellipse(1.62,.41,.03,.08,0,0,6.3);c.fill();
+  c.fillStyle='#ff4a3a';c.beginPath();c.arc(1.6,.41,.017,0,6.3);c.fill();
+  rrect(c,1.2,.5,.3,.06,.015);fillk(c,'#1c2124',.01);
+  rrect(c,1.84,.66,.74,.24,.05);fillk(c,pl(c,.66,.9),.028);                                            /* ハンドガード */
+  c.fillStyle='#0b0d0e';for(var hx=1.94;hx<2.5;hx+=.12)c.fillRect(hx,.72,.06,.1);
+  rrect(c,2.56,.74,.16,.08,.02);fillk(c,mt(c,.74,.82),.02);                                            /* 銃身先端 */
+  poly(c,[[2.7,.7],[2.92,.7],[2.92,.86],[2.7,.86]],'#1c2124',.02);c.fillStyle='#0b0d0e';c.fillRect(2.78,.72,.04,.12);c.fillRect(2.86,.72,.03,.12);   /* フラッシュハイダー */
+  poly(c,[[2.02,.9],[2.18,.9],[2.15,1.3],[2.0,1.3]],pl(c,.9,1.3),.026);                               /* 垂直フォアグリップ */
+  poly(c,[[1.14,1.02],[1.5,1.02],[1.54,1.62],[1.2,1.66]],pl(c,1.02,1.66),.03);                       /* まっすぐな箱型マガジン */
+  rrect(c,1.16,1.62,.4,.08,.02);fillk(c,'#3a4147',.016);
+  c.fillStyle='rgba(255,255,255,.1)';c.fillRect(1.2,1.2,.26,.02);c.fillRect(1.2,1.36,.26,.02);
+  poly(c,[[.84,1.0],[1.06,1.0],[1.0,1.44],[.8,1.44]],pl(c,1.0,1.44),.028);                           /* グリップ */
+  c.strokeStyle='#15181a';c.lineWidth=.04;c.beginPath();c.moveTo(1.1,1.0);c.quadraticCurveTo(1.12,1.2,1.3,1.12);c.stroke();
+  c.restore();
+};
+ICO.bronco=function(c,W,H){
+  /* 突撃銃(旧式): 木製の銃床とハンドガード + 湾曲した長いマガジン + ガスチューブ */
+  dshadow(c,W/2,H*.9,W*.42,.06);
+  c.save();c.translate(0,.08);
+  poly(c,[[.1,.78],[.86,.72],[.92,1.0],[.5,1.1],[.1,1.22]],wd(c,.72,1.22),.03);                       /* 木製ストック */
+  rrect(c,.08,.82,.07,.4,.02);fillk(c,'#2b2f33',.014);
+  rrect(c,1.62,.66,.98,.07,.03);fillk(c,mt(c,.66,.73),.02);                                            /* ガスチューブ */
+  rrect(c,1.6,.76,1.2,.08,.025);fillk(c,mt(c,.76,.84),.022);                                           /* 銃身 */
+  rrect(c,1.62,.72,.66,.26,.05);fillk(c,wd(c,.72,.98),.028);                                           /* 木製ハンドガード */
+  rrect(c,2.3,.62,.12,.24,.02);fillk(c,'#3a4147',.016);                                                /* ガスブロック */
+  rrect(c,2.4,.52,.06,.12,.015);fillk(c,'#1c2124',.012);                                               /* 照星 */
+  rrect(c,2.72,.72,.14,.16,.03);fillk(c,'#1c2124',.014);                                               /* マズルブレーキ */
+  rrect(c,.82,.64,.84,.32,.05);fillk(c,mt(c,.64,.96),.03);                                             /* レシーバー */
+  c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=.016;c.beginPath();c.moveTo(.9,.7);c.lineTo(1.6,.7);c.stroke();
+  rrect(c,1.2,.74,.28,.07,.02);fillk(c,'#0f1214',.012);rrect(c,1.0,.58,.08,.07,.015);fillk(c,'#1c2124',.012);
+  poly(c,[[1.28,.94],[1.62,.94],[1.78,1.3],[1.94,1.66],[1.62,1.7],[1.46,1.36],[1.24,1.1]],pl(c,.94,1.7),.03);   /* バナナ型マガジン */
+  c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=.02;for(var my=1.06;my<1.6;my+=.12){var mx=1.3+(my-1)*.5;c.beginPath();c.moveTo(mx,my);c.lineTo(mx+.28,my+.04);c.stroke()}
+  poly(c,[[.9,.94],[1.14,.94],[1.1,1.4],[.86,1.4]],wd(c,.94,1.4),.028);                               /* 木製グリップ */
+  c.strokeStyle='#15181a';c.lineWidth=.04;c.beginPath();c.moveTo(1.16,.96);c.quadraticCurveTo(1.18,1.18,1.36,1.12);c.stroke();
+  c.restore();
+};
 ICO.bulldog=function(c,W,H){
   dshadow(c,W/2,H*.92,W*.38,.06);
   c.save();c.translate(0,.05);
@@ -5200,15 +5534,16 @@ ICO.objective=function(c,W,H){
 };
 /* カードキー: レベルが上がるほど、帯の色・ICチップ・ホログラムが増える */
 function keyIco(lv){return function(c,W,H){
-  var cols=[['#dfe7d4','#94a888','#4f8a3a'],['#d6e4f0','#7f9fbd','#2f6fb5'],['#e9dcd0','#b98a6a','#c8402f']][lv-1];
+  var cols=[['#c4ecb4','#5faa4a','#2f8a2a'],['#bcd9f7','#3f86d6','#1f5fb5'],['#f7c4b8','#d9503c','#b02a1a']][lv-1];
   dshadow(c,W/2,H*.9,W*.36,.05);
   c.save();c.translate(W/2,H/2);c.rotate(-.16);
   rrect(c,-W*.4,-H*.28,W*.8,H*.56,.06);fillk(c,lgrad(c,0,-H*.28,0,H*.28,[[0,cols[0]],[1,cols[1]]]));
   c.fillStyle=cols[2];c.fillRect(-W*.4,-H*.18,W*.8,H*.1);
   for(var i=0;i<lv;i++){c.fillStyle='#e8c24a';c.fillRect(-W*.32+i*W*.1,H*.18,W*.07,H*.06)}
   rrect(c,W*.04,-H*.02,W*.26,H*.2,.02);fillk(c,'#e8c24a',.012);c.strokeStyle='rgba(60,40,0,.5)';c.lineWidth=.012;c.beginPath();c.moveTo(W*.04,H*.08);c.lineTo(W*.3,H*.08);c.moveTo(W*.17,-H*.02);c.lineTo(W*.17,H*.18);c.stroke();
-  if(lv>=2){c.fillStyle='rgba(120,200,255,.55)';c.beginPath();c.arc(-W*.3,H*.04,W*.06,0,6.2832);c.fill()}
-  if(lv>=3){c.fillStyle='rgba(255,230,120,.7)';c.beginPath();c.arc(-W*.3,H*.04,W*.03,0,6.2832);c.fill();c.strokeStyle='#c8402f';c.lineWidth=.02;c.strokeRect(-W*.38,-H*.26,W*.76,H*.52)}
+  /* レベルを大きな文字で */
+  c.fillStyle='#16191b';c.font='900 '+(H*.27)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Lv'+lv,-W*.17,H*.08);
+  c.strokeStyle=cols[2];c.lineWidth=.03;c.strokeRect(-W*.38,-H*.26,W*.76,H*.52);
   c.restore();
 }}
 ICO.key1=keyIco(1);ICO.key2=keyIco(2);ICO.key3=keyIco(3);
@@ -5536,7 +5871,7 @@ function modRows(m){
    動きは少しおぼつかない: 入力から遅れて動き出し、曲がるのに時間がかかり、左右にふらつく。 */
 var MASTER_T=60,MASTER_DELAY=0,MASTER_WAKE=.7,MASTER_SPD=3.1;   /* 入力の遅延はなし。止まった状態から動くときだけ、MASTER_WAKE秒の硬直がある */
 function masterReady(){return G&&G.phase==='play'&&G.sim&&!G.masterUsed&&!G.master&&(G.sim.t>=MASTER_T||isDbg())}
-function isDbg(){return !!(S&&S.sl&&S.sl[0]&&S.sl[0].dummy)}
+function isDbg(){var a=joinedIdx();return a.length>0&&a.every(function(i){return S.sl[i].dummy})}
 function masterSpawn(tx,ty){
   var z=simSpawn({k:'mut',x:tx+.5,y:ty+.5,et:ET.master});
   z.master=true;z.mech=isMech();z.gear=z.mech;z.gcd=0;z.hd=0;z.v=0;z.wb=0;z.mq=[];z.mcd=0;z.emT=2;
@@ -5616,6 +5951,13 @@ function gearAct(z,dt,inp){
   if(inp.fireH)inp.aimT=2.5;else if(inp.aimT>0&&!inp.ringH)inp.aimT-=dt;
   if(inp.fire>0)inp.fire-=dt;
   if((inp.fireH||inp.fire>0)&&z.gcd<=0&&!(z.emT>0)&&!(z.dying>0)){inp.fire=0;gearShoot(z)}
+  /* 指を離した瞬間に発射: 向きを合わせてから、ぶれずに撃つ */
+  if(inp.shootReq>0){
+    inp.shootReq-=dt;
+    if(inp.ang!=null&&!(z.emT>0)&&!(z.dying>0)){
+      if(Math.abs(angDiff(z.hd,inp.ang))<.08||inp.shootReq<=0){z.hd=inp.ang;inp.shootReq=0;inp.aimT=Math.min(inp.aimT,.6);if(z.gcd<=0)gearShoot(z)}
+    }else if(inp.shootReq<=0)inp.shootReq=0;
+  }
   if(inp.lock>0){inp.lock=0;gearLockPress(z)}
 }
 function gearShoot(z){
@@ -5737,7 +6079,7 @@ function ensureMctl(){
   if(el)return;
   el=document.createElement('div');el.id='mctl';
   var gr=!!(G.master.z&&G.master.z.gear);
-  el.innerHTML='<div id="mst"><i id="mknob"></i></div><div id="mbtn">'+(gr?'<button id="mlk">封鎖</button><div id="mring"><button id="mfi">射撃</button></div>':'<button id="mgr">掴む</button><button id="mat">攻撃</button>')+'</div><div id="mhp"></div>';
+  el.innerHTML='<div id="mst"><i id="mknob"></i></div><div id="mbtn">'+(gr?'<button id="mlk">封鎖</button><div id="mring"><button id="mfi">離して射撃</button></div>':'<button id="mgr">掴む</button><button id="mat">攻撃</button>')+'</div><div id="mhp"></div>';
   mb.appendChild(el);
   var st=$('#mst'),kn=$('#mknob'),pid=null;
   function setV(e){var r=st.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2,dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R,L=Math.hypot(dx,dy);if(L>1){dx/=L;dy/=L}
@@ -5751,11 +6093,11 @@ function ensureMctl(){
     function rset(e){var r=rg.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),L=Math.hypot(dx,dy),i=G.master.in;
       if(L>14){i.ang=Math.atan2(dy,dx);i.aimT=2.5}return L}
     rg.addEventListener('pointerdown',function(e){e.preventDefault();rid=e.pointerId;try{rg.setPointerCapture(rid)}catch(_){}
-      var r=rg.getBoundingClientRect(),L=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)),i=G.master.in;
-      rfire=L<=r.width*.31;if(rfire){i.fireH=true;$('#mfi').classList.add('on')}else{i.ringH=true}
+      var i=G.master.in;i.ringH=true;i.shootReq=0;i.aimT=2.5;$('#mfi').classList.add('on');
       if(i.ang==null)i.ang=G.master.z.hd;rset(e)});
     rg.addEventListener('pointermove',function(e){if(e.pointerId===rid)rset(e)});
-    var rup=function(e){if(e.pointerId!==rid)return;rid=null;var i=G.master&&G.master.in;if(i){i.fireH=false;i.ringH=false}$('#mfi').classList.remove('on')};
+    /* 指を離したときに発射(長押しのあいだは、ドラッグで向きを決める) */
+    var rup=function(e){if(e.pointerId!==rid)return;rid=null;var i=G.master&&G.master.in;if(i){i.ringH=false;if(e.type==='pointerup')i.shootReq=.4}$('#mfi').classList.remove('on')};
     rg.addEventListener('pointerup',rup);rg.addEventListener('pointercancel',rup);
     $('#mlk').addEventListener('pointerdown',function(e){e.preventDefault();var z=G.master.z;if(!G.glock&&!z.lkUsed&&!isMechInRoom(z)){notify('部屋の中で封鎖してください','bad');return}G.master.in.lock=.45});
   }
